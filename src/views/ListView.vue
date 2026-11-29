@@ -31,9 +31,9 @@ const sub = computed(() => {
 });
 const shownDone = computed(() => (showAll.value ? done.value : done.value.slice(0, 12)));
 
-// A list without any food on it is a plain checklist; it starts as rows.
+// A list without any food on it is a plain checklist: in rows it shows a circle to tick instead of an icon.
 const checklist = computed(() => !!list.value && isChecklist(list.value));
-const view = computed(() => settings.views[props.id] ?? (checklist.value ? 'rows' : 'grid'));
+const view = computed(() => settings.view);
 const Entry = computed(() => (view.value === 'grid' ? ItemTile : ItemRow));
 
 watchEffect(() => { if (list.value) settings.lastList = props.id; });
@@ -99,7 +99,7 @@ async function toggleHeadings() {
 
 async function toggleView() {
   if (!box.value) return;
-  await flip(box.value, () => { settings.views[props.id] = view.value === 'grid' ? 'rows' : 'grid'; });
+  await flip(box.value, () => { settings.view = view.value === 'grid' ? 'rows' : 'grid'; });
   box.value.animate([{ opacity: .35 }, { opacity: 1 }], { duration: ms(260), easing: 'ease-out' });
 }
 </script>

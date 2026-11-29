@@ -34,7 +34,7 @@ function signOut() {
   </AppHeader>
 
   <main class="page">
-    <div style="height: 6px" />
+    <h2 class="cat">{{ t('sectionAccount') }}</h2>
     <div class="card">
       <div class="me">
         <div class="av">{{ (self.data.value?.fullName || self.data.value?.username || '?').charAt(0).toUpperCase() }}</div>
@@ -43,6 +43,8 @@ function signOut() {
       <button class="line danger" data-press @click="signOut"><span>{{ t('signOut') }}</span></button>
     </div>
 
+    <!-- how things look -->
+    <h2 class="cat">{{ t('sectionLook') }}</h2>
     <div class="card">
       <p class="swl">{{ t('accent') }}</p>
       <div class="sws">
@@ -65,10 +67,46 @@ function signOut() {
         <span>{{ t('raisedTiles') }}</span>
         <input v-model="settings.raisedTiles" type="checkbox" class="tgl" role="switch" />
       </label>
+      <div class="line">
+        <span>{{ t('entriesAs') }}</span>
+        <div class="seg words" role="group">
+          <button v-for="[value, label] in [['grid', t('tiles')], ['rows', t('rows')]] as const" :key="value" data-press :class="{ is: settings.view === value }" :aria-pressed="settings.view === value" @click="settings.view = value">{{ label }}</button>
+        </div>
+      </div>
       <label class="line">
         <span>{{ t('categoryHeadings') }}</span>
         <input v-model="settings.categoryHeadings" type="checkbox" class="tgl" role="switch" />
       </label>
+      <label class="line">
+        <span>{{ t('bigCards') }}</span>
+        <select v-model="settings.bigCards">
+          <option value="all">{{ t('bigAll') }}</option>
+          <option value="main">{{ t('bigMain') }}</option>
+          <option value="none">{{ t('bigNone') }}</option>
+        </select>
+        <UiIcon name="chevron" />
+      </label>
+    </div>
+
+    <!-- how the app behaves -->
+    <h2 class="cat">{{ t('sectionBehaviour') }}</h2>
+    <div class="card">
+      <label class="line">
+        <span>{{ t('mainList') }}</span>
+        <select v-model="settings.primaryList">
+          <option value="">{{ t('lastUsed') }}</option>
+          <option v-for="l in ordered" :key="l.id" :value="l.id">{{ l.name }}</option>
+        </select>
+        <UiIcon name="chevron" />
+      </label>
+      <label class="line">
+        <span>{{ t('openLast') }}</span>
+        <input v-model="settings.openLastList" type="checkbox" class="tgl" role="switch" />
+      </label>
+      <template v-if="ordered.length > 1">
+        <p class="swl ruled">{{ t('listOrder') }}</p>
+        <ListOrder :lists="ordered" @order="settings.listOrder = $event" />
+      </template>
       <label class="line">
         <span>{{ t('language') }}</span>
         <select v-model="settings.language">
@@ -84,38 +122,7 @@ function signOut() {
           <button v-for="[value, label] in [['auto', t('auto')], [',', '1,5'], ['.', '1.5']] as const" :key="value" data-press :class="{ is: settings.decimal === value }" :aria-pressed="settings.decimal === value" @click="settings.decimal = value">{{ label }}</button>
         </div>
       </div>
-    </div>
-
-    <div class="card">
-      <template v-if="ordered.length > 1">
-        <p class="swl">{{ t('listOrder') }}</p>
-        <ListOrder :lists="ordered" @order="settings.listOrder = $event" />
-      </template>
-      <label class="line">
-        <span>{{ t('mainList') }}</span>
-        <select v-model="settings.primaryList">
-          <option value="">{{ t('lastUsed') }}</option>
-          <option v-for="l in ordered" :key="l.id" :value="l.id">{{ l.name }}</option>
-        </select>
-        <UiIcon name="chevron" />
-      </label>
-      <label class="line">
-        <span>{{ t('bigCards') }}</span>
-        <select v-model="settings.bigCards">
-          <option value="all">{{ t('bigAll') }}</option>
-          <option value="main">{{ t('bigMain') }}</option>
-          <option value="none">{{ t('bigNone') }}</option>
-        </select>
-        <UiIcon name="chevron" />
-      </label>
-      <label class="line">
-        <span>{{ t('openLast') }}</span>
-        <input v-model="settings.openLastList" type="checkbox" class="tgl" role="switch" />
-      </label>
-    </div>
-
-    <div v-if="install.ready" class="card">
-      <button class="line" data-press @click="install.prompt()"><span>{{ t('installApp') }}</span><UiIcon name="chevron" /></button>
+      <button v-if="install.ready" class="line" data-press @click="install.prompt()"><span>{{ t('installApp') }}</span><UiIcon name="chevron" /></button>
     </div>
     <p v-if="install.byHand" class="foot">{{ t('installApp') }}: {{ t('installIos') }}</p>
     <p class="foot">Duook {{ version }}</p>
@@ -135,7 +142,11 @@ const version = __APP_VERSION__;
 .line select { appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none; font: inherit; font-size: .9375rem; color: var(--ink2); text-align: right; direction: rtl; }
 .danger { color: var(--danger); font-weight: 500; }
 .swl { padding: 14px 0 10px; }
+.swl.ruled { border-top: 1px solid var(--hair); }
 .swl + .order { margin-top: -6px; border-bottom: 1px solid var(--hair); }
+.cat { margin-top: 26px; }
+.cat:first-child { margin-top: 10px; }
+.seg.words { font-family: var(--font); font-weight: 500; }
 .sws { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding-bottom: 14px; }
 .sw { width: 100%; max-width: 40px; aspect-ratio: 1; justify-self: center; border-radius: 50%; }
 .sw[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 3px; }

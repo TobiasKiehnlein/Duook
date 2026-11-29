@@ -23,12 +23,16 @@ const defaults = {
   /** the invitation to install the app was put aside on this device */
   installDismissed: false,
   lastList: '',
-  /** tiles or rows, remembered per list id */
-  views: {} as Record<string, 'grid' | 'rows'>,
+  /** lists show their entries as tiles or as rows */
+  view: 'grid' as 'grid' | 'rows',
 };
 
 /** Per-device preferences. Nothing here is shared with Mealie. */
-export const settings = reactive<typeof defaults>({ ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') });
+const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+// The view used to be remembered per list; a device that still has that keeps what its last list showed.
+if (!stored.view && stored.views) stored.view = stored.views[stored.lastList] ?? 'grid';
+delete stored.views;
+export const settings = reactive<typeof defaults>({ ...defaults, ...stored });
 
 watch(settings, value => localStorage.setItem(KEY, JSON.stringify(value)), { deep: true });
 
