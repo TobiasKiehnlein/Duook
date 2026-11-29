@@ -30,6 +30,7 @@
   position: absolute; z-index: 1; top: -7px; right: -7px; max-width: calc(100% - 6px); overflow: hidden; white-space: nowrap;
   font-family: var(--num); font-size: .8125rem; font-weight: 600; line-height: 21px; padding: 0 8px; border-radius: 999px;
   background: oklch(var(--q-l) var(--q-c) var(--h)); color: oklch(var(--qt-l) .12 var(--h)); box-shadow: 0 2px 6px -2px rgba(30, 20, 70, .3);
+  transition: transform .4s, opacity .4s, background-color .5s, color .5s, box-shadow .5s;
 }
 .qty.in { position: static; flex: none; max-width: none; box-shadow: none; }
 
@@ -41,6 +42,8 @@
 .tile.quiet { background: var(--tile-quiet); border-color: var(--quiet-brd); box-shadow: none; }
 .quiet .ico { background: transparent; color: var(--ink3); }
 .tile.quiet .txt b, .row.quiet .lt b { color: var(--ink2); font-weight: 400; }
+/* a checked entry keeps its quantity and note, toned down: tapping it brings them back as they were */
+.quiet:not(.was-open) .qty, .was-quiet .qty { background: var(--solid); color: var(--ink2); box-shadow: 0 0 0 1px var(--hair); }
 
 /* rows */
 .card {
@@ -78,6 +81,8 @@
 .was-open .wash { opacity: 1; transition: none; }
 .was-open .wash path { stroke-dashoffset: 0; }
 .tile.stamped .qty { animation: tuck .26s cubic-bezier(.5, 0, .8, .4) forwards; }
+/* stays tucked under the wash while the tile travels, and comes back out as the wash fades */
+.tile.was-open .qty { transform: translate(-14px, 14px) scale(.55); opacity: 0; }
 
 /* An entry that just changed sides keeps its old look for a moment and then fades into the new one. */
 .tile.quiet.was-open { background: var(--tile); border-color: var(--tile-brd); box-shadow: var(--shadow-s); }

@@ -175,9 +175,8 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
     push({ kind: 'patch', listId: item.shoppingListId, itemId: item.id, patch: { ...patch, updatedAt: now() } });
 
   return {
-    /** Check an entry off, or put it back on the list (then without its old quantity and recipe link). */
-    setChecked: (item: Item, checked: boolean) =>
-      change(item, checked ? { checked } : { checked, quantity: 0, unitId: null, unit: null, note: item.food ? '' : item.note, recipeReferences: [] }),
+    /** Check an entry off, or put it back on the list exactly as it was. */
+    setChecked: (item: Item, checked: boolean) => change(item, { checked }),
     change,
     /** Add an entry: a food from the catalog, or plain text when `food` is missing. */
     add(entry: ParsedEntry, food: Food | undefined, unit: Unit | undefined) {

@@ -32,7 +32,7 @@ Auslöser waren die Schwächen der bisher genutzten Einkaufslisten-App: schwache
 
 **Liste.** Offene Einträge nach Kategorie gruppiert, in der Reihenfolge, die in Mealie für die Liste festgelegt ist. Darunter „Zuletzt verwendet". Die Ansicht lässt sich pro Liste mit einem Tipp zwischen Kacheln und Zeilen umschalten; das Gerät merkt sich die Wahl. Standard: Kacheln für Lebensmittel-Listen, Zeilen für Freitext-Listen.
 
-**Abhaken.** Antippen setzt den Eintrag in Mealie auf erledigt. Erledigte Einträge erscheinen als „Zuletzt verwendet", die neuesten zuerst, zunächst zwölf mit „Mehr anzeigen". Antippen dort setzt den Eintrag zurück auf die Liste, ohne alte Menge und ohne Rezeptbezug. Mealie behält pro Liste die 100 zuletzt erledigten Einträge.
+**Abhaken.** Antippen setzt den Eintrag in Mealie auf erledigt. Erledigte Einträge erscheinen als „Zuletzt verwendet", die neuesten zuerst, zunächst zwölf mit „Mehr anzeigen". Sie zeigen Menge und Notiz weiter, nur zurückgenommen. Antippen dort setzt den Eintrag unverändert zurück auf die Liste, mit Menge, Notiz und Rezeptbezug; ein versehentliches Abhaken kostet so nichts. Mealie behält pro Liste die 100 zuletzt erledigten Einträge.
 
 **Hinzufügen.** Eingabefeld am unteren Rand, bleibt über der Tastatur. Der erste Treffer ist immer genau das Getippte (vorhanden oder „neu anlegen"), Enter übernimmt ihn. Ohne Eingabe zeigt die Ansicht den Katalog: Mealies Lebensmittel nach Kategorie, eine Seite pro Kategorie. Antippen fügt hinzu, nochmal antippen nimmt wieder herunter.
 

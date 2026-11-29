@@ -14,8 +14,8 @@ defineProps<{ entry: Face; on?: boolean; quiet?: boolean; state?: string; checkl
     <div v-else class="ico sm"><ItemIcon :icon="entry.icon" :letter="entry.letter" /></div>
     <div class="lt">
       <b>{{ entry.name }}</b>
-      <small v-if="entry.note && !quiet">{{ entry.note }}</small>
+      <small v-if="entry.note">{{ entry.note }}</small>
     </div>
-    <span v-if="entry.qty && !quiet" class="qty in">{{ entry.qty }}</span>
+    <span v-if="entry.qty" class="qty in">{{ entry.qty }}</span>
   </div>
 </template>
