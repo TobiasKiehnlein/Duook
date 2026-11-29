@@ -38,12 +38,8 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .note { font-size: .8125rem; color: var(--ink2); text-align: center; }
 .note.bad { color: var(--danger); }
 
-/* Changing pages: the cross-fade comes from the browser (src/router.ts), the new content slides in from its side.
-   Only a transform: fading the content itself would switch off the blur behind its tiles. */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: ease; }
-[data-nav] main { animation: page-in .36s cubic-bezier(.2, .9, .25, 1) backwards; }
-[data-nav="back"] main { --from: -26px; }
-@keyframes page-in { from { transform: translateX(var(--from, 26px)); } }
+/* Changing pages: the browser cross-fades the old page into the new one; timing matches the slide in src/router.ts. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; animation-timing-function: cubic-bezier(.2, .9, .25, 1); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

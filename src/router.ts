@@ -50,7 +50,11 @@ export const goUp = (to: RouteLocationRaw) =>
 // --- page transitions ---------------------------------------------------------------------------
 // The browser cross-fades a picture of the old page into the new one (View Transitions). Background,
 // header and input bar look the same on both and so stand still; the new page's content also slides in
-// from the side it comes from (styles/base.css). Browsers without the feature switch pages at once.
+// from the side it comes from. Browsers without the feature switch pages at once.
+// The slide starts together with the cross-fade and only ever touches the new page: moving anything
+// before the old page is captured would make it jump. It is a transform only, because fading the content
+// itself would switch off the blur behind its tiles.
+const GLIDE = { duration: 300, easing: 'cubic-bezier(.2, .9, .25, 1)' }; // the cross-fade in styles/base.css uses the same
 
 const depth = (route: RouteLocationNormalized) =>
   route.name === 'lists' ? 0 : route.name === 'add' ? (route.params.category ? 3 : 2) : route.name === 'login' ? -1 : 1;
@@ -60,11 +64,11 @@ router.beforeResolve((to, from) => {
   const skip = animatedBySystem || instant || !from.name || to.path === from.path || !ms(1) || !document.startViewTransition;
   animatedBySystem = false;
   if (skip) return;
-  document.documentElement.dataset.nav = depth(to) < depth(from) ? 'back' : 'forward';
+  const fromX = depth(to) < depth(from) ? -26 : 26;
   // wait until the old page is captured, then let the navigation go on; `shown` tells the browser the new page is there
   return new Promise<void>(captured => {
     const transition = document.startViewTransition(() => new Promise<void>(done => { shown = done; captured(); }));
-    transition.finished.finally(() => { delete document.documentElement.dataset.nav; });
+    transition.ready.then(() => document.querySelector('main')?.animate([{ transform: `translateX(${fromX}px)` }, { transform: 'none' }], GLIDE), () => {});
   });
 });
 router.afterEach(() => nextTick(() => { shown?.(); shown = undefined; }));
