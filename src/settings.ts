@@ -8,6 +8,8 @@ const defaults = {
   language: 'system' as 'system' | 'de' | 'en',
   decimal: 'auto' as 'auto' | ',' | '.',
   openLastList: true,
+  /** the list that leads the overview and opens at start; empty means whichever was used last */
+  primaryList: '',
   /** the invitation to install the app was put aside on this device */
   installDismissed: false,
   lastList: '',
@@ -19,3 +21,6 @@ const defaults = {
 export const settings = reactive<typeof defaults>({ ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') });
 
 watch(settings, value => localStorage.setItem(KEY, JSON.stringify(value)), { deep: true });
+
+/** The list this device treats as its main one: the chosen one, otherwise the one used last. */
+export const mainList = () => settings.primaryList || settings.lastList;

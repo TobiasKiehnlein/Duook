@@ -28,7 +28,7 @@ Auslöser waren die Schwächen der bisher genutzten Einkaufslisten-App: schwache
 
 ## Funktionen in v1
 
-**Listenübersicht.** Die zuletzt benutzte Liste groß, die übrigen als Zeilen mit Vorschau und Anzahl offener Einträge. Beim Start öffnet die App wahlweise direkt die zuletzt benutzte Liste.
+**Listenübersicht.** Die Hauptliste groß, die übrigen als Zeilen mit Vorschau und Anzahl offener Einträge. Hauptliste ist die in den Einstellungen gewählte Liste, ohne Wahl die zuletzt benutzte; die Wahl gilt pro Gerät. Beim Start öffnet die App wahlweise direkt die Hauptliste, und der Kurzbefehl „Artikel hinzufügen" am App-Icon führt in sie.
 
 **Liste.** Offene Einträge nach Kategorie gruppiert, in der Reihenfolge, die in Mealie für die Liste festgelegt ist. Darunter „Zuletzt verwendet". Die Ansicht lässt sich pro Liste mit einem Tipp zwischen Kacheln und Zeilen umschalten; das Gerät merkt sich die Wahl. Standard: Kacheln; eine Liste ganz ohne Lebensmittel (Baumarkt, Drogerie) beginnt als Zeilen mit Kreis zum Abhaken.
 
@@ -42,7 +42,7 @@ Auslöser waren die Schwächen der bisher genutzten Einkaufslisten-App: schwache
 
 **Details.** Langes Drücken öffnet ein Blatt mit Menge (Plus/Minus und direkte Eingabe), Einheit, Notiz, Kategorie, Icon, Rezept-Herkunft und Löschen. Änderungen gelten sofort.
 
-**Einstellungen.** Akzentfarbe (Mealie-Orange, Violett, Petrol, Wald, Ozean, Graphit oder eigene), Erscheinungsbild (wie Gerät, hell, dunkel), Sprache, Dezimalzeichen, Startverhalten, Abmelden.
+**Einstellungen.** Akzentfarbe (Mealie-Orange, Violett, Petrol, Wald, Ozean, Graphit oder eigene), Erscheinungsbild (wie Gerät, hell, dunkel), Sprache, Dezimalzeichen, Hauptliste, Startverhalten, Abmelden.
 
 **Offline-Hinweis.** Nicht übertragene Änderungen stehen als Zusatz im Untertitel der Liste („3 offen, 2 nicht synchronisiert"). Keine Banner, nichts wird gesperrt.
 

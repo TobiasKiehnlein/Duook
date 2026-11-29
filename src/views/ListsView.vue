@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useLists } from '../api/lists';
-import { settings } from '../settings';
+import { mainList } from '../settings';
 import { t } from '../i18n';
 import AppHeader from '../components/AppHeader.vue';
 import InstallCard from '../components/InstallCard.vue';
@@ -10,8 +10,8 @@ import UiIcon from '../components/UiIcon.vue';
 
 const lists = useLists();
 const all = computed(() => lists.data.value ?? []);
-// The list used last leads; the others follow as compact rows.
-const lead = computed(() => all.value.find(l => l.id === settings.lastList) ?? all.value[0]);
+// The main list leads (the one chosen in the settings, otherwise the one used last); the others follow as compact rows.
+const lead = computed(() => all.value.find(l => l.id === mainList()) ?? all.value[0]);
 const rest = computed(() => all.value.filter(l => l.id !== lead.value?.id));
 </script>
 

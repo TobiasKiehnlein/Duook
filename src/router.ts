@@ -2,7 +2,7 @@ import { nextTick, watch } from 'vue';
 import { createRouter, createWebHistory, type RouteLocationNormalized, type RouteLocationRaw } from 'vue-router';
 import { ms } from './flip';
 import { session } from './session';
-import { settings } from './settings';
+import { mainList, settings } from './settings';
 
 // A system back gesture that the browser already animated itself (the edge swipe on iOS, predictive back
 // on Android) must not be animated a second time. Registered before the router listens, so it is known in time.
@@ -16,8 +16,8 @@ export const router = createRouter({
     { path: '/', name: 'lists', component: () => import('./views/ListsView.vue') },
     { path: '/list/:id', name: 'list', props: true, component: () => import('./views/ListView.vue') },
     { path: '/list/:id/add/:category?', name: 'add', props: true, component: () => import('./views/AddView.vue') },
-    // the home screen shortcut "add item": straight into the list used last
-    { path: '/add', redirect: () => (settings.lastList ? { name: 'add', params: { id: settings.lastList } } : { name: 'lists' }) },
+    // the home screen shortcut "add item": straight into the main list
+    { path: '/add', redirect: () => (mainList() ? { name: 'add', params: { id: mainList() } } : { name: 'lists' }) },
     { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.vue') },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
@@ -29,12 +29,12 @@ let started = false, instant = false;
 router.beforeEach(to => {
   if (!session.token && to.name !== 'login') return { name: 'login' };
   if (session.token && to.name === 'login') return { name: 'lists' };
-  // Opening the app lands in the list used last, with the overview one step back.
+  // Opening the app lands in the main list (the chosen one, otherwise the one used last), with the overview one step back.
   const first = !started;
   started = true;
-  if (first && to.name === 'lists' && settings.openLastList && settings.lastList) {
+  if (first && to.name === 'lists' && settings.openLastList && mainList()) {
     instant = true;
-    router.replace({ name: 'lists' }).then(() => router.push({ name: 'list', params: { id: settings.lastList } })).finally(() => { instant = false; });
+    router.replace({ name: 'lists' }).then(() => router.push({ name: 'list', params: { id: mainList() } })).finally(() => { instant = false; });
     return false;
   }
 });

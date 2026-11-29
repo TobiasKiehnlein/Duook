@@ -2,7 +2,8 @@
 import { goUp } from '../router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { PRESETS } from '../accents';
-import { forgetLocalData, useSelf } from '../api/lists';
+import { watchEffect } from 'vue';
+import { forgetLocalData, useLists, useSelf } from '../api/lists';
 import { t } from '../i18n';
 import { install } from '../install';
 import { session } from '../session';
@@ -11,6 +12,9 @@ import AppHeader from '../components/AppHeader.vue';
 import UiIcon from '../components/UiIcon.vue';
 
 const self = useSelf();
+const lists = useLists();
+// a main list that no longer exists in Mealie is forgotten
+watchEffect(() => { if (lists.data.value && settings.primaryList && !lists.data.value.some(l => l.id === settings.primaryList)) settings.primaryList = ''; });
 const client = useQueryClient();
 
 function signOut() {
@@ -69,6 +73,14 @@ function signOut() {
           <button v-for="[value, label] in [['auto', t('auto')], [',', '1,5'], ['.', '1.5']] as const" :key="value" data-press :class="{ is: settings.decimal === value }" :aria-pressed="settings.decimal === value" @click="settings.decimal = value">{{ label }}</button>
         </div>
       </div>
+      <label class="line">
+        <span>{{ t('mainList') }}</span>
+        <select v-model="settings.primaryList">
+          <option value="">{{ t('lastUsed') }}</option>
+          <option v-for="l in lists.data.value" :key="l.id" :value="l.id">{{ l.name }}</option>
+        </select>
+        <UiIcon name="chevron" />
+      </label>
       <label class="line">
         <span>{{ t('openLast') }}</span>
         <input v-model="settings.openLastList" type="checkbox" class="tgl" role="switch" />
