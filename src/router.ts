@@ -16,6 +16,8 @@ export const router = createRouter({
     { path: '/', name: 'lists', component: () => import('./views/ListsView.vue') },
     { path: '/list/:id', name: 'list', props: true, component: () => import('./views/ListView.vue') },
     { path: '/list/:id/add/:category?', name: 'add', props: true, component: () => import('./views/AddView.vue') },
+    // the home screen shortcut "add item": straight into the list used last
+    { path: '/add', redirect: () => (settings.lastList ? { name: 'add', params: { id: settings.lastList } } : { name: 'lists' }) },
     { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.vue') },
     { path: '/:rest(.*)*', redirect: '/' },
   ],

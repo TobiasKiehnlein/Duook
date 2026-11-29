@@ -8,6 +8,8 @@ const defaults = {
   language: 'system' as 'system' | 'de' | 'en',
   decimal: 'auto' as 'auto' | ',' | '.',
   openLastList: true,
+  /** the invitation to install the app was put aside on this device */
+  installDismissed: false,
   lastList: '',
   /** tiles or rows, remembered per list id */
   views: {} as Record<string, 'grid' | 'rows'>,

@@ -13,21 +13,40 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: 'autoUpdate',
         manifest: {
+          id: '/',
           name: 'Duook',
           short_name: 'Duook',
-          description: 'Einkaufsliste für Mealie',
+          description: 'Die Einkaufsliste für euer Mealie: Kacheln mit Icons, Antippen zum Abhaken, Menge und Notiz direkt beim Tippen. Funktioniert auch ohne Netz.',
           lang: 'de',
+          dir: 'ltr',
+          categories: ['shopping', 'food', 'lifestyle'],
           display: 'standalone',
           start_url: '/',
+          scope: '/',
+          // opening the app again (icon, shortcut, link) reuses the running window instead of starting a second one
+          launch_handler: { client_mode: 'navigate-existing' },
           background_color: '#fbf5f0',
           theme_color: '#fbf5f0',
           icons: [
             { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
             { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
             { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: 'icon-monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
+          ],
+          // long press on the app icon
+          shortcuts: [
+            { name: 'Artikel hinzufügen', short_name: 'Hinzufügen', url: '/add', icons: [{ src: 'shortcut-add-192.png', sizes: '192x192', type: 'image/png' }] },
+          ],
+          // Chrome shows these in its install dialog; made by scripts/screenshots.mjs
+          screenshots: [
+            ...[['list', 'Antippen hakt ab'], ['add', 'Menge und Notiz gleich beim Tippen'], ['details', 'Menge, Einheit und Notiz ändern'], ['lists', 'Alle Listen aus Mealie'], ['dark', 'Hell, dunkel und eigene Akzentfarbe']]
+              .map(([name, label]) => ({ src: `screenshots/${name}.jpg`, sizes: '1080x2340', type: 'image/jpeg', form_factor: 'narrow' as const, label })),
+            ...[['wide-list', 'Die Liste am Rechner'], ['wide-add', 'Hinzufügen am Rechner']]
+              .map(([name, label]) => ({ src: `screenshots/${name}.jpg`, sizes: '1920x1200', type: 'image/jpeg', form_factor: 'wide' as const, label })),
           ],
         },
-        workbox: { navigateFallbackDenylist: [/^\/api\//], globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], maximumFileSizeToCacheInBytes: 5 * 1024 * 1024 },
+        // screenshots are only for the install dialog and stay out of the offline cache
+        workbox: { navigateFallbackDenylist: [/^\/api\//], globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], globIgnores: ['screenshots/**'], maximumFileSizeToCacheInBytes: 5 * 1024 * 1024 },
       }),
     ],
     server: { proxy: MEALIE_URL ? { '/api': { target: MEALIE_URL, changeOrigin: true } } : undefined },

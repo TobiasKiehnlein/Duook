@@ -26,6 +26,9 @@ export function accentColors(accent: string, dark: boolean) {
 export function initTheme() {
   const system = matchMedia('(prefers-color-scheme: dark)');
   const root = document.documentElement;
+  // The bars the system draws around the app (status bar, task switcher) take the page's own colour.
+  const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const apply = () => {
     const dark = settings.appearance === 'dark' || (settings.appearance === 'system' && system.matches);
     const { ui, on } = accentColors(settings.accent, dark);
@@ -33,6 +36,11 @@ export function initTheme() {
     root.style.setProperty('--accent', settings.accent);
     root.style.setProperty('--accent-ui', ui);
     root.style.setProperty('--on-accent', on);
+    if (bar && pixel) {
+      pixel.fillStyle = getComputedStyle(root).backgroundColor; // the canvas turns any CSS colour into plain red, green, blue
+      pixel.fillRect(0, 0, 1, 1);
+      bar.content = `rgb(${[...pixel.getImageData(0, 0, 1, 1).data.slice(0, 3)].join(', ')})`;
+    }
   };
   system.addEventListener('change', apply);
   watchEffect(apply);

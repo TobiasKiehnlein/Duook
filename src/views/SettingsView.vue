@@ -3,6 +3,7 @@ import { goUp } from '../router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { forgetLocalData, useSelf } from '../api/lists';
 import { t } from '../i18n';
+import { install } from '../install';
 import { session } from '../session';
 import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
@@ -72,7 +73,9 @@ function signOut() {
         <span>{{ t('openLast') }}</span>
         <input v-model="settings.openLastList" type="checkbox" class="tgl" role="switch" />
       </label>
+      <button v-if="install.ready" class="line" data-press @click="install.prompt()"><span>{{ t('installApp') }}</span><UiIcon name="chevron" /></button>
     </div>
+    <p v-if="install.byHand" class="foot">{{ t('installApp') }}: {{ t('installIos') }}</p>
     <p class="foot">Duook {{ version }}</p>
   </main>
 </template>

@@ -4,6 +4,7 @@ import { useLists } from '../api/lists';
 import { settings } from '../settings';
 import { t } from '../i18n';
 import AppHeader from '../components/AppHeader.vue';
+import InstallCard from '../components/InstallCard.vue';
 import ListCard from '../components/ListCard.vue';
 import UiIcon from '../components/UiIcon.vue';
 
@@ -25,5 +26,8 @@ const rest = computed(() => all.value.filter(l => l.id !== lead.value?.id));
       <ListCard v-for="l in rest" :id="l.id" :key="l.id" :name="l.name ?? ''" />
     </div>
     <p v-if="lists.isSuccess.value && !all.length" class="note">{{ t('noLists') }}</p>
+
+    <InstallCard />
   </main>
 </template>
+

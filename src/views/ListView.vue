@@ -7,6 +7,7 @@ import { decimal, language, t } from '../i18n';
 import { groupOpen, listType, recent } from '../list-model';
 import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
+import InstallCard from '../components/InstallCard.vue';
 import ItemRow from '../components/ItemRow.vue';
 import ItemSheet from '../components/ItemSheet.vue';
 import ItemTile from '../components/ItemTile.vue';
@@ -129,6 +130,7 @@ async function toggleView() {
   </template>
 
   <main v-if="list" ref="box" class="page docked" @click="tap" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @contextmenu.prevent="context">
+    <InstallCard style="margin: 10px 0 0" />
     <template v-for="group in groups" :key="group.key">
       <h2 v-if="group.name || groups.length > 1" class="cat" :style="{ '--h': group.hue ?? 0 }">
         <i v-if="group.hue !== null" />{{ group.name || t('other') }}

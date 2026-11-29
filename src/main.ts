@@ -3,6 +3,7 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { persistQueryClient } from '@tanstack/query-persist-client-core';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import './styles/base.css';
+import './install'; // listens from the first moment: the browser makes its install offer only once
 import App from './App.vue';
 import { router } from './router';
 import { initPress } from './press';
