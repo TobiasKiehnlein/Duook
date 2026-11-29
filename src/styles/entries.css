@@ -18,9 +18,7 @@
 .fold > div { min-height: 0; overflow: hidden; margin: 0 -8px; padding: 0 8px; }
 .folded { padding: 10px 0 2px; transition: transform .44s cubic-bezier(.2, .9, .25, 1); }
 .fold.shut .folded { transform: translateY(-14px); }
-/* --fs-name, --fs-note and --fs-badge scale the three kinds of text on an entry (settings, set in src/theme.ts).
-   Tiles grow with larger text (--fs-tile), so fewer of them share a row instead of the text being cut. */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(96px * var(--fs-tile, 1)), 1fr)); gap: 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 
 .tile {
   position: relative; aspect-ratio: 1; padding: 5px 7px; display: grid; grid-template-rows: 46px minmax(0, 1fr); justify-items: center; text-align: center;
@@ -40,32 +38,32 @@
 .txt { align-self: center; width: 100%; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .txt b {
   display: block;
-  font-size: calc(.9375rem * var(--fs-name, 1)); font-weight: 500; line-height: 1.15; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 4 4; text-wrap: balance; overflow-wrap: anywhere;
+  font-size: .9375rem; font-weight: 500; line-height: 1.15; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 4 4; text-wrap: balance; overflow-wrap: anywhere;
   transition: color .5s;
 }
 .txt small {
-  display: block; font-size: calc(.8125rem * var(--fs-note, 1)); line-height: calc(18px * var(--fs-note, 1)); min-height: calc(18px * var(--fs-note, 1)); color: var(--ink2);
+  display: block; font-size: .8125rem; line-height: 18px; min-height: 18px; color: var(--ink2);
   hyphens: auto; -webkit-hyphens: auto; text-wrap: balance; overflow-wrap: anywhere;
 }
 
 .qty {
   position: absolute; z-index: 1; top: -7px; right: -7px; max-width: calc(100% - 6px); overflow: hidden; white-space: nowrap;
-  font-family: var(--num); font-size: calc(.8125rem * var(--fs-badge, 1)); font-weight: 600; line-height: calc(21px * var(--fs-badge, 1)); padding: 0 calc(8px * var(--fs-badge, 1)); border-radius: 999px;
-  background: oklch(var(--q-l) var(--q-c) var(--h)); color: oklch(var(--qt-l) .12 var(--h)); box-shadow: 0 2px 6px -2px rgba(30, 20, 70, .3);
+  font-family: var(--num); font-size: .8125rem; font-weight: 600; line-height: 21px; padding: 0 8px; border-radius: 999px;
+  background: oklch(var(--q-l) var(--q-c) var(--h)); color: oklch(var(--qt-l) var(--qt-c) var(--h)); box-shadow: 0 2px 6px -2px rgba(30, 20, 70, .3);
   transition: transform .4s, opacity .4s, background-color .5s, color .5s, box-shadow .5s;
 }
 .qty.in { position: static; flex: none; max-width: none; box-shadow: none; }
 
 /* entries without a category */
 .plain .ico { background: var(--field); color: var(--ink2); }
-.plain .qty { background: var(--solid); color: var(--ink); }
+.plain .qty { background: var(--q-plain); color: var(--qt-plain); }
 
 /* recently used */
 .tile.quiet { background: var(--tile-quiet); border-color: var(--quiet-brd); box-shadow: none; }
 .quiet .ico { background: transparent; color: var(--ink3); }
 .tile.quiet .txt b, .row.quiet .lt b { color: var(--ink2); font-weight: 400; }
 /* a checked entry keeps its quantity and note, toned down: tapping it brings them back as they were */
-.quiet:not(.was-open) .qty, .was-quiet .qty { background: var(--solid); color: var(--ink2); box-shadow: 0 0 0 1px var(--hair); }
+.quiet:not(.was-open) .qty, .was-quiet .qty { background: var(--solid); color: var(--qt-quiet); box-shadow: 0 0 0 1px var(--q-ring); }
 
 /* rows */
 .card {
@@ -82,8 +80,6 @@
 .lt { flex: 1; min-width: 0; padding: 9px 0; }
 .lt b { display: block; font-weight: 500; overflow-wrap: anywhere; transition: color .5s; }
 .lt small { display: block; font-size: .8125rem; line-height: 22px; color: var(--ink2); }
-.row .lt b { font-size: calc(1.0625rem * var(--fs-name, 1)); }
-.row .lt small { font-size: calc(.8125rem * var(--fs-note, 1)); line-height: calc(22px * var(--fs-note, 1)); }
 .cb { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink3); transition: background-color .4s; }
 .cb svg { width: 14px; height: 14px; opacity: 0; color: var(--on-ink); transition: opacity .3s; }
 .row.quiet .cb, .row.was-quiet .cb { background: var(--ink3); }

@@ -35,7 +35,11 @@
 
   /* category colours: only the hue (--h) comes from Mealie */
   --ico-l: .5; --ico-c: .15; --dot-l: .66; --chip-l: .94; --chip-c: .05;
-  --q-l: .9; --q-c: .075; --qt-l: .36;
+  --q-l: .9; --q-c: .075; --qt-l: .36; --qt-c: .12;
+  /* the badge of an entry without a category */
+  --q-plain: var(--solid); --qt-plain: var(--ink);
+  /* and of a checked one: toned down, with a ring */
+  --qt-quiet: var(--ink2); --q-ring: var(--hair);
 }
 
 :root[data-theme="dark"] {
@@ -71,21 +75,31 @@
 
 /* "Tiles stand out" in the settings, three strengths for tiles and cards. "glass" is everything above.
    "raised": denser surfaces, a clearer edge, a deeper shadow. "solid": opaque surfaces with a drawn edge;
-   the background no longer shows through at all. Everything else keeps its values. */
+   the background no longer shows through at all.
+   The quantity badges go along: a pale badge would disappear on a tile that is itself white (or, in the dark,
+   lighter than before). So "raised" deepens the badge and its text, and "solid" turns it around: the category's
+   colour at full strength with the text in the opposite lightness. */
 :root[data-tiles="raised"] {
   --tile: rgba(255, 255, 255, .84); --tile-brd: #fff;
   --tile-quiet: rgba(255, 255, 255, .44); --quiet-brd: rgba(255, 255, 255, .7);
   --shadow-s: 0 1px 2px oklch(from var(--accent) .25 .05 h / .1), 0 12px 22px -12px oklch(from var(--accent) .25 .05 h / .36);
+  --q-l: .84; --q-c: .11; --qt-l: .27;
+  --q-plain: oklch(from var(--accent) .87 .03 h);
 }
 :root[data-theme="dark"][data-tiles="raised"] {
   --tile: rgba(255, 255, 255, .15); --tile-brd: rgba(255, 255, 255, .22);
   --tile-quiet: rgba(255, 255, 255, .065); --quiet-brd: rgba(255, 255, 255, .12);
   --shadow-s: inset 0 1px 0 rgba(255, 255, 255, .14), 0 12px 22px -12px rgba(0, 0, 0, .7);
+  --q-l: .78; --q-c: .12; --qt-l: .22; --qt-c: .08;
+  --q-plain: oklch(from var(--accent) .8 .03 h); --qt-plain: var(--on-ink);
 }
 :root[data-tiles="solid"] {
   --tile: #fff; --tile-brd: oklch(from var(--accent) .42 .09 h / .34);
   --tile-quiet: oklch(from var(--accent) .985 .008 h / .82); --quiet-brd: oklch(from var(--accent) .42 .09 h / .2);
   --shadow-s: 0 2px 5px oklch(from var(--accent) .25 .05 h / .16), 0 18px 30px -10px oklch(from var(--accent) .25 .05 h / .58);
+  --q-l: .37; --q-c: .14; --qt-l: .99; --qt-c: .02;
+  --q-plain: var(--ink); --qt-plain: var(--on-ink);
+  --qt-quiet: var(--ink); --q-ring: var(--quiet-brd);
 }
 /* In the dark the surface itself has to be much lighter than the page: "raised" already reaches a third of the
    way, so "solid" goes clearly beyond it. Icon fields and badges move up with it to stay apart from the tile. */
@@ -95,5 +109,5 @@
   --shadow-s: inset 0 1px 0 rgba(255, 255, 255, .24), 0 16px 26px -10px rgba(0, 0, 0, .9);
   --field: rgba(255, 255, 255, .11); --hair: rgba(255, 255, 255, .16);
   --chip-l: .5; --chip-c: .09; --ico-l: .95; --ico-c: .08;
-  --q-l: .56; --q-c: .11; --qt-l: .99;
+  --q-l: .9; --q-c: .1; --qt-l: .18; --qt-c: .06;
 }

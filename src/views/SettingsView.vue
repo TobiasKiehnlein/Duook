@@ -10,17 +10,11 @@ import { session } from '../session';
 import { inOrder } from '../list-model';
 import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
-import ItemRow from '../components/ItemRow.vue';
-import ItemTile from '../components/ItemTile.vue';
 import ListOrder from '../components/ListOrder.vue';
 import UiIcon from '../components/UiIcon.vue';
 
 const self = useSelf();
 const lists = useLists();
-// an entry to show the text sizes on
-const sample = computed(() => ({ id: 'sample', name: t('sampleName'), icon: 'tomato', letter: 'T', hue: 148, qty: '500 g', note: t('sampleNote') }));
-const SIZES = [['fontName', 'sizeName'], ['fontNote', 'sizeNote'], ['fontBadge', 'sizeBadge']] as const;
-const sized = computed(() => SIZES.some(([key]) => settings[key] !== 1));
 const ordered = computed(() => inOrder(lists.data.value ?? [], settings.listOrder));
 // a main list that no longer exists in Mealie is forgotten
 watchEffect(() => { if (lists.data.value && settings.primaryList && !lists.data.value.some(l => l.id === settings.primaryList)) settings.primaryList = ''; });
@@ -96,20 +90,6 @@ function signOut() {
       </label>
     </div>
 
-    <!-- the three kinds of text on an entry, each with a size of its own -->
-    <h2 class="cat">{{ t('sectionText') }}</h2>
-    <div class="sample" aria-hidden="true">
-      <ItemTile :entry="sample" />
-      <div class="card rows"><ItemRow :entry="sample" /></div>
-    </div>
-    <div class="card">
-      <label v-for="[key, label] in SIZES" :key="key" class="line stack">
-        <span>{{ t(label) }}<em>{{ Math.round(settings[key] * 100) }} %</em></span>
-        <input v-model.number="settings[key]" type="range" min="0.8" max="1.5" step="0.05" />
-      </label>
-      <button v-if="sized" class="line reset" data-press @click="SIZES.forEach(([key]) => { settings[key] = 1; })"><span>{{ t('resetSizes') }}</span></button>
-    </div>
-
     <!-- how the app behaves -->
     <h2 class="cat">{{ t('sectionBehaviour') }}</h2>
     <div class="card">
@@ -177,14 +157,6 @@ const version = __APP_VERSION__;
 /* a setting with three worded choices: the label on its own line, the choices across the full width */
 .line.stack { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 0; }
 .line.stack .seg button { flex: 1; }
-.line.stack > span { display: flex; justify-content: space-between; }
-.line.stack em { font-style: normal; font-family: var(--num); font-size: .9375rem; color: var(--ink2); }
-input[type="range"] { width: 100%; height: 28px; margin: 0; accent-color: var(--accent-ui); }
-.reset { color: var(--accent-ink); font-weight: 500; }
-/* the sample entry sits on the page like a real one, above the card with the sliders */
-.sample { display: grid; gap: 10px; margin-bottom: 12px; pointer-events: none; }
-.sample .tile { width: calc(104px * var(--fs-tile, 1)); }
-.sample .card { margin: 0; }
 .sws { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding-bottom: 14px; }
 .sw { width: 100%; max-width: 40px; aspect-ratio: 1; justify-self: center; border-radius: 50%; }
 .sw[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 3px; }

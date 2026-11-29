@@ -18,10 +18,6 @@ const defaults = {
   listOrder: [] as string[],
   /** how strongly tiles and cards set themselves apart from the background: the prototype's glass, denser, or solid */
   tiles: 'glass' as 'glass' | 'raised' | 'solid',
-  /** text sizes on an entry, as factors of the designed size: its name, its note, and the quantity badge */
-  fontName: 1,
-  fontNote: 1,
-  fontBadge: 1,
   /** "recently used" below a list is unfolded; folded away it stays out of sight while shopping */
   recentOpen: true,
   /** a list shows its categories as headings; without them it is one run of entries in the same order and colours */
@@ -41,6 +37,8 @@ delete stored.views;
 // this used to be a switch between the first two strengths
 if (!stored.tiles && stored.raisedTiles !== undefined) stored.tiles = stored.raisedTiles ? 'raised' : 'glass';
 delete stored.raisedTiles;
+// text sizes were a setting for a while
+for (const key of ['fontName', 'fontNote', 'fontBadge']) delete stored[key];
 export const settings = reactive<typeof defaults>({ ...defaults, ...stored });
 
 watch(settings, value => localStorage.setItem(KEY, JSON.stringify(value)), { deep: true });
