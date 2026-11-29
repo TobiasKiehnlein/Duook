@@ -42,7 +42,7 @@ Auslöser waren die Schwächen der bisher genutzten Einkaufslisten-App: schwache
 
 **Details.** Langes Drücken öffnet ein Blatt mit Menge (Plus/Minus und direkte Eingabe), Einheit, Notiz, Kategorie, Icon, Rezept-Herkunft und Löschen. Änderungen gelten sofort.
 
-**Einstellungen.** Gegliedert in drei Karten mit Überschrift. Konto: Name, Abmelden. Aussehen: Akzentfarbe (Mealie-Orange, Violett, Petrol, Wald, Ozean, Graphit oder eigene), Erscheinungsbild (wie Gerät, hell, dunkel), „Kacheln abheben" in drei Stärken (dezent = das Glas aus dem Prototyp; mittel = dichtere Flächen, klarere Kante, tieferer Schatten; stark = deckende Flächen mit gezeichneter Kante, durch die der Hintergrund nicht mehr scheint), Einträge als Kacheln oder Zeilen, Kategorien als Überschriften, große Kacheln in der Übersicht. Verhalten: Hauptliste, Startverhalten, Reihenfolge der Listen, Sprache, Dezimalzeichen.
+**Einstellungen.** Gegliedert in drei Karten mit Überschrift. Konto: Name, Abmelden. Aussehen: Akzentfarbe (Mealie-Orange, Violett, Petrol, Wald, Ozean, Graphit oder eigene), Erscheinungsbild (wie Gerät, hell, dunkel), „Kacheln abheben" in drei Stärken (dezent = das Glas aus dem Prototyp; mittel = dichtere Flächen, klarere Kante, tieferer Schatten; stark = deckende Flächen mit gezeichneter Kante, durch die der Hintergrund nicht mehr scheint), Einträge als Kacheln oder Zeilen, Kategorien als Überschriften, große Kacheln in der Übersicht. Schriftgröße: je ein Regler (80 bis 150 %) für Titel, Untertitel und Mengen-Marken der Einträge, mit Vorschau; Kacheln werden mit größerer Schrift breiter, sodass weniger nebeneinander stehen. Verhalten: Hauptliste, Startverhalten, Reihenfolge der Listen, Sprache, Dezimalzeichen.
 
 **Offline-Hinweis.** Nicht übertragene Änderungen stehen als Zusatz im Untertitel der Liste („3 offen, 2 nicht synchronisiert"). Keine Banner, nichts wird gesperrt.
 
@@ -70,6 +70,7 @@ Der Prototyp in `design/prototype/` ist die verbindliche Referenz für Aussehen 
 
 - Durchscheinende Glasflächen mit starker Unschärfe dahinter: Kacheln, Karten, Eingabeleiste, Blätter. Die Kopfzeile blendet nach unten weich aus.
 - Kacheln sind quadratisch, drei pro Reihe auch auf 360 Punkte breiten Handys. Das Icon sitzt auf einem getönten Feld in der Kategoriefarbe.
+- Auf einer Kachel teilen sich Name und Notiz drei Zeilen: Ein einzeiliger Name lässt der Notiz zwei, ein zweizeiliger eine.
 - Die Menge steht als Marke auf der oberen rechten Ecke der Kachel. Lange Einheiten werden gekürzt: Mealies Abkürzung, sonst der erste Buchstabe.
 - Hintergrund: ein Ring und eine Scheibe, abgeleitet vom doppelten „o" der Wortmarke, mit Parallax beim Scrollen.
 - App-Icon: dasselbe doppelte „o" – ein Ring und daneben die abgehakte Scheibe aus der Wortmarke. `pnpm app-icons` erzeugt alle Größen und Varianten (rund ausschneidbar, einfarbig, für iOS).

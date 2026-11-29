@@ -16,6 +16,10 @@ const defaults = {
   listOrder: [] as string[],
   /** how strongly tiles and cards set themselves apart from the background: the prototype's glass, denser, or solid */
   tiles: 'glass' as 'glass' | 'raised' | 'solid',
+  /** text sizes on an entry, as factors of the designed size: its name, its note, and the quantity badge */
+  fontName: 1,
+  fontNote: 1,
+  fontBadge: 1,
   /** "recently used" below a list is unfolded; folded away it stays out of sight while shopping */
   recentOpen: true,
   /** a list shows its categories as headings; without them it is one run of entries in the same order and colours */

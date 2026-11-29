@@ -35,6 +35,11 @@ export function initTheme() {
     const { ui, on } = accentColors(settings.accent, dark);
     root.dataset.theme = dark ? 'dark' : 'light';
     root.dataset.tiles = settings.tiles;
+    root.style.setProperty('--fs-name', String(settings.fontName));
+    root.style.setProperty('--fs-note', String(settings.fontNote));
+    root.style.setProperty('--fs-badge', String(settings.fontBadge));
+    // tiles widen with their text; notes and badges are smaller type and count a little less
+    root.style.setProperty('--fs-tile', String(Math.max(1, settings.fontName, settings.fontNote * .92, settings.fontBadge * .92)));
     root.style.setProperty('--accent', settings.accent);
     root.style.setProperty('--accent-ui', ui);
     root.style.setProperty('--on-accent', on);
