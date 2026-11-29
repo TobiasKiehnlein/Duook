@@ -54,6 +54,12 @@ function down(event: PointerEvent) {
 }
 const move = (event: PointerEvent) => { if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) clearTimeout(timer); };
 const up = () => clearTimeout(timer);
+// A right click with the mouse is the long press of the desktop.
+function context(event: MouseEvent) {
+  clearTimeout(timer);
+  const id = (event.target as Element).closest<HTMLElement>('[data-id]')?.dataset.id;
+  if (id) detailId.value = id;
+}
 
 async function tap(event: MouseEvent) {
   const el = (event.target as Element).closest<HTMLElement>('[data-id]');
@@ -121,7 +127,7 @@ async function toggleView() {
     </div>
   </template>
 
-  <main v-if="list" ref="box" class="page docked" @click="tap" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @contextmenu.prevent>
+  <main v-if="list" ref="box" class="page docked" @click="tap" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @contextmenu.prevent="context">
     <template v-for="group in groups" :key="group.key">
       <h2 v-if="group.name || groups.length > 1" class="cat" :style="{ '--h': group.hue ?? 0 }">
         <i v-if="group.hue !== null" />{{ group.name || t('other') }}
