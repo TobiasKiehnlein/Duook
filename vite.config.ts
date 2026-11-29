@@ -25,9 +25,12 @@ export default defineConfig(({ mode }) => {
           scope: '/',
           // opening the app again (icon, shortcut, link) reuses the running window instead of starting a second one
           launch_handler: { client_mode: 'navigate-existing' },
-          // the page's base colour with the default accent: Android paints the bar below the app in it, and it cannot follow the theme
+          // shown while the app starts: the page's base colour with the default accent
           background_color: '#fef3eb',
-          theme_color: '#fef3eb',
+          // No theme_color on purpose. Chrome on Android paints the bar below an installed app in it, and the
+          // manifest has no dark variant, so the bar stayed light under the dark theme. Without it the bar follows
+          // the phone's light or dark mode. The status bar is not affected: it follows the theme-color tag (src/theme.ts).
+          theme_color: undefined,
           icons: [
             { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
             { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
