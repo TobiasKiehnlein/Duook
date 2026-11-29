@@ -1,6 +1,6 @@
 import type { components } from './api/schema';
 import { CATEGORIES, categoryOfLabelName, hueOfLabel } from './categories';
-import { lookup } from './icons/names';
+import { lookup, type Category } from './icons/names';
 
 export type Item = components['schemas']['ShoppingListItemOut-Output'];
 export type List = components['schemas']['ShoppingListOut'];
@@ -38,7 +38,8 @@ export function badge(item: Item, decimal: ',' | '.') {
 
 export function toEntry(item: Item, f: Format): Entry {
   const food = item.food;
-  const name = food ? ((item.quantity ?? 0) > 1 && food.pluralName) || food.name : (item.note ?? '').trim() || item.display || '';
+  // like Mealie: the plural unless it is exactly one
+  const name = food ? ((item.quantity ?? 0) !== 1 && food.pluralName) || food.name : (item.note ?? '').trim() || item.display || '';
   const known = lookup(food?.name ?? name);
   const icon = (food?.extras as Record<string, string> | null | undefined)?.duook_icon || known?.icon;
   const label = item.label ?? food?.label ?? null;
@@ -55,10 +56,14 @@ export function toEntry(item: Item, f: Format): Entry {
  */
 export function groupOpen(list: List, f: Format): Group[] {
   const order = new Map(list.labelSettings.map((s, i) => [s.labelId, i]));
+  // Several Mealie labels can stand for one category ("Obst & Gemüse", "Gemüse", "Obst"); the first name in the app's list wins.
   const labelByCategory = new Map<string, List['labelSettings'][number]['label']>();
+  const rankIn = (cat: Category, name: string) => CATEGORIES[cat].labels.indexOf(name.trim().toLowerCase());
   for (const s of list.labelSettings) {
     const cat = categoryOfLabelName(s.label.name);
-    if (cat && !labelByCategory.has(cat)) labelByCategory.set(cat, s.label);
+    if (!cat) continue;
+    const current = labelByCategory.get(cat);
+    if (!current || rankIn(cat, s.label.name) < rankIn(cat, current.name)) labelByCategory.set(cat, s.label);
   }
   const groups = new Map<string, Group & { rank: number }>();
   for (const item of list.listItems) {

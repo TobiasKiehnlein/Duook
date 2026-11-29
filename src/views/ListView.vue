@@ -1,0 +1,104 @@
+<script setup lang="ts">
+import { computed, ref, watchEffect } from 'vue';
+import { useLiveList, useSetChecked } from '../api/lists';
+import { flip, ms, wait } from '../flip';
+import { decimal, language, t } from '../i18n';
+import { groupOpen, recent } from '../list-model';
+import { settings } from '../settings';
+import AppHeader from '../components/AppHeader.vue';
+import ItemRow from '../components/ItemRow.vue';
+import ItemTile from '../components/ItemTile.vue';
+import UiIcon from '../components/UiIcon.vue';
+
+const props = defineProps<{ id: string }>();
+const { list } = useLiveList(() => props.id);
+const setChecked = useSetChecked(() => props.id);
+
+const format = computed(() => ({ decimal: decimal.value, language: language.value }));
+const groups = computed(() => (list.value ? groupOpen(list.value, format.value) : []));
+const done = computed(() => (list.value ? recent(list.value, format.value) : []));
+const open = computed(() => groups.value.reduce((n, g) => n + g.entries.length, 0));
+const showAll = ref(false);
+const shownDone = computed(() => (showAll.value ? done.value : done.value.slice(0, 12)));
+
+// A list where nothing has an icon is a plain checklist; it starts as rows.
+const checklist = computed(() => !!list.value && list.value.listItems.length > 0 && list.value.listItems.every(i => !i.foodId));
+const view = computed(() => settings.views[props.id] ?? (checklist.value ? 'rows' : 'grid'));
+const Entry = computed(() => (view.value === 'grid' ? ItemTile : ItemRow));
+
+watchEffect(() => { if (list.value) settings.lastList = props.id; });
+
+const box = ref<HTMLElement>();
+/** The entry in motion and the look it has while moving: 'stamped', then 'was-open' or 'was-quiet'. */
+const moving = ref<{ id: string; state: string } | null>(null);
+const stateOf = (id: string) => (moving.value?.id === id ? moving.value.state : undefined);
+let busy = false;
+
+async function tap(event: MouseEvent) {
+  const el = (event.target as Element).closest<HTMLElement>('[data-id]');
+  const id = el?.dataset.id;
+  const item = list.value?.listItems.find(i => i.id === id);
+  if (!el || !id || !item || !box.value || busy) return;
+  busy = true;
+  if (!item.checked) {
+    navigator.vibrate?.(8);
+    const r = el.getBoundingClientRect();
+    if (event.clientX || event.clientY) {
+      el.style.setProperty('--tx', `${event.clientX - r.left}px`);
+      el.style.setProperty('--ty', `${event.clientY - r.top}px`);
+    }
+    moving.value = { id, state: 'stamped' };
+    await el.animate([{ transform: 'scale(1)' }, { transform: `scale(${view.value === 'grid' ? .92 : .975})`, offset: .45 }, { transform: 'scale(1)' }], { duration: ms(240), easing: 'ease-out' }).finished;
+    await wait(150);
+    await flip(box.value, () => { moving.value = { id, state: 'was-open' }; setChecked(item, true); }, id);
+  } else {
+    navigator.vibrate?.(5);
+    await el.animate([{ transform: 'scale(1)' }, { transform: `scale(${view.value === 'grid' ? 1.07 : 1.02})` }], { duration: ms(130), easing: 'ease-out' }).finished;
+    await flip(box.value, () => { moving.value = { id, state: 'was-quiet' }; setChecked(item, false); }, id, view.value === 'grid');
+  }
+  setTimeout(() => { if (moving.value?.id === id) moving.value = null; }, ms(200));
+  setTimeout(() => { busy = false; }, ms(380));
+}
+
+async function toggleView() {
+  if (!box.value) return;
+  await flip(box.value, () => { settings.views[props.id] = view.value === 'grid' ? 'rows' : 'grid'; });
+  box.value.animate([{ opacity: .35 }, { opacity: 1 }], { duration: ms(260), easing: 'ease-out' });
+}
+</script>
+
+<template>
+  <AppHeader :title="list?.name ?? ''" :sub="list ? (open ? t('open', open) : t('nothingOpen')) : ''">
+    <template #start>
+      <RouterLink class="ib" data-press :to="{ name: 'lists' }" :aria-label="t('back')"><UiIcon name="back" /></RouterLink>
+    </template>
+    <button class="ib" data-press :aria-label="view === 'grid' ? t('showAsRows') : t('showAsTiles')" @click="toggleView">
+      <UiIcon :name="view === 'grid' ? 'rows' : 'grid'" />
+    </button>
+  </AppHeader>
+
+  <main v-if="list" ref="box" class="page" @click="tap">
+    <template v-for="group in groups" :key="group.key">
+      <h2 v-if="group.name || groups.length > 1" class="cat" :style="{ '--h': group.hue ?? 0 }">
+        <i v-if="group.hue !== null" />{{ group.name || t('other') }}
+      </h2>
+      <div v-else style="height: 8px" />
+      <div :class="view === 'grid' ? 'grid' : 'card rows'">
+        <component :is="Entry" v-for="entry in group.entries" :key="entry.id" :entry="entry" :state="stateOf(entry.id)" :checklist="checklist" />
+      </div>
+    </template>
+
+    <div v-if="!open" class="lead">
+      <h2>{{ done.length ? t('allDone') : t('emptyList') }}</h2>
+      <p v-if="done.length">{{ t('allDoneHint') }}</p>
+    </div>
+
+    <template v-if="done.length">
+      <h2 class="cat">{{ t('recentlyUsed') }}</h2>
+      <div :class="view === 'grid' ? 'grid' : 'card rows quiet'">
+        <component :is="Entry" v-for="entry in shownDone" :key="entry.id" :entry="entry" quiet :state="stateOf(entry.id)" :checklist="checklist" />
+      </div>
+      <button v-if="done.length > shownDone.length" class="more" data-press @click.stop="showAll = true">{{ t('showMore') }}</button>
+    </template>
+  </main>
+</template>

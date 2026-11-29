@@ -27,9 +27,9 @@ test('label hue: own colour, known grey label, unknown label', () => {
 });
 
 test('open entries are grouped; guessed categories use the matching Mealie label and its position', () => {
-  const dairy = { id: 'L1', name: 'Milchprodukte', color: '#959595' }, veg = { id: 'L2', name: 'Obst & Gemüse', color: '#959595' };
+  const dairy = { id: 'L1', name: 'Milchprodukte', color: '#959595' }, veg = { id: 'L2', name: 'Obst & Gemüse', color: '#959595' }, onlyVeg = { id: 'L0', name: 'Gemüse', color: '#959595' };
   const list = {
-    labelSettings: [{ labelId: 'L2', position: 0, label: veg }, { labelId: 'L1', position: 1, label: dairy }],
+    labelSettings: [{ labelId: 'L0', position: 0, label: onlyVeg }, { labelId: 'L2', position: 1, label: veg }, { labelId: 'L1', position: 2, label: dairy }],
     listItems: [
       item({ food: food('Milch'), foodId: 'Milch' }),
       item({ food: food('Tomaten'), foodId: 'Tomaten', quantity: 500, unit: unit('Gramm', 'g'), note: 'reif' }),

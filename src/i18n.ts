@@ -15,6 +15,18 @@ const de = {
   signInFailed: 'Die Anmeldung hat nicht geklappt. Versuch es noch einmal.',
   lists: 'Listen',
   signOut: 'Abmelden',
+  open: '{0} offen',
+  nothingOpen: 'Nichts offen',
+  andMore: 'und {0} weitere',
+  recentlyUsed: 'Zuletzt verwendet',
+  showMore: 'Mehr anzeigen',
+  other: 'Sonstiges',
+  allDone: 'Alles eingekauft',
+  allDoneHint: 'Was ihr wieder braucht, steht hier unten.',
+  emptyList: 'Noch nichts auf der Liste',
+  showAsRows: 'Als Zeilen anzeigen',
+  showAsTiles: 'Als Kacheln anzeigen',
+  noLists: 'In Mealie gibt es noch keine Einkaufsliste.',
 };
 const en: typeof de = {
   tagline: 'The shopping list for your Mealie.',
@@ -30,11 +42,26 @@ const en: typeof de = {
   signInFailed: 'Signing in didn’t work. Try again.',
   lists: 'Lists',
   signOut: 'Sign out',
+  open: '{0} open',
+  nothingOpen: 'Nothing open',
+  andMore: 'and {0} more',
+  recentlyUsed: 'Recently used',
+  showMore: 'Show more',
+  other: 'Other',
+  allDone: 'All done',
+  allDoneHint: 'What you need again is right below.',
+  emptyList: 'Nothing on the list yet',
+  showAsRows: 'Show as rows',
+  showAsTiles: 'Show as tiles',
+  noLists: 'There is no shopping list in Mealie yet.',
 };
 
 export const language = computed(() => (settings.language === 'system' ? (navigator.language.startsWith('de') ? 'de' : 'en') : settings.language));
 
 export const t = (key: keyof typeof de, ...args: (string | number)[]) =>
   (language.value === 'de' ? de : en)[key].replace(/\{(\d)\}/g, (_, i) => String(args[Number(i)] ?? ''));
+
+/** Comma or point for quantities; follows the language unless set by hand. */
+export const decimal = computed(() => (settings.decimal === 'auto' ? (language.value === 'de' ? ',' : '.') : settings.decimal));
 
 watchEffect(() => { document.documentElement.lang = language.value; });
