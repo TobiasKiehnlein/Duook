@@ -1,0 +1,193 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useQueryClient } from '@tanstack/vue-query';
+import { updateFood, useLabels, useListWrites, useSelf, useUnits, type Food } from '../api/lists';
+import { decimal, language, t } from '../i18n';
+import keys from '../icons/keys.json';
+import { formatNumber, toEntry, type Item, type List } from '../list-model';
+import ItemIcon from '../icons/ItemIcon.vue';
+import UiIcon from './UiIcon.vue';
+
+// The sheet behind a long press: quantity, unit, note, category, icon, delete. Every change applies at once.
+const props = defineProps<{ item: Item; list: List }>();
+const emit = defineEmits<{ close: [] }>();
+
+const client = useQueryClient();
+const writes = useListWrites(() => props.list.id);
+const units = useUnits(), labels = useLabels(), self = useSelf();
+const entry = computed(() => toEntry(props.item, { decimal: decimal.value, language: language.value }));
+const canOrganize = computed(() => !!self.data.value?.canOrganize);
+
+// --- quantity
+const quantity = computed(() => props.item.quantity ?? 0);
+/** Steps that fit the unit: 50 for grams and millilitres, a half for kilograms and litres, otherwise one. */
+const step = computed(() => {
+  const short = (props.item.unit?.abbreviation || props.item.unit?.name || '').toLowerCase();
+  return ['g', 'ml', 'gramm', 'milliliter'].includes(short) ? 50 : ['kg', 'l', 'kilogramm', 'liter'].includes(short) ? .5 : 1;
+});
+const setQuantity = (value: number) => writes.change(props.item, { quantity: Math.max(0, Math.round(value * 100) / 100) });
+function typed(event: Event) {
+  const value = Number((event.target as HTMLInputElement).value.trim().replace(',', '.'));
+  if (Number.isFinite(value)) setQuantity(value);
+}
+function setUnit(event: Event) {
+  const unit = units.data.value?.find(u => u.id === (event.target as HTMLSelectElement).value) ?? null;
+  writes.change(props.item, { unitId: unit?.id ?? null, unit });
+}
+
+// --- note: a food entry's note is Mealie's note; a text entry keeps its name there, so its note lives in the extras
+const noteOf = () => entry.value.note;
+function setNote(event: Event) {
+  const value = (event.target as HTMLInputElement).value.trim();
+  if (value === noteOf()) return;
+  writes.change(props.item, props.item.food ? { note: value } : { extras: { ...(props.item.extras ?? {}), duook_note: value } });
+}
+
+// --- category and icon belong to the food (shared by everyone); for a text entry they belong to the entry
+async function changeFood(patch: { labelId?: string | null; icon?: string | null }) {
+  const food = props.item.food as Food | null;
+  if (!food) {
+    const extras = { ...(props.item.extras ?? {}) } as Record<string, unknown>;
+    if (patch.icon !== undefined) { if (patch.icon) extras.duook_icon = patch.icon; else delete extras.duook_icon; }
+    const label = patch.labelId !== undefined ? labels.data.value?.find(l => l.id === patch.labelId) ?? null : undefined;
+    return writes.change(props.item, { extras, ...(label !== undefined ? { labelId: label?.id ?? null, label: label as Item['label'] } : {}) });
+  }
+  const saved = await updateFood(food, patch).catch(() => null);
+  if (!saved) return;
+  client.setQueryData<Food[]>(['foods'], old => old?.map(f => (f.id === saved.id ? saved : f)));
+  client.invalidateQueries({ queryKey: ['list', props.list.id] });
+}
+const editable = computed(() => !props.item.food || canOrganize.value);
+const labelId = computed(() => props.item.label?.id ?? props.item.food?.label?.id ?? '');
+
+// --- icon picker
+const picking = ref(false);
+const search = ref('');
+const shownIcons = computed(() => {
+  const q = search.value.trim().toLowerCase().replace(/\s+/g, '-');
+  return (q ? (keys as string[]).filter(k => k.includes(q)) : (keys as string[])).slice(0, 120);
+});
+function pickIcon(icon: string | null) {
+  changeFood({ icon });
+  picking.value = false;
+}
+
+const recipe = computed(() => {
+  const ref = props.item.recipeReferences?.[0];
+  const found = ref && props.list.recipeReferences.find(r => r.recipeId === ref.recipeId);
+  return found ? { name: found.recipe.name ?? '', scale: ref.recipeScale ?? 1 } : null;
+});
+
+function remove() {
+  writes.remove(props.item);
+  emit('close');
+}
+const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') emit('close'); };
+onMounted(() => addEventListener('keydown', onKey));
+onBeforeUnmount(() => removeEventListener('keydown', onKey));
+</script>
+
+<template>
+  <div class="veil" @click="emit('close')" />
+  <section class="sheet" role="dialog" aria-modal="true" :aria-label="entry.name" :style="{ '--h': entry.hue ?? 0 }" :class="{ plain: entry.hue === null }">
+    <div class="grab" />
+
+    <template v-if="!picking">
+      <div class="who">
+        <div class="ico"><ItemIcon :icon="entry.icon" :letter="entry.letter" /></div>
+        <strong>{{ entry.name }}</strong>
+        <button class="txtbtn" data-press @click="emit('close')">{{ t('done') }}</button>
+      </div>
+
+      <p class="lab">{{ t('quantity') }}</p>
+      <div class="qtyrow">
+        <div class="fld stepper">
+          <button data-press :aria-label="t('less')" @click="setQuantity(quantity - step)"><UiIcon name="minus" :weight="2.4" /></button>
+          <input :value="quantity ? formatNumber(quantity, decimal) : ''" inputmode="decimal" placeholder="–" :aria-label="t('quantity')" @change="typed" />
+          <button data-press :aria-label="t('more')" @click="setQuantity(quantity + step)"><UiIcon name="plus" :weight="2.4" /></button>
+        </div>
+        <label class="fld select">
+          <select :value="item.unitId ?? ''" @change="setUnit">
+            <option value="">{{ t('noUnit') }}</option>
+            <option v-for="u in units.data.value" :key="u.id" :value="u.id">{{ u.name }}</option>
+          </select>
+          <UiIcon name="down" />
+        </label>
+      </div>
+
+      <p class="lab">{{ t('note') }}</p>
+      <input class="fld text" :value="noteOf()" :aria-label="t('note')" enterkeyhint="done" @change="setNote" />
+
+      <label v-if="editable" class="line">
+        <span>{{ t('category') }}</span>
+        <select :value="labelId" @change="changeFood({ labelId: ($event.target as HTMLSelectElement).value || null })">
+          <option value="">{{ t('noCategory') }}</option>
+          <option v-for="l in labels.data.value" :key="l.id" :value="l.id">{{ l.name }}</option>
+        </select>
+        <UiIcon name="chevron" />
+      </label>
+      <button v-if="editable" class="line" data-press @click="picking = true"><span>{{ t('icon') }}</span><UiIcon name="chevron" /></button>
+      <button class="line danger" data-press @click="remove"><span>{{ t('removeFromList') }}</span></button>
+      <p v-if="recipe" class="from">{{ t('fromRecipe', recipe.name) }}<template v-if="recipe.scale !== 1">, {{ t('times', formatNumber(recipe.scale, decimal)) }}</template></p>
+    </template>
+
+    <template v-else>
+      <div class="who">
+        <button class="ib" data-press :aria-label="t('back')" @click="picking = false"><UiIcon name="back" /></button>
+        <strong>{{ t('iconFor', entry.name) }}</strong>
+      </div>
+      <input v-model="search" class="fld text" :placeholder="t('searchIcon')" :aria-label="t('searchIcon')" autocapitalize="off" />
+      <div class="opts">
+        <button class="opt" data-press @click="pickIcon(null)">{{ t('automatic') }}</button>
+        <button class="opt" data-press @click="pickIcon('letter')">{{ t('letterOnly') }}</button>
+      </div>
+      <div class="pick">
+        <button v-for="k in shownIcons" :key="k" data-press :class="{ is: k === entry.icon }" :aria-label="k" @click="pickIcon(k)">
+          <svg aria-hidden="true"><use :href="`/icons.svg#${k}`" /></svg>
+        </button>
+      </div>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.veil { position: fixed; inset: 0; z-index: 20; background: var(--dim); animation: fade .25s ease-out; }
+.sheet {
+  position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 88dvh; overflow-y: auto; margin: 0 auto;
+  padding: 8px 20px calc(22px + env(safe-area-inset-bottom)); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sheet);
+  border-top: 1px solid var(--tile-brd); box-shadow: var(--shadow-pop); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
+  animation: rise .34s cubic-bezier(.2, .9, .25, 1);
+}
+@keyframes rise { from { transform: translateY(100%); } }
+@keyframes fade { from { opacity: 0; } }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--ink3); margin: 0 auto 6px; }
+.who { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; min-height: 52px; }
+.who .ico { flex: none; width: 52px; height: 52px; border-radius: 18px; }
+.who .ico :deep(svg) { width: 32px; height: 32px; }
+.who strong { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.txtbtn { min-height: 48px; padding: 0 12px; margin-right: -12px; font-weight: 600; color: var(--accent-ink); }
+.ib { width: 48px; height: 48px; margin-left: -12px; display: grid; place-items: center; }
+.ib svg { width: 22px; height: 22px; }
+.lab { font-size: .8125rem; color: var(--ink2); margin: 0 2px; line-height: 32px; }
+.qtyrow { display: flex; gap: 10px; margin-bottom: 8px; }
+.fld { min-height: 56px; display: flex; align-items: center; border: 0; border-radius: var(--r-m); background: var(--field); }
+.stepper { flex: 1; min-width: 0; justify-content: space-between; padding: 0 4px; }
+.stepper button { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-c); }
+.stepper svg { width: 20px; height: 20px; }
+.stepper input { width: 4.2em; text-align: center; border: 0; border-bottom: 2px solid var(--ink3); border-radius: 0; background: none; outline: none; font-family: var(--num); font-size: 1.25rem; font-weight: 600; padding: 6px 0; }
+.select { position: relative; padding: 0 14px 0 18px; gap: 8px; font-family: var(--num); }
+.select select, .line select { appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none; font: inherit; color: inherit; max-width: 9.5em; text-overflow: ellipsis; }
+.select svg { width: 16px; height: 16px; color: var(--ink3); pointer-events: none; }
+.text { width: 100%; padding: 0 18px; margin-bottom: 6px; outline: none; }
+.line { width: 100%; text-align: left; font: inherit; color: inherit; }
+.line select { text-align: right; color: var(--ink2); font-size: .9375rem; direction: rtl; }
+.danger { color: var(--danger); font-weight: 500; }
+.from { font-size: .8125rem; color: var(--ink2); padding: 12px 2px 4px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 14px; }
+.opt { min-height: 52px; border-radius: var(--r-m); background: var(--field); font-size: .9375rem; font-weight: 500; }
+.pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
+.pick button { aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r-c); background: var(--field); color: oklch(var(--ico-l) var(--ico-c) var(--h)); }
+.plain .pick button { color: var(--ink2); }
+.pick svg { width: 32px; height: 32px; fill: currentColor; }
+.pick .is { outline: 2px solid var(--ink); outline-offset: -2px; }
+</style>

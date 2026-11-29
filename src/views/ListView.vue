@@ -7,6 +7,7 @@ import { groupOpen, listType, recent } from '../list-model';
 import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
 import ItemRow from '../components/ItemRow.vue';
+import ItemSheet from '../components/ItemSheet.vue';
 import ItemTile from '../components/ItemTile.vue';
 import UiIcon from '../components/UiIcon.vue';
 
@@ -34,10 +35,25 @@ const moving = ref<{ id: string; state: string } | null>(null);
 const stateOf = (id: string) => (moving.value?.id === id ? moving.value.state : undefined);
 let busy = false;
 
+// A long press opens the details. The tap that would follow it is swallowed.
+const detailId = ref<string | null>(null);
+const detail = computed(() => list.value?.listItems.find(i => i.id === detailId.value && !i.checked));
+let timer = 0, held = false, start = { x: 0, y: 0 };
+function down(event: PointerEvent) {
+  const id = (event.target as Element).closest<HTMLElement>('[data-id]')?.dataset.id;
+  held = false;
+  if (!id) return;
+  start = { x: event.clientX, y: event.clientY };
+  timer = window.setTimeout(() => { held = true; navigator.vibrate?.(12); detailId.value = id; }, 450);
+}
+const move = (event: PointerEvent) => { if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) clearTimeout(timer); };
+const up = () => clearTimeout(timer);
+
 async function tap(event: MouseEvent) {
   const el = (event.target as Element).closest<HTMLElement>('[data-id]');
   const id = el?.dataset.id;
   const item = list.value?.listItems.find(i => i.id === id);
+  if (held) { held = false; return; }
   if (!el || !id || !item || !box.value || busy) return;
   busy = true;
   if (!item.checked) {
@@ -77,7 +93,7 @@ async function toggleView() {
     </button>
   </AppHeader>
 
-  <main v-if="list" ref="box" class="page docked" @click="tap">
+  <main v-if="list" ref="box" class="page docked" @click="tap" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @contextmenu.prevent>
     <template v-for="group in groups" :key="group.key">
       <h2 v-if="group.name || groups.length > 1" class="cat" :style="{ '--h': group.hue ?? 0 }">
         <i v-if="group.hue !== null" />{{ group.name || t('other') }}
@@ -101,6 +117,8 @@ async function toggleView() {
       <button v-if="done.length > shownDone.length" class="more" data-press @click.stop="showAll = true">{{ t('showMore') }}</button>
     </template>
   </main>
+
+  <ItemSheet v-if="detail && list" :item="detail" :list="list" @close="detailId = null" />
 
   <div class="dock-fade" />
   <RouterLink class="dock" data-press :to="{ name: 'add', params: { id } }">

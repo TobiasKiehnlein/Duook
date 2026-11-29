@@ -127,3 +127,4 @@ a.line { color: inherit; text-decoration: none; }
 .line > span { flex: 1; min-width: 0; }
 /* While typing, results sit directly above the input bar, within reach of the thumb. */
 .page.typing { min-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; }
+.tile, .row { touch-action: manipulation; -webkit-touch-callout: none; }

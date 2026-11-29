@@ -182,3 +182,23 @@ export async function createFood(name: string, labelId: string | null) {
   if (!data) throw new Error('write-failed');
   return data as Food;
 }
+
+/** Change a food's category or icon. Applies to everyone using this Mealie, and needs the "can organize" permission. */
+export async function updateFood(food: Food, patch: { labelId?: string | null; icon?: string | null }) {
+  const extras = { ...(food.extras as Record<string, unknown> | null) };
+  if (patch.icon !== undefined) { if (patch.icon) extras.duook_icon = patch.icon; else delete extras.duook_icon; }
+  const body = {
+    id: food.id, name: food.name, pluralName: food.pluralName ?? null, description: food.description ?? '', extras,
+    labelId: patch.labelId !== undefined ? patch.labelId : food.labelId ?? null,
+    aliases: food.aliases ?? [], substitutions: food.substitutions ?? [], householdsWithIngredientFood: food.householdsWithIngredientFood ?? [],
+  };
+  const { data } = await api.PUT('/api/foods/{item_id}', { params: { path: { item_id: food.id } }, body: body as never });
+  if (!data) throw new Error('write-failed');
+  return data as Food;
+}
+
+export const useLabels = () => useQuery({
+  queryKey: ['labels'],
+  queryFn: async () => (await api.GET('/api/groups/labels', { params: { query: { perPage: -1 } } })).data?.items ?? [],
+  staleTime: 5 * 60_000,
+});

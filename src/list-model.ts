@@ -42,11 +42,12 @@ export function toEntry(item: Item, f: Format): Entry {
   // like Mealie: the plural unless it is exactly one
   const name = food ? ((item.quantity ?? 0) !== 1 && food.pluralName) || food.name : (item.note ?? '').trim() || item.display || '';
   const known = lookup(food?.name ?? name);
-  const icon = (food?.extras as Record<string, string> | null | undefined)?.duook_icon || known?.icon;
+  // an icon chosen by hand wins: on the food for everyone, on a text entry for that entry
+  const icon = ((food ?? item).extras as Record<string, string> | null | undefined)?.duook_icon || known?.icon;
   const label = item.label ?? food?.label ?? null;
   const hue = label ? hueOfLabel(label) : known ? CATEGORIES[known.category].hue : null;
   return {
-    id: item.id, name, icon, letter: name.trim().charAt(0).toUpperCase() || '?', hue,
+    id: item.id, name, icon: icon === 'letter' ? undefined : icon, letter: name.trim().charAt(0).toUpperCase() || '?', hue,
     qty: badge(item, f.decimal),
     // a text entry keeps its name in Mealie's note field, so its own note lives in the extras
     note: food ? (item.note ?? '').trim() : String((item.extras as Record<string, unknown> | null)?.duook_note ?? ''), item,
