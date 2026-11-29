@@ -143,7 +143,6 @@ const version = __APP_VERSION__;
 .danger { color: var(--danger); font-weight: 500; }
 .swl { padding: 14px 0 10px; }
 .swl.ruled { border-top: 1px solid var(--hair); }
-.swl + .order { margin-top: -6px; border-bottom: 1px solid var(--hair); }
 .cat { margin-top: 26px; }
 .cat:first-child { margin-top: 10px; }
 .seg.words { font-family: var(--font); font-weight: 500; }

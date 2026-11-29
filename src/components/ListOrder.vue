@@ -68,13 +68,16 @@ async function key(event: KeyboardEvent, index: number) {
 </template>
 
 <style scoped>
-.line { position: relative; background: transparent; }
+/* Not a run of settings but one thing to arrange: the lists sit in a recessed field of their own,
+   closer together and in smaller type than the settings around it. */
+.order { margin: 2px 0 14px; padding: 2px 6px 2px 14px; border-radius: var(--r-c); background: var(--field); }
+.line { position: relative; min-height: 46px; gap: 8px; font-size: .9375rem; }
 /* rows make room smoothly; the held one follows the finger exactly */
 .dragging .line:not(.held) { transition: transform .24s cubic-bezier(.2, .9, .25, 1); }
-.held { z-index: 1; border-top-color: transparent; border-radius: var(--r-c); background: var(--solid); box-shadow: var(--shadow-pop); padding: 0 12px; margin: 0 -12px; }
+.held { z-index: 1; border-top-color: transparent; border-radius: 12px; background: var(--solid); box-shadow: var(--shadow-pop); padding: 0 6px 0 14px; margin: 0 -6px 0 -14px; }
 .held + .line { border-top-color: transparent; }
 .line span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; color: var(--ink3); cursor: grab; touch-action: none; }
+button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink3); cursor: grab; touch-action: none; }
 .held button { cursor: grabbing; color: var(--ink); }
-button svg { width: 22px; height: 22px; }
+button svg { width: 20px; height: 20px; }
 </style>
