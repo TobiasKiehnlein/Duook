@@ -37,7 +37,15 @@ export function initTheme() {
     root.style.setProperty('--accent-ui', ui);
     root.style.setProperty('--on-accent', on);
     if (bar && pixel) {
-      pixel.fillStyle = getComputedStyle(root).backgroundColor; // the canvas turns any CSS colour into plain red, green, blue
+      // The status bar gets the colour the page has at its very top: the page's base colour seen through the
+      // header's glass. Painting the same layers onto one canvas pixel yields it as plain red, green, blue.
+      const style = getComputedStyle(root);
+      pixel.filter = /saturate\([^)]*\)/.exec(style.getPropertyValue('--glass'))?.[0] ?? 'none';
+      pixel.fillStyle = style.backgroundColor;
+      pixel.fillRect(0, 0, 1, 1);
+      pixel.filter = 'none';
+      pixel.fillStyle = 'transparent';
+      pixel.fillStyle = style.getPropertyValue('--nav-glass'); // stays transparent if the browser cannot read it
       pixel.fillRect(0, 0, 1, 1);
       bar.content = `rgb(${[...pixel.getImageData(0, 0, 1, 1).data.slice(0, 3)].join(', ')})`;
     }
