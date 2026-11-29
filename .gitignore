@@ -4,3 +4,5 @@ dev-dist
 .env.local
 .DS_Store
 .claude
+public/icons.svg
+src/icons/keys.json

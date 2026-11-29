@@ -1,0 +1,3 @@
+Single-colour Iconito food icons, MIT licensed.
+Source: https://github.com/iconi-to/free-food (folder mono/) at commit c0fa2d9e926654dbca889512d425976d06157d91
+To update: replace the SVG files in this folder with the ones from a newer commit and note the commit here.

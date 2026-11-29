@@ -54,7 +54,9 @@ Rezept-Browser und Wochenplan. Verwaltung von Listen, Kategorien, Einheiten und 
 
 Eine eigene kleine Bibliothek im Repository (`src/icons/`):
 
-- Quellen in fester Rangfolge: eigene SVGs, dann Iconito Food, dann Fluent Emoji High Contrast. Beide Sets kommen als npm-Pakete (`@iconify-json/iconito`, `@iconify-json/fluent-emoji-high-contrast`, beide MIT) und vollständig hinein, ohne Flaggen und Hautton-Varianten.
+- Quellen in fester Rangfolge: eigene SVGs (`src/icons/custom/`), dann Fluent Emoji High Contrast, dann Iconito Food. Fluent kommt als npm-Paket (`@iconify-json/fluent-emoji-high-contrast`). Die einfarbige Iconito-Variante gibt es nur im GitHub-Repository, nicht auf npm; sie liegt deshalb samt Lizenz unter `src/icons/vendor/iconito/`. Beide Sets sind MIT-lizenziert und vollständig enthalten, ohne Flaggen und Hautton-Varianten.
+- Abweichung von der ursprünglichen Abstimmung (dort: Iconito vor Fluent): Bei gleichem Namen gewinnt Fluent, weil der abgestimmte Prototyp die Fluent-Optik zeigt und Iconitos gefüllte Formen daneben uneinheitlich wirken. Iconito füllt die Lücken (Mehl, Zucker, Joghurt, Sahne, Wurst, Lachs, Öl, Essig).
+- `scripts/build-icons.mjs` baut daraus eine Sprite-Datei; das läuft automatisch vor `dev`, `build` und `test`.
 - Neutrale Icon-Namen (`milk` statt `fluent:glass-of-milk`), damit gespeicherte Zuordnungen einen Wechsel der Quelle überleben.
 - Eine Tabelle ordnet deutsche und englische Artikelnamen einem Icon und einer Kategorie zu. Sie wird immer komplett durchsucht, unabhängig von der Sprache der Instanz.
 - Ohne Treffer zeigt die App den Anfangsbuchstaben.
