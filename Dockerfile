@@ -1,4 +1,5 @@
-FROM node:24-alpine AS build
+# The app is plain files, so it is built once on the build machine's own architecture; only the Caddy stage differs per platform.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml ./

@@ -1,6 +1,7 @@
 {
   "name": "duook",
   "version": "0.1.0",
+  "packageManager": "pnpm@9.14.2",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
