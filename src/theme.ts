@@ -1,4 +1,5 @@
 import { watchEffect } from 'vue';
+import { manifestFor } from './accents';
 import { settings } from './settings';
 
 const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -36,6 +37,10 @@ export function initTheme() {
     root.style.setProperty('--accent', settings.accent);
     root.style.setProperty('--accent-ui', ui);
     root.style.setProperty('--on-accent', on);
+    // the bar below an installed app takes its colour from the manifest: link the one that fits the appearance
+    const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    const wanted = manifestFor(settings.appearance, settings.accent);
+    if (manifest && manifest.getAttribute('href') !== wanted) manifest.setAttribute('href', wanted);
     if (bar && pixel) {
       // The status bar gets the colour the page has at its very top: the page's base colour seen through the
       // header's glass. Painting the same layers onto one canvas pixel yields it as plain red, green, blue.

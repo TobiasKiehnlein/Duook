@@ -101,7 +101,7 @@ Der Prototyp in `design/prototype/` ist die verbindliche Referenz für Aussehen 
 
 - Ob iOS in der installierten App bei der Wischgeste zuverlässig meldet, dass es selbst animiert hat, ist nicht geprüft. Falls nicht, läuft der Wechsel dort doppelt; Ausweg: auf iOS nur Wechsel animieren, die ein Tipp in der App ausgelöst hat.
 
-- Systemleisten auf Android: Eine installierte Web-App kann nicht hinter Statusleiste und unterer Leiste zeichnen. Die Statusleiste folgt der Farbe der App. Die untere Leiste nimmt entweder die feste `theme_color` aus dem Manifest (ohne dunkle Variante) oder, wenn sie fehlt, den Hell-/Dunkel-Modus des Handys; deshalb hat das Manifest keine `theme_color`. Stellt jemand die App dunkel, das Handy aber hell (oder umgekehrt), passt die untere Leiste nicht. Der Hintergrund läuft an beiden Rändern weich in die Grundfarbe aus, damit keine Form abgeschnitten wird.
+- Systemleisten auf Android: Eine installierte Web-App kann nicht hinter Statusleiste und unterer Leiste zeichnen. Der Hintergrund läuft deshalb an beiden Rändern weich in die Grundfarbe aus. Die Statusleiste folgt der Farbe der App zur Laufzeit. Die untere Leiste kennt nur die `theme_color` des Manifests; fehlt sie, folgt die Leiste dem Hell-/Dunkel-Modus des Handys. Deshalb gibt es mehrere Manifeste: Bei „Wie Gerät" eines ohne Farbe, bei fest gewähltem Hell oder Dunkel eines mit der Grundfarbe dieses Erscheinungsbilds, je Akzent-Vorgabe ein eigenes (bei eigener Farbe das der Standardfarbe). Die App verlinkt das passende; Chrome übernimmt einen Wechsel erst bei seiner nächsten Aktualisierung der installierten App (höchstens täglich) oder nach Neuinstallation.
 
 ## Einmalige Einrichtung an der Instanz
 

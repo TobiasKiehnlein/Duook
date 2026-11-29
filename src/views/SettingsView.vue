@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { goUp } from '../router';
 import { useQueryClient } from '@tanstack/vue-query';
+import { PRESETS } from '../accents';
 import { forgetLocalData, useSelf } from '../api/lists';
 import { t } from '../i18n';
 import { install } from '../install';
@@ -9,7 +10,6 @@ import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
 import UiIcon from '../components/UiIcon.vue';
 
-const PRESETS = [['Mealie-Orange', '#E58325'], ['Violett', '#6A4CF0'], ['Petrol', '#0A7C7E'], ['Wald', '#3C9A5F'], ['Ozean', '#2F6FE4'], ['Graphit', '#46506A']] as const;
 const self = useSelf();
 const client = useQueryClient();
 

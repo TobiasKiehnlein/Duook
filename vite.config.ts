@@ -2,6 +2,29 @@ import { defineConfig } from 'vitest/config';
 import { loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { PRESETS, baseColor } from './src/accents';
+
+/**
+ * Copies of the manifest that name a colour for the bar Android draws below an installed app: one per
+ * fixed appearance and accent preset, plus one per appearance for own colours. Which one the page links
+ * is decided in src/accents.ts.
+ */
+const manifestVariants = () => ({
+  name: 'duook:manifest-variants',
+  apply: 'build' as const,
+  enforce: 'post' as const,
+  closeBundle() {
+    const manifest = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'));
+    for (const dark of [false, true]) {
+      for (const accent of ['', ...PRESETS.map(([, color]) => color)]) {
+        const color = baseColor(accent || PRESETS[0][1], dark);
+        const name = `manifest-${dark ? 'dark' : 'light'}${accent ? `-${accent.slice(1).toLowerCase()}` : ''}.webmanifest`;
+        writeFileSync(`dist/${name}`, JSON.stringify({ ...manifest, theme_color: color, background_color: color }));
+      }
+    }
+  },
+});
 
 export default defineConfig(({ mode }) => {
   // MEALIE_URL in .env.local points the dev server's /api at a real Mealie, as the container does in production.
@@ -52,7 +75,9 @@ export default defineConfig(({ mode }) => {
         // screenshots are only for the install dialog and stay out of the offline cache
         workbox: { navigateFallbackDenylist: [/^\/api\//], globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], globIgnores: ['screenshots/**'], maximumFileSizeToCacheInBytes: 5 * 1024 * 1024 },
       }),
+      manifestVariants(),
     ],
+    test: { css: true }, // a test reads tokens.css to keep src/accents.ts in step with it
     server: { proxy: MEALIE_URL ? { '/api': { target: MEALIE_URL, changeOrigin: true } } : undefined },
   };
 });
