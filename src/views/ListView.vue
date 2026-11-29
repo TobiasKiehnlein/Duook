@@ -3,6 +3,7 @@ import { goUp } from '../router';
 import { computed, ref, watchEffect } from 'vue';
 import { unsynced, useListWrites, useLiveList } from '../api/lists';
 import { flip, ms, wait } from '../flip';
+import { useLongPress } from '../long-press';
 import { decimal, language, t } from '../i18n';
 import { groupOpen, isChecklist, recent } from '../list-model';
 import { settings } from '../settings';
@@ -43,31 +44,22 @@ const moving = ref<{ id: string; state: string } | null>(null);
 const stateOf = (id: string) => (moving.value?.id === id ? moving.value.state : undefined);
 let busy = false;
 
-// A long press opens the details. The tap that would follow it is swallowed.
+// A long press (or right click) opens the details. On something already checked off it first puts the
+// entry back on the list, so the details are there to be changed.
 const detailId = ref<string | null>(null);
 const detail = computed(() => list.value?.listItems.find(i => i.id === detailId.value && !i.checked));
-let timer = 0, held = false, start = { x: 0, y: 0 };
-function down(event: PointerEvent) {
-  const id = (event.target as Element).closest<HTMLElement>('[data-id]')?.dataset.id;
-  held = false;
-  if (!id) return;
-  start = { x: event.clientX, y: event.clientY };
-  timer = window.setTimeout(() => { held = true; navigator.vibrate?.(12); detailId.value = id; }, 450);
-}
-const move = (event: PointerEvent) => { if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) clearTimeout(timer); };
-const up = () => clearTimeout(timer);
-// A right click with the mouse is the long press of the desktop.
-function context(event: MouseEvent) {
-  clearTimeout(timer);
-  const id = (event.target as Element).closest<HTMLElement>('[data-id]')?.dataset.id;
-  if (id) detailId.value = id;
-}
+const press = useLongPress(async id => {
+  const item = list.value?.listItems.find(i => i.id === id);
+  if (!item) return;
+  if (item.checked && box.value) await flip(box.value, () => setChecked(item, false), id, view.value === 'grid');
+  detailId.value = id;
+});
 
 async function tap(event: MouseEvent) {
   const el = (event.target as Element).closest<HTMLElement>('[data-id]');
   const id = el?.dataset.id;
   const item = list.value?.listItems.find(i => i.id === id);
-  if (held) { held = false; return; }
+  if (press.swallow()) return;
   if (!el || !id || !item || !box.value || busy) return;
   busy = true;
   if (!item.checked) {
@@ -122,7 +114,7 @@ async function toggleView() {
     </div>
   </template>
 
-  <main v-if="list" ref="box" class="page docked" @click="tap" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @contextmenu.prevent="context">
+  <main v-if="list" ref="box" class="page docked" @click="tap" v-on="press.on">
     <InstallCard style="margin: 10px 0 0" />
     <template v-for="group in groups" :key="group.key">
       <h2 v-if="group.name || groups.length > 1" class="cat" :style="{ '--h': group.hue ?? 0 }">

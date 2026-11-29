@@ -182,7 +182,7 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
     /** Check an entry off, or put it back on the list exactly as it was. */
     setChecked: (item: Item, checked: boolean) => change(item, { checked }),
     change,
-    /** Add an entry: a food from the catalog, or free text when `food` is missing. Both take a quantity, a unit and a note. */
+    /** Add an entry: a food from the catalog, or free text when `food` is missing. Both take a quantity, a unit and a note. Returns the new entry's id. */
     add(entry: ParsedEntry, food: Food | undefined, unit: Unit | undefined) {
       const item = {
         id: crypto.randomUUID(), shoppingListId: toValue(listId), checked: false, position: 0,
@@ -192,6 +192,7 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
         recipeReferences: [], createdAt: now(), updatedAt: now(),
       } as unknown as Item;
       push({ kind: 'add', listId: item.shoppingListId, itemId: item.id, item });
+      return item.id;
     },
     remove: (item: Item) => push({ kind: 'remove', listId: item.shoppingListId, itemId: item.id }),
   };

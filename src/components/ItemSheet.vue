@@ -44,6 +44,14 @@ function setNote(event: Event) {
   writes.change(props.item, { note: props.item.food ? value : joinText(entry.value.name, value) });
 }
 
+// --- name: only free text has one of its own; a food's name belongs to Mealie's list of foods
+function setName(event: Event) {
+  const field = event.target as HTMLInputElement;
+  const value = field.value.replace(/\s*,\s*/g, ' ').trim(); // a comma would turn the rest into the note
+  if (value && value !== entry.value.name) writes.change(props.item, { note: joinText(value, entry.value.note) });
+  else field.value = entry.value.name;
+}
+
 // --- category and icon belong to the food (shared by everyone); for a text entry they belong to the entry
 async function changeFood(patch: { labelId?: string | null; icon?: string | null }) {
   const food = props.item.food as Food | null;
@@ -143,7 +151,8 @@ onBeforeUnmount(() => { removeEventListener('keydown', onKey); watcher?.destroy(
     <template v-if="!picking">
       <div class="who">
         <div class="ico"><ItemIcon :icon="entry.icon" :letter="entry.letter" /></div>
-        <strong>{{ entry.name }}</strong>
+        <strong v-if="item.food">{{ entry.name }}</strong>
+        <input v-else class="name" :value="entry.name" :aria-label="t('name')" enterkeyhint="done" autocapitalize="sentences" @change="setName" @keydown.enter="($event.target as HTMLInputElement).blur()" />
         <button class="txtbtn" data-press @click="close()">{{ t('done') }}</button>
       </div>
 
@@ -216,6 +225,8 @@ onBeforeUnmount(() => { removeEventListener('keydown', onKey); watcher?.destroy(
 .who { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; min-height: 52px; }
 .who .ico { flex: none; width: 52px; height: 52px; border-radius: 18px; }
 .who .ico :deep(svg) { width: 32px; height: 32px; }
+.who .name { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-c); background: var(--field); outline: none; font-size: 1.25rem; font-weight: 600; cursor: text; user-select: text; -webkit-user-select: text; touch-action: auto; }
+.who .name:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .who strong { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .txtbtn { min-height: 48px; padding: 0 12px; margin-right: -12px; font-weight: 600; color: var(--accent-ink); }
 .ib { width: 48px; height: 48px; margin-left: -12px; display: grid; place-items: center; }

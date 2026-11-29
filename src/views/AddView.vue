@@ -4,11 +4,13 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useFoods, useListWrites, useLiveList, useUnits, type Food } from '../api/lists';
 import { CATEGORIES } from '../categories';
 import { ms } from '../flip';
+import { useLongPress } from '../long-press';
 import { decimal, language, t } from '../i18n';
 import { lookup, normalize } from '../icons/names';
 import { badge, catalog, foodFace, namesOf, searchFoods, splitText, type Face, type Item } from '../list-model';
 import { parseEntry } from '../parse-entry';
 import AppHeader from '../components/AppHeader.vue';
+import ItemSheet from '../components/ItemSheet.vue';
 import ItemTile from '../components/ItemTile.vue';
 import UiIcon from '../components/UiIcon.vue';
 
@@ -52,18 +54,34 @@ const groups = computed(() => catalog(foods.data.value ?? [], language.value));
 const group = computed(() => groups.value.find(g => g.key === props.category));
 const tiles = computed<Tile[]>(() => (props.category ? group.value?.foods ?? [] : results.value));
 
+/** Puts a tile on the list with what was typed for it, and says which entry that became. */
+function add(face: Tile) {
+  const entry = props.category ? { name: face.name, quantity: 0, unitId: null, note: '' } : { ...parsed.value, name: face.fresh ? parsed.value.name : face.name };
+  return writes.add(entry, face.food, units.data.value?.find(u => u.id === entry.unitId));
+}
+
 async function pick(face: Tile, el?: Element | null) {
   el?.animate([{ transform: 'scale(1)' }, { transform: 'scale(.93)', offset: .4 }, { transform: 'scale(1)' }], { duration: ms(280), easing: 'cubic-bezier(.3,1.4,.5,1)' });
   navigator.vibrate?.(6);
   const existing = openOf(face);
   if (existing) return writes.remove(existing); // tapping something that is on the list takes it off again
-  const entry = props.category ? { name: face.name, quantity: 0, unitId: null, note: '' } : { ...parsed.value, name: face.fresh ? parsed.value.name : face.name };
-  const unit = units.data.value?.find(u => u.id === entry.unitId);
-  writes.add(entry, face.food, unit);
+  add(face);
   if (!props.category) { text.value = ''; await nextTick(); input.value?.focus(); }
 }
 
+// A long press (or right click) adds the tile and opens its details at once, to set quantity, unit or note
+// without going back to the list. On something already on the list it opens that entry.
+const detailId = ref<string | null>(null);
+const detail = computed(() => openItems.value.find(i => i.id === detailId.value));
+const press = useLongPress(id => {
+  const face = tiles.value.find(f => f.id === id);
+  if (!face) return;
+  detailId.value = openOf(face)?.id ?? add(face);
+  if (!props.category) text.value = '';
+});
+
 function tap(event: MouseEvent) {
+  if (press.swallow()) return;
   const el = (event.target as Element).closest<HTMLElement>('[data-id]');
   const face = tiles.value.find(f => f.id === el?.dataset.id);
   if (face) pick(face, el);
@@ -83,7 +101,7 @@ onBeforeUnmount(() => { viewport?.removeEventListener('resize', lift); viewport?
     </template>
   </AppHeader>
 
-  <main class="page" :class="{ docked: !category, typing: !category && !!text.trim() }" @click="tap">
+  <main class="page" :class="{ docked: !category, typing: !category && !!text.trim() }" @click="tap" v-on="press.on">
     <template v-if="category || text.trim()">
       <p v-if="!category && !text.includes(',')" class="hint">{{ t('hint') }} <b>{{ t('hintExample') }}</b></p>
       <div v-else style="height: 8px" />
@@ -103,6 +121,8 @@ onBeforeUnmount(() => { viewport?.removeEventListener('resize', lift); viewport?
       </div>
     </template>
   </main>
+
+  <ItemSheet v-if="detail && list" :item="detail" :list="list" @close="detailId = null" />
 
   <template v-if="!category">
     <div class="dock-fade" />
