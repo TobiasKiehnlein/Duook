@@ -3,6 +3,10 @@
 
 .cat { display: flex; align-items: center; gap: 8px; font-size: .875rem; font-weight: 600; margin: 22px 4px 10px; }
 .cat i { width: 9px; height: 9px; border-radius: 50%; background: oklch(var(--dot-l) .15 var(--h)); }
+/* "Recently used" is not one more category but the other half of the page: more room above it, a quieter
+   label, and a rule running from the label to the edge. */
+.cat.past { gap: 14px; margin-top: 40px; margin-bottom: 14px; font-weight: 500; color: var(--ink2); }
+.cat.past::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 
 .tile {

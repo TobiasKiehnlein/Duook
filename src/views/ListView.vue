@@ -132,7 +132,7 @@ async function toggleView() {
     </div>
 
     <template v-if="done.length">
-      <h2 class="cat">{{ t('recentlyUsed') }}</h2>
+      <h2 class="cat past">{{ t('recentlyUsed') }}</h2>
       <div :class="view === 'grid' ? 'grid' : 'card rows quiet'">
         <component :is="Entry" v-for="entry in shownDone" :key="entry.id" :entry="entry" quiet :state="stateOf(entry.id)" :checklist="checklist" />
       </div>
