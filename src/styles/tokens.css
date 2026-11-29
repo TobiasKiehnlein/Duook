@@ -1,0 +1,70 @@
+/* Design tokens, taken from design/prototype. Every neutral derives its hue from --accent,
+   so the whole theme follows the accent the user picks. --accent, --accent-ui and --on-accent
+   are set at runtime by src/theme.ts. */
+:root {
+  --font: "Outfit", ui-rounded, system-ui, sans-serif;
+  --num: "Reddit Sans", "Outfit", system-ui, sans-serif;
+  --r-s: 10px; --r-c: 16px; --r-m: 20px; --r-l: 28px;
+
+  --accent: #E58325; --accent-ui: #E58325; --on-accent: #291807;
+  --accent-soft: color-mix(in oklch, var(--accent) 16%, transparent);
+  --accent-ink: color-mix(in oklch, var(--accent) 62%, #000);
+  --danger: #b82f57;
+
+  --app-bg: linear-gradient(165deg, oklch(from var(--accent) .975 .02 h) 0%, oklch(from var(--accent) .966 .012 h) 52%, oklch(from var(--accent) .958 .02 calc(h + 150)) 100%);
+  --app-base: oklch(from var(--accent) .97 .016 h);
+  --ring: oklch(from var(--accent) .9 .058 h);
+  --disc: oklch(from var(--accent) .905 .042 calc(h + 150));
+
+  --ink: oklch(from var(--accent) .22 .028 h);
+  --ink2: oklch(from var(--accent) .45 .034 h);
+  --ink3: oklch(from var(--accent) .54 .034 h);
+  --on-ink: #fff;
+
+  --tile: rgba(255, 255, 255, .52); --tile-brd: rgba(255, 255, 255, .85);
+  --tile-quiet: rgba(255, 255, 255, .22); --quiet-brd: transparent;
+  --sheet: rgba(255, 255, 255, .8); --solid: #fff; --nav-glass: rgba(255, 255, 255, .38);
+  --field: oklch(from var(--accent) .42 .09 h / .065);
+  --hair: oklch(from var(--accent) .42 .09 h / .11);
+  --wash: color-mix(in oklch, var(--accent) 7%, #fff);
+  --dim: oklch(from var(--accent) .25 .06 h / .32);
+
+  --shadow-s: 0 1px 2px oklch(from var(--accent) .25 .05 h / .05), 0 10px 20px -14px oklch(from var(--accent) .25 .05 h / .22);
+  --shadow-pop: 0 28px 60px -22px oklch(from var(--accent) .25 .06 h / .42), 0 6px 16px -8px oklch(from var(--accent) .25 .06 h / .14);
+  --glass: blur(20px) saturate(1.6);
+
+  /* category colours: only the hue (--h) comes from Mealie */
+  --ico-l: .5; --ico-c: .15; --dot-l: .66; --chip-l: .94; --chip-c: .05;
+  --q-l: .9; --q-c: .075; --qt-l: .36;
+}
+
+:root[data-theme="dark"] {
+  --accent-soft: color-mix(in oklch, var(--accent) 24%, transparent);
+  --accent-ink: color-mix(in oklch, var(--accent) 60%, #fff);
+  --danger: #ff86a3;
+
+  --app-bg: linear-gradient(165deg, oklch(from var(--accent) .185 .028 h) 0%, oklch(from var(--accent) .15 .02 h) 55%, oklch(from var(--accent) .165 .022 calc(h + 150)) 100%);
+  --app-base: oklch(from var(--accent) .165 .024 h);
+  --ring: oklch(from var(--accent) .31 .042 h);
+  --disc: oklch(from var(--accent) .285 .038 calc(h + 150));
+
+  --ink: oklch(from var(--accent) .96 .008 h);
+  --ink2: oklch(from var(--accent) .79 .022 h);
+  --ink3: oklch(from var(--accent) .69 .026 h);
+  --on-ink: oklch(from var(--accent) .17 .02 h);
+
+  --tile: rgba(255, 255, 255, .08); --tile-brd: rgba(255, 255, 255, .1);
+  --tile-quiet: rgba(255, 255, 255, .035); --quiet-brd: rgba(255, 255, 255, .07);
+  --sheet: oklch(from var(--accent) .275 .03 h / .84); --solid: oklch(from var(--accent) .36 .035 h);
+  --nav-glass: oklch(from var(--accent) .22 .03 h / .46);
+  --field: rgba(255, 255, 255, .075);
+  --hair: rgba(255, 255, 255, .1);
+  --wash: color-mix(in oklch, var(--accent) 12%, oklch(from var(--accent) .28 .03 h));
+  --dim: rgba(6, 4, 16, .58);
+
+  --shadow-s: inset 0 1px 0 rgba(255, 255, 255, .07);
+  --shadow-pop: 0 28px 60px -18px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .08);
+
+  --ico-l: .84; --ico-c: .12; --dot-l: .74; --chip-l: .36; --chip-c: .07;
+  --q-l: .46; --q-c: .1; --qt-l: .96;
+}

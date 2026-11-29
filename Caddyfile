@@ -1,0 +1,16 @@
+# Serves the app and forwards /api to Mealie, so the browser only ever talks to one origin.
+:80 {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy {$MEALIE_URL} {
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,39 @@
+import { watchEffect } from 'vue';
+import { settings } from './settings';
+
+const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const luminance = (c: number[]) => {
+  const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }) as [number, number, number];
+  return .2126 * r + .7152 * g + .0722 * b;
+};
+const contrast = (a: number[], b: number[]) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + .05) / (lo + .05);
+};
+
+/** Colours CSS cannot derive on its own: the accent as shown on buttons, and readable text on it. */
+export function accentColors(accent: string, dark: boolean) {
+  const base = rgb(/^#[0-9a-f]{6}$/i.test(accent) ? accent : '#E58325');
+  // Very dark accents would vanish on a dark background, so buttons get a lifted version there.
+  const shown = dark && luminance(base) < .12 ? base.map(v => Math.round(v + (255 - v) * .38)) : base;
+  const ink = shown.map(v => Math.round(v * .18));
+  return {
+    ui: `rgb(${shown.join(' ')})`,
+    on: contrast(shown, [255, 255, 255]) >= contrast(shown, ink) ? '#fff' : `rgb(${ink.join(' ')})`,
+  };
+}
+
+export function initTheme() {
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const root = document.documentElement;
+  const apply = () => {
+    const dark = settings.appearance === 'dark' || (settings.appearance === 'system' && system.matches);
+    const { ui, on } = accentColors(settings.accent, dark);
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.style.setProperty('--accent', settings.accent);
+    root.style.setProperty('--accent-ui', ui);
+    root.style.setProperty('--on-accent', on);
+  };
+  system.addEventListener('change', apply);
+  watchEffect(apply);
+}
