@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useLists } from '../api/lists';
+import { useQueryClient } from '@tanstack/vue-query';
+import { setListIcon, useLists } from '../api/lists';
 import { t } from '../i18n';
 import keys from '../icons/keys.json';
-import { BRANDS, iconOf, setIcon } from '../list-icons';
+import { BRANDS, iconOf } from '../list-icons';
 import AppHeader from '../components/AppHeader.vue';
 import ListIcon from '../components/ListIcon.vue';
 import UiIcon from '../components/UiIcon.vue';
@@ -13,8 +14,10 @@ import UiIcon from '../components/UiIcon.vue';
 const props = defineProps<{ id: string }>();
 const router = useRouter();
 const lists = useLists();
-const name = computed(() => lists.data.value?.find(l => l.id === props.id)?.name ?? '');
-const current = computed(() => iconOf(props.id));
+const client = useQueryClient();
+const list = computed(() => lists.data.value?.find(l => l.id === props.id));
+const name = computed(() => list.value?.name ?? '');
+const current = computed(() => iconOf(list.value));
 
 const search = ref('');
 const wanted = computed(() => search.value.trim().toLowerCase());
@@ -29,9 +32,20 @@ const icons = computed(() => {
 
 /** Back to where this page was opened from: the list's menu or the settings. */
 const leave = () => (history.state?.back ? router.back() : router.replace({ name: 'list', params: { id: props.id } }));
-function pick(icon: string | null) {
-  setIcon(props.id, icon);
-  leave();
+// The icon is saved with the list in Mealie, so it needs a connection.
+const saving = ref(false), failed = ref(false);
+async function pick(icon: string | null) {
+  if (saving.value) return;
+  saving.value = true;
+  failed.value = false;
+  try {
+    await setListIcon(client, props.id, icon);
+    leave();
+  } catch {
+    failed.value = true;
+  } finally {
+    saving.value = false;
+  }
 }
 </script>
 
@@ -42,10 +56,11 @@ function pick(icon: string | null) {
     </template>
   </AppHeader>
 
-  <main class="page">
+  <main class="page" :class="{ saving }">
     <div style="height: 8px" />
     <input v-model="search" class="field" :placeholder="t('searchIcon')" :aria-label="t('searchIcon')" autocapitalize="off" />
     <button v-if="current" class="ghost none" data-press @click="pick(null)">{{ t('noIcon') }}</button>
+    <p v-if="failed" class="note bad" role="alert">{{ t('iconNotSaved') }}</p>
 
     <template v-if="shops.length">
       <h2 class="cat">{{ t('shops') }}</h2>
@@ -69,6 +84,8 @@ function pick(icon: string | null) {
 
 <style scoped>
 .none { margin-top: 6px; }
+.note { margin-top: 10px; }
+.saving .pick { opacity: .5; pointer-events: none; }
 .pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
 .pick button { display: block; border-radius: 30%; }
 /* the field fills the column and stays square */

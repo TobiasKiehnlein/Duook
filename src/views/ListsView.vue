@@ -20,7 +20,7 @@ const ordered = computed(() => {
 });
 const big = computed(() => ordered.value.slice(0, settings.bigCards === 'all' ? ordered.value.length : settings.bigCards === 'main' ? 1 : 0));
 const rows = computed(() => ordered.value.slice(big.value.length));
-const indent = computed(() => rows.value.some(l => iconOf(l.id)));
+const indent = computed(() => rows.value.some(l => iconOf(l)));
 </script>
 
 <template>
@@ -29,9 +29,9 @@ const indent = computed(() => rows.value.some(l => iconOf(l.id)));
   </AppHeader>
   <main class="page">
     <div style="height: 10px" />
-    <ListCard v-for="l in big" :id="l.id" :key="l.id" :name="l.name ?? ''" lead />
+    <ListCard v-for="l in big" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" lead />
     <div v-if="rows.length" class="card">
-      <ListCard v-for="l in rows" :id="l.id" :key="l.id" :name="l.name ?? ''" :indent="indent" />
+      <ListCard v-for="l in rows" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :indent="indent" />
     </div>
     <p v-if="lists.isSuccess.value && !all.length" class="note">{{ t('noLists') }}</p>
 

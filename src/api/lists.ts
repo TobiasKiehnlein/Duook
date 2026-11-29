@@ -211,3 +211,22 @@ export async function updateFood(food: Food, patch: { labelId?: string | null; i
   if (!data) throw new Error('write-failed');
   return data as Food;
 }
+
+/**
+ * Sets or removes a list's icon. It lives in the list's `extras` in Mealie, and Mealie can only replace a list
+ * as a whole, entries included: sending a list back without its entries would empty it. So the list is fetched
+ * and written back at once with nothing changed but the icon. An entry somebody else adds in the fraction of a
+ * second between the two would be lost; that is accepted for something done once per list. It needs a
+ * connection, and it waits until this device has nothing left to send for the list.
+ */
+export async function setListIcon(client: QueryClient, listId: string, icon: string | null) {
+  if (queue.value.some(op => op.listId === listId)) throw new Offline();
+  const path = { item_id: listId };
+  const { data: list } = await reach(api.GET('/api/households/shopping/lists/{item_id}', { params: { path } }));
+  if (!list) throw new Error('refused');
+  const extras = { ...(list.extras as Record<string, unknown> | null) };
+  if (icon) extras.duook_icon = icon; else delete extras.duook_icon;
+  const { response } = await reach(api.PUT('/api/households/shopping/lists/{item_id}', { params: { path }, body: { ...list, extras } as never }));
+  if (!response.ok) throw new Error('refused');
+  await Promise.all([client.invalidateQueries({ queryKey: ['lists'] }), client.invalidateQueries({ queryKey: listKey(listId) })]);
+}

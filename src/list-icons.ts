@@ -1,17 +1,16 @@
 import brands from './icons/brands.json';
 import { hueOfHex } from './categories';
-import { settings } from './settings';
 
-// A shopping list can carry an icon: a shop's logo or any icon of the library. The choice is kept on the
-// device, because writing anything to a list in Mealie replaces all of its entries.
+// A shopping list can carry an icon: a shop's logo or any icon of the library. It is kept with the list in
+// Mealie (in its `extras`), so everyone who uses the list sees it. Writing it is in src/api/lists.ts.
 
 export interface Brand { key: string; title: string; hex: string | null }
 export const BRANDS = brands as Brand[];
 
-export const iconOf = (listId: string) => settings.listIcons[listId] || undefined;
-export function setIcon(listId: string, icon: string | null) {
-  if (icon) settings.listIcons[listId] = icon;
-  else delete settings.listIcons[listId];
+/** The icon of a list, from the list itself or from its entry in the overview. */
+export function iconOf(list: { extras?: Record<string, unknown> | null } | undefined): string | undefined {
+  const icon = list?.extras?.duook_icon;
+  return typeof icon === 'string' && icon ? icon : undefined;
 }
 /** The colour of an icon's field: a shop's own hue, neutral for a logo without one, the accent for everything else. */
 export function tintOf(icon: string): number | 'plain' | 'accent' {

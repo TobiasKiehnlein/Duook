@@ -8,7 +8,7 @@ import UiIcon from './UiIcon.vue';
 
 // The lists in the order chosen for the overview. A row is moved by dragging its handle, or with the
 // arrow keys while the handle has the focus. The field at the start of a row is the list's icon; it leads to choosing one.
-const props = defineProps<{ lists: { id: string; name?: string | null }[] }>();
+const props = defineProps<{ lists: { id: string; name?: string | null; extras?: Record<string, unknown> | null }[] }>();
 const emit = defineEmits<{ order: [ids: string[]] }>();
 
 const box = ref<HTMLElement>();
@@ -62,7 +62,7 @@ async function key(event: KeyboardEvent, index: number) {
   <div ref="box" class="order" :class="{ dragging: drag }">
     <div v-for="(l, index) in lists" :key="l.id" class="line" :class="{ held: drag?.from === index }" :data-id="l.id" :style="{ transform: shift(index) }">
       <RouterLink class="choose" data-press :to="{ name: 'listIcon', params: { id: l.id } }" :aria-label="t('iconFor', l.name ?? '')">
-        <ListIcon v-if="iconOf(l.id)" :icon="iconOf(l.id)!" />
+        <ListIcon v-if="iconOf(l)" :icon="iconOf(l)!" />
         <i v-else class="none"><UiIcon name="plus" /></i>
       </RouterLink>
       <span>{{ l.name }}</span>

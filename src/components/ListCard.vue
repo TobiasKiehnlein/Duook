@@ -4,13 +4,12 @@ import { useLiveList } from '../api/lists';
 import { decimal, language, t } from '../i18n';
 import { groupOpen } from '../list-model';
 import ItemIcon from '../icons/ItemIcon.vue';
-import { iconOf } from '../list-icons';
 import ListIcon from './ListIcon.vue';
 import UiIcon from './UiIcon.vue';
 
 // One list on the overview. `lead` is the list used last: larger, with icons of what is on it.
 // `indent` keeps a row's text in line with its neighbours when some of them have an icon and this one has none.
-const props = defineProps<{ id: string; name: string; lead?: boolean; indent?: boolean }>();
+const props = defineProps<{ id: string; name: string; icon?: string; lead?: boolean; indent?: boolean }>();
 const { list } = useLiveList(() => props.id);
 const entries = computed(() => (list.value ? groupOpen(list.value, { decimal: decimal.value, language: language.value }).flatMap(g => g.entries) : []));
 const icons = computed(() => entries.value.filter(e => e.icon).slice(0, 5));
@@ -19,7 +18,7 @@ const words = computed(() => entries.value.map(e => e.name).join(', '));
 
 <template>
   <RouterLink v-if="lead" class="card lcard" data-press :to="{ name: 'list', params: { id } }">
-    <h3><ListIcon v-if="iconOf(id)" :icon="iconOf(id)!" /><span>{{ name }}</span><b v-if="entries.length" class="count">{{ entries.length }}</b></h3>
+    <h3><ListIcon v-if="icon" :icon="icon" /><span>{{ name }}</span><b v-if="entries.length" class="count">{{ entries.length }}</b></h3>
     <div v-if="icons.length" class="minis">
       <i v-for="e in icons" :key="e.id" :style="{ '--h': e.hue ?? 0 }" :class="{ plain: e.hue === null }"><ItemIcon :icon="e.icon" :letter="e.letter" /></i>
       <span v-if="entries.length > icons.length">{{ t('andMore', entries.length - icons.length) }}</span>
@@ -27,7 +26,7 @@ const words = computed(() => entries.value.map(e => e.name).join(', '));
     <p v-else class="words">{{ words || t('nothingOpen') }}</p>
   </RouterLink>
   <RouterLink v-else class="line" data-press :to="{ name: 'list', params: { id } }">
-    <ListIcon v-if="iconOf(id)" :icon="iconOf(id)!" />
+    <ListIcon v-if="icon" :icon="icon" />
     <i v-else-if="indent" class="gap" />
     <div class="lt"><b>{{ name }}</b><small class="cut">{{ words || t('nothingOpen') }}</small></div>
     <em v-if="entries.length" class="n">{{ entries.length }}</em>
