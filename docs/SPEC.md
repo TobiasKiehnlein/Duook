@@ -72,6 +72,7 @@ Der Prototyp in `design/prototype/` ist die verbindliche Referenz für Aussehen 
 - Kacheln sind quadratisch, drei pro Reihe auch auf 360 Punkte breiten Handys. Das Icon sitzt auf einem getönten Feld in der Kategoriefarbe.
 - Die Menge steht als Marke auf der oberen rechten Ecke der Kachel. Lange Einheiten werden gekürzt: Mealies Abkürzung, sonst der erste Buchstabe.
 - Hintergrund: ein Ring und eine Scheibe, abgeleitet vom doppelten „o" der Wortmarke, mit Parallax beim Scrollen.
+- App-Icon: dasselbe doppelte „o" – ein Ring und daneben die abgehakte Scheibe aus der Wortmarke. `pnpm app-icons` erzeugt alle Größen und Varianten (rund ausschneidbar, einfarbig, für iOS).
 - Hell- und Dunkelmodus leiten Hintergrund, Flächen, Schrift und Schatten aus dem Farbton der Akzentfarbe ab. Die Scheibe trägt die Gegenfarbe. Von Mealies Kategoriefarben wird nur der Farbton übernommen; Helligkeit und Sättigung legt die App fest.
 - Schriften: Outfit für alles, Reddit Sans für Zahlen und Einheiten. Beide werden mitgeliefert.
 - Bewegung: Abhaken mit „Klick", heller Fläche vom Tipp-Punkt aus und farbigem Haken, danach gleitet der Eintrag nach „Zuletzt verwendet" und die übrigen rücken nach. Die Klick-Feder sitzt auf allen Bedienelementen. „Bewegung reduzieren" am Gerät schaltet alles ab.
