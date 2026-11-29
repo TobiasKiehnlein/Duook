@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue';
-import { useListWrites, useLiveList } from '../api/lists';
+import { unsynced, useListWrites, useLiveList } from '../api/lists';
 import { flip, ms, wait } from '../flip';
 import { decimal, language, t } from '../i18n';
 import { groupOpen, listType, recent } from '../list-model';
@@ -20,6 +20,12 @@ const groups = computed(() => (list.value ? groupOpen(list.value, format.value) 
 const done = computed(() => (list.value ? recent(list.value, format.value) : []));
 const open = computed(() => groups.value.reduce((n, g) => n + g.entries.length, 0));
 const showAll = ref(false);
+// "3 offen, 2 nicht synchronisiert": the only sign of being offline, nothing is blocked
+const sub = computed(() => {
+  if (!list.value) return '';
+  const waiting = unsynced(props.id);
+  return (open.value ? t('open', open.value) : t('nothingOpen')) + (waiting ? `, ${t('unsynced', waiting)}` : '');
+});
 const shownDone = computed(() => (showAll.value ? done.value : done.value.slice(0, 12)));
 
 // A list where nothing has an icon is a plain checklist; it starts as rows.
@@ -84,7 +90,7 @@ async function toggleView() {
 </script>
 
 <template>
-  <AppHeader :title="list?.name ?? ''" :sub="list ? (open ? t('open', open) : t('nothingOpen')) : ''">
+  <AppHeader :title="list?.name ?? ''" :sub="sub">
     <template #start>
       <RouterLink class="ib" data-press :to="{ name: 'lists' }" :aria-label="t('back')"><UiIcon name="back" /></RouterLink>
     </template>

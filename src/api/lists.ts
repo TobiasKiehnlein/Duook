@@ -1,9 +1,10 @@
-import { computed, reactive, toValue, watch, type MaybeRefOrGetter } from 'vue';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query';
 import { api } from './client';
 import type { components } from './schema';
 import type { Item, List } from '../list-model';
 import type { ParsedEntry } from '../parse-entry';
+import { enqueue, Offline, overlay, play, type Op, type Remote } from '../queue';
 
 export type Food = components['schemas']['IngredientFoodOut-Output'];
 export type Unit = components['schemas']['IngredientUnitOut-Output'];
@@ -37,7 +38,8 @@ export function useList(id: MaybeRefOrGetter<string>) {
 
 /**
  * Cheap change detection: the list overview carries a timestamp that moves with every change to a
- * list's entries. Only a list whose timestamp moved is fetched again.
+ * list's entries. Only a list whose timestamp moved is fetched again. Every successful poll is also
+ * the moment to send what is still queued.
  */
 export function useSync() {
   const client = useQueryClient();
@@ -47,7 +49,10 @@ export function useSync() {
       const cached = client.getQueryData<List>(listKey(summary.id));
       if (cached && cached.updatedAt !== summary.updatedAt) client.invalidateQueries({ queryKey: listKey(summary.id) });
     }
+    flush(client);
   });
+  addEventListener('online', () => flush(client));
+  flush(client);
 }
 
 // --- catalog ---------------------------------------------------------------------------------
@@ -64,34 +69,35 @@ export const useSelf = () => useQuery({
   queryFn: async () => (await api.GET('/api/users/self')).data ?? null,
   staleTime: 5 * 60_000,
 });
+export const useLabels = () => useQuery({
+  queryKey: ['labels'],
+  queryFn: async () => (await api.GET('/api/groups/labels', { params: { query: { perPage: -1 } } })).data?.items ?? [],
+  staleTime: 5 * 60_000,
+});
 
 // --- writing ---------------------------------------------------------------------------------
 
-/**
- * What the user changed and Mealie has not confirmed yet. It is laid over Mealie's state so the screen
- * changes in the same moment as the tap, and dropped once Mealie's answer has been fetched.
- */
-const pending = reactive({
-  patch: new Map<string, Partial<Item>>(),
-  add: new Map<string, Item>(),
-  remove: new Set<string>(),
-});
+const QUEUE = 'duook.queue';
+/** Changes not yet confirmed by Mealie; see src/queue.ts. Survives restarts. */
+const queue = ref<Op[]>(JSON.parse(localStorage.getItem(QUEUE) ?? '[]'));
+watch(queue, value => localStorage.setItem(QUEUE, JSON.stringify(value)));
 
-/** A list as the user should see it: Mealie's state with the unconfirmed changes on top. */
+/** True while Mealie cannot be reached and changes are waiting. */
+export const stalled = ref(false);
+/** How many changes to a list are waiting because Mealie cannot be reached. */
+export const unsynced = (listId: string) => (stalled.value ? queue.value.filter(op => op.listId === listId).length : 0);
+
+/** Forget everything kept on this device about the account: used when signing out. */
+export function forgetLocalData(client: QueryClient) {
+  queue.value = [];
+  client.clear();
+  localStorage.removeItem('duook.cache');
+}
+
+/** A list as the user should see it: Mealie's state with the queued changes on top. */
 export function useLiveList(id: MaybeRefOrGetter<string>) {
   const query = useList(id);
-  const list = computed(() => {
-    const data = query.data.value;
-    if (!data) return data;
-    const known = new Set(data.listItems.map(i => i.id));
-    return {
-      ...data,
-      listItems: [
-        ...data.listItems.filter(i => !pending.remove.has(i.id)).map(i => (pending.patch.has(i.id) ? { ...i, ...pending.patch.get(i.id) } : i)),
-        ...[...pending.add.values()].filter(i => i.shoppingListId === data.id && !known.has(i.id)),
-      ],
-    };
-  });
+  const list = computed(() => query.data.value && overlay(query.data.value, queue.value));
   return { list, query };
 }
 
@@ -110,46 +116,63 @@ const whole = (item: Item) => ({
   recipeReferences: item.recipeReferences as never[],
 });
 
+/** Mealie over the network. No answer, or an answer from the proxy instead of Mealie, counts as offline. */
+const reach = async <T extends { response: Response }>(call: Promise<T>) => {
+  const result = await call.catch(() => { throw new Offline(); });
+  if (result.response.status >= 500) throw new Offline();
+  return result;
+};
+const remote: Remote = {
+  async get(itemId) {
+    const { data, response } = await reach(api.GET('/api/households/shopping/items/{item_id}', { params: { path: { item_id: itemId } } }));
+    if (response.status === 404) return null;
+    if (!data) throw new Error('refused');
+    return data;
+  },
+  async put(item) {
+    const { response } = await reach(api.PUT('/api/households/shopping/items/{item_id}', { params: { path: { item_id: item.id } }, body: whole(item) }));
+    if (!response.ok) throw new Error('refused');
+  },
+  async post(item) {
+    const { response } = await reach(api.POST('/api/households/shopping/items', { body: { ...whole(item), id: item.id } }));
+    if (!response.ok) throw new Error('refused');
+  },
+  async del(itemId) {
+    const { response } = await reach(api.DELETE('/api/households/shopping/items/{item_id}', { params: { path: { item_id: itemId } } }));
+    if (!response.ok && response.status !== 404) throw new Error('refused');
+  },
+};
+
+let flushing = false;
+/** Send queued changes in order. Stops at the first one that finds no connection. */
+async function flush(client: QueryClient) {
+  if (flushing) return;
+  flushing = true;
+  try {
+    while (queue.value.length) {
+      const op = queue.value[0]!;
+      stalled.value = (await play(op, remote)) === 'retry';
+      if (stalled.value) break;
+      // fetch Mealie's answer before dropping the local stand-in, so the screen never flickers back
+      await client.refetchQueries({ queryKey: listKey(op.listId) }).catch(() => {});
+      queue.value = queue.value.filter(o => o !== op);
+    }
+    client.invalidateQueries({ queryKey: ['lists'] });
+  } finally {
+    flushing = false;
+  }
+}
+
 const now = () => new Date().toISOString();
 
 export function useListWrites(listId: MaybeRefOrGetter<string>) {
   const client = useQueryClient();
-  /** Fetch Mealie's answer, then drop the local stand-in. */
-  const settle = async (forget: () => void) => {
-    await Promise.all([
-      client.invalidateQueries({ queryKey: listKey(toValue(listId)) }),
-      client.invalidateQueries({ queryKey: ['lists'] }),
-    ]);
-    forget();
+  const push = (op: Op) => {
+    queue.value = enqueue(queue.value, op);
+    flush(client);
   };
-
-  const update = useMutation({
-    mutationFn: async (item: Item) => {
-      const { response } = await api.PUT('/api/households/shopping/items/{item_id}', { params: { path: { item_id: item.id } }, body: whole(item) });
-      if (!response.ok) throw new Error('write-failed');
-    },
-    onSettled: (_d, _e, item) => settle(() => pending.patch.delete(item.id)),
-  });
-  const create = useMutation({
-    mutationFn: async (item: Item) => {
-      const { response } = await api.POST('/api/households/shopping/items', { body: { ...whole(item), id: item.id } });
-      if (!response.ok) throw new Error('write-failed');
-    },
-    onSettled: (_d, _e, item) => settle(() => pending.add.delete(item.id)),
-  });
-  const remove = useMutation({
-    mutationFn: async (item: Item) => {
-      const { response } = await api.DELETE('/api/households/shopping/items/{item_id}', { params: { path: { item_id: item.id } } });
-      if (!response.ok) throw new Error('write-failed');
-    },
-    onSettled: (_d, _e, item) => settle(() => pending.remove.delete(item.id)),
-  });
-
-  const change = (item: Item, patch: Partial<Item>) => {
-    const merged = { ...pending.patch.get(item.id), ...patch, updatedAt: now() };
-    pending.patch.set(item.id, merged);
-    update.mutate({ ...item, ...merged });
-  };
+  const change = (item: Item, patch: Partial<Item>) =>
+    push({ kind: 'patch', listId: item.shoppingListId, itemId: item.id, patch: { ...patch, updatedAt: now() } });
 
   return {
     /** Check an entry off, or put it back on the list (then without its old quantity and recipe link). */
@@ -166,17 +189,13 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
         extras: food || !entry.note ? {} : { duook_note: entry.note },
         recipeReferences: [], createdAt: now(), updatedAt: now(),
       } as unknown as Item;
-      pending.add.set(item.id, item);
-      create.mutate(item);
+      push({ kind: 'add', listId: item.shoppingListId, itemId: item.id, item });
     },
-    remove(item: Item) {
-      pending.remove.add(item.id);
-      remove.mutate(item);
-    },
+    remove: (item: Item) => push({ kind: 'remove', listId: item.shoppingListId, itemId: item.id }),
   };
 }
 
-/** A new food in Mealie's catalog. Needs the "can organize" permission. */
+/** A new food in Mealie's catalog. Needs the "can organize" permission and a connection. */
 export async function createFood(name: string, labelId: string | null) {
   const { data } = await api.POST('/api/foods', { body: { name, labelId, description: '', aliases: [], substitutions: [], householdsWithIngredientFood: [] } as never });
   if (!data) throw new Error('write-failed');
@@ -196,9 +215,3 @@ export async function updateFood(food: Food, patch: { labelId?: string | null; i
   if (!data) throw new Error('write-failed');
   return data as Food;
 }
-
-export const useLabels = () => useQuery({
-  queryKey: ['labels'],
-  queryFn: async () => (await api.GET('/api/groups/labels', { params: { query: { perPage: -1 } } })).data?.items ?? [],
-  staleTime: 5 * 60_000,
-});
