@@ -20,6 +20,13 @@ const ordered = computed(() => inOrder(lists.data.value ?? [], settings.listOrde
 watchEffect(() => { if (lists.data.value && settings.primaryList && !lists.data.value.some(l => l.id === settings.primaryList)) settings.primaryList = ''; });
 const client = useQueryClient();
 
+/** Leaves a list out of this device's overview, or brings it back. A hidden list cannot be the main list. */
+function hide(id: string) {
+  const hidden = settings.hiddenLists;
+  settings.hiddenLists = hidden.includes(id) ? hidden.filter(h => h !== id) : [...hidden, id];
+  if (settings.primaryList === id) settings.primaryList = '';
+}
+
 function signOut() {
   forgetLocalData(client);
   session.clear();
@@ -97,7 +104,7 @@ function signOut() {
         <span>{{ t('mainList') }}</span>
         <select v-model="settings.primaryList">
           <option value="">{{ t('lastUsed') }}</option>
-          <option v-for="l in ordered" :key="l.id" :value="l.id">{{ l.name }}</option>
+          <option v-for="l in ordered.filter(l => !settings.hiddenLists.includes(l.id))" :key="l.id" :value="l.id">{{ l.name }}</option>
         </select>
         <UiIcon name="chevron" />
       </label>
@@ -111,7 +118,7 @@ function signOut() {
       </label>
       <template v-if="ordered.length > 1">
         <p class="swl ruled">{{ t('listOrder') }}</p>
-        <ListOrder :lists="ordered" @order="settings.listOrder = $event" />
+        <ListOrder :lists="ordered" :hidden="settings.hiddenLists" @order="settings.listOrder = $event" @hide="hide" />
       </template>
       <label class="line">
         <span>{{ t('language') }}</span>

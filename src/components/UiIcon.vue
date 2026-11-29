@@ -12,6 +12,9 @@ const PATHS = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
   rows: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   grip: '<path d="M6 9.5h12M6 14.5h12"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  // a closed eye: the lower lid with lashes
+  eyeOff: '<path d="M3 10c2 3.2 5.2 5 9 5s7-1.8 9-5M12 15v3M6.6 13.6l-1.7 2.3M17.4 13.6l1.7 2.3"/>',
   // a category heading (dot and line) above two tiles
   headings: '<circle cx="5.6" cy="6.5" r="1.7" fill="currentColor" stroke="none"/><path d="M10.5 6.5H20"/><rect x="4" y="12" width="6.5" height="7.5" rx="1.6"/><rect x="13.5" y="12" width="6.5" height="7.5" rx="1.6"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',

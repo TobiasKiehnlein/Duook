@@ -16,6 +16,8 @@ const defaults = {
   bigCards: 'main' as 'all' | 'main' | 'none',
   /** ids of the lists in the order chosen for the overview; lists not named here follow in Mealie's order */
   listOrder: [] as string[],
+  /** ids of lists this device leaves out of the overview; they stay untouched in Mealie and for everyone else */
+  hiddenLists: [] as string[],
   /** how strongly tiles and cards set themselves apart from the background: the prototype's glass, denser, or solid */
   tiles: 'glass' as 'glass' | 'raised' | 'solid',
   /** "recently used" below a list is unfolded; folded away it stays out of sight while shopping */
@@ -44,4 +46,4 @@ export const settings = reactive<typeof defaults>({ ...defaults, ...stored });
 watch(settings, value => localStorage.setItem(KEY, JSON.stringify(value)), { deep: true });
 
 /** The list this device treats as its main one: the chosen one, otherwise the one used last. */
-export const mainList = () => settings.primaryList || settings.lastList;
+export const mainList = () => [settings.primaryList, settings.lastList].find(id => id && !settings.hiddenLists.includes(id)) ?? '';

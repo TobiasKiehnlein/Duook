@@ -11,7 +11,8 @@ import ListCard from '../components/ListCard.vue';
 import UiIcon from '../components/UiIcon.vue';
 
 const lists = useLists();
-const all = computed(() => inOrder(lists.data.value ?? [], settings.listOrder));
+// lists hidden in the settings are left out on this device
+const all = computed(() => inOrder(lists.data.value ?? [], settings.listOrder).filter(l => !settings.hiddenLists.includes(l.id)));
 // The main list comes first (the one chosen in the settings, otherwise the one used last). How many lists
 // get a large card is a setting: all of them, only the main one, or none; the rest are compact rows.
 const ordered = computed(() => {
@@ -33,9 +34,13 @@ const indent = computed(() => rows.value.some(l => iconOf(l)));
     <div v-if="rows.length" class="card">
       <ListCard v-for="l in rows" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :indent="indent" />
     </div>
-    <p v-if="lists.isSuccess.value && !all.length" class="note">{{ t('noLists') }}</p>
+    <p v-if="lists.isSuccess.value && !all.length" class="note">{{ t(lists.data.value?.length ? 'allHidden' : 'noLists') }}</p>
 
     <InstallCard />
   </main>
 </template>
+
+<style scoped>
+.note { margin: 28px 20px; text-wrap: balance; }
+</style>
 

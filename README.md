@@ -43,7 +43,7 @@ Everything here is a setting on the device, not in Mealie, so two people sharing
 - **Tiles or rows,** switched from the header of a list or in the settings.
 - **How much tiles stand out:** the translucent glass of the original design, denser, or fully opaque.
 - **With or without category headings.** Without them a list is one run of entries in the same order and colours.
-- **The overview:** which list leads and opens at start, the order of the others, and which lists get a large card.
+- **The overview:** which list leads and opens at start, the order of the others, which lists get a large card, and which lists this device leaves out altogether.
 - **An icon for each list:** the logo of the shop it is for, or any icon of the library, such as a hammer for the hardware store. Unlike the rest, this is kept with the list in Mealie, so everyone using the list sees it.
 - **German or English,** following the device unless you choose otherwise, and a comma or a point as the decimal sign.
 
