@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { hueOfHex, hueOfLabel } from './categories';
-import { badge, groupOpen, recent, type Item, type List } from './list-model';
+import { badge, groupOpen, isChecklist, joinText, recent, splitText, toEntry, type Item, type List } from './list-model';
 
 const f = { decimal: ',', language: 'de' } as const;
 const item = (over: Partial<Item>): Item => ({ id: crypto.randomUUID(), quantity: 0, checked: false, note: '', display: '', ...over } as Item);
@@ -51,4 +51,31 @@ test('recently used: newest first, one per food', () => {
     item({ food: food('Brot'), foodId: 'Brot' }),
   ] } as unknown as List;
   expect(recent(list, f).map(e => e.name)).toEqual(['Mais', 'Salz']);
+});
+
+test('free text keeps name and note in one field, the way Mealie shows it', () => {
+  expect(splitText('YouCook, für Alex')).toEqual({ name: 'YouCook', note: 'für Alex' });
+  expect(splitText('Dübel')).toEqual({ name: 'Dübel', note: '' });
+  expect(splitText('Schrauben, 4x40, verzinkt')).toEqual({ name: 'Schrauben', note: '4x40, verzinkt' });
+  expect(joinText('YouCook', 'für Alex')).toBe('YouCook, für Alex');
+  expect(joinText(' YouCook ', ' ')).toBe('YouCook');
+
+  const entry = toEntry(item({ note: 'YouCook, für Alex', quantity: 3 }), f);
+  expect(entry).toMatchObject({ name: 'YouCook', note: 'für Alex', qty: '3', letter: 'Y' });
+  // with a food the note is only a note
+  expect(toEntry(item({ food: food('Tomaten'), note: 'reif, klein' }), f)).toMatchObject({ name: 'Tomaten', note: 'reif, klein' });
+});
+
+test('recently used treats free text with different notes as the same article', () => {
+  const list = { listItems: [
+    item({ note: 'YouCook, für Alex', checked: true, updatedAt: '2026-01-02' }),
+    item({ note: 'YouCook', checked: true, updatedAt: '2026-01-01' }),
+  ] } as List;
+  expect(recent(list, f).map(e => e.note)).toEqual(['für Alex']);
+});
+
+test('a list without any food reads as a checklist', () => {
+  expect(isChecklist({ listItems: [] } as unknown as List)).toBe(false);
+  expect(isChecklist({ listItems: [item({ note: 'Dübel' })] } as List)).toBe(true);
+  expect(isChecklist({ listItems: [item({ note: 'Dübel' }), item({ foodId: 'x' })] } as List)).toBe(false);
 });

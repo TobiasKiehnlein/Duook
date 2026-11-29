@@ -37,10 +37,21 @@ export function badge(item: Item, decimal: ',' | '.') {
   return `${number} ${short}`;
 }
 
+/**
+ * An entry without a food is free text. Mealie has one text field for it, so name and description share
+ * it the way they are typed: "YouCook, für Alex". Mealie then shows "3 YouCook, für Alex".
+ */
+export function splitText(text: string): { name: string; note: string } {
+  const comma = text.indexOf(',');
+  return comma < 0 ? { name: text.trim(), note: '' } : { name: text.slice(0, comma).trim(), note: text.slice(comma + 1).trim() };
+}
+export const joinText = (name: string, note: string) => (note.trim() ? `${name.trim()}, ${note.trim()}` : name.trim());
+
 export function toEntry(item: Item, f: Format): Entry {
   const food = item.food;
+  const text = splitText((item.note ?? '').trim() || item.display || '');
   // like Mealie: the plural unless it is exactly one
-  const name = food ? ((item.quantity ?? 0) !== 1 && food.pluralName) || food.name : (item.note ?? '').trim() || item.display || '';
+  const name = food ? ((item.quantity ?? 0) !== 1 && food.pluralName) || food.name : text.name;
   const known = lookup(food?.name ?? name);
   // an icon chosen by hand wins: on the food for everyone, on a text entry for that entry
   const icon = ((food ?? item).extras as Record<string, string> | null | undefined)?.duook_icon || known?.icon;
@@ -49,8 +60,7 @@ export function toEntry(item: Item, f: Format): Entry {
   return {
     id: item.id, name, icon: icon === 'letter' ? undefined : icon, letter: name.trim().charAt(0).toUpperCase() || '?', hue,
     qty: badge(item, f.decimal),
-    // a text entry keeps its name in Mealie's note field, so its own note lives in the extras
-    note: food ? (item.note ?? '').trim() : String((item.extras as Record<string, unknown> | null)?.duook_note ?? ''), item,
+    note: food ? (item.note ?? '').trim() : text.note, item,
   };
 }
 
@@ -92,7 +102,7 @@ export function groupOpen(list: List, f: Format): Group[] {
 
 /** Checked entries, most recently checked first, one per food or text. */
 export function recent(list: List, f: Format): Entry[] {
-  const keyOf = (i: Item) => i.foodId ?? (i.note ?? '').trim().toLowerCase();
+  const keyOf = (i: Item) => i.foodId ?? splitText(i.note ?? '').name.toLowerCase();
   // what is on the list right now is not offered again below it
   const seen = new Set<string>(list.listItems.filter(i => !i.checked).map(keyOf));
   return list.listItems
@@ -156,11 +166,7 @@ export function searchFoods(foods: Food[], text: string, limit = 11): Food[] {
 }
 
 /**
- * "food": new entries become Mealie foods. "text": a plain checklist. A list nobody chose a kind for is
- * judged by what is on it. The choice is kept on the device, not in Mealie: saving anything on a list
- * there replaces all of its entries, which could erase what somebody else just added.
+ * A list without a single food on it (hardware store, drugstore) reads as a plain checklist: rows with a
+ * circle to tick. Only a matter of looks; any list takes foods and free text alike.
  */
-export function listType(list: List, chosen?: 'food' | 'text'): 'food' | 'text' {
-  if (chosen) return chosen;
-  return list.listItems.length > 0 && list.listItems.every(i => !i.foodId) ? 'text' : 'food';
-}
+export const isChecklist = (list: List) => list.listItems.length > 0 && list.listItems.every(i => !i.foodId);

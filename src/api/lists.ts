@@ -2,7 +2,7 @@ import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query';
 import { api } from './client';
 import type { components } from './schema';
-import type { Item, List } from '../list-model';
+import { joinText, type Item, type List } from '../list-model';
 import type { ParsedEntry } from '../parse-entry';
 import { enqueue, Offline, overlay, play, type Op, type Remote } from '../queue';
 
@@ -178,27 +178,19 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
     /** Check an entry off, or put it back on the list exactly as it was. */
     setChecked: (item: Item, checked: boolean) => change(item, { checked }),
     change,
-    /** Add an entry: a food from the catalog, or plain text when `food` is missing. */
+    /** Add an entry: a food from the catalog, or free text when `food` is missing. Both take a quantity, a unit and a note. */
     add(entry: ParsedEntry, food: Food | undefined, unit: Unit | undefined) {
       const item = {
         id: crypto.randomUUID(), shoppingListId: toValue(listId), checked: false, position: 0,
         quantity: entry.quantity, unitId: unit?.id ?? null, unit: unit ?? null,
         foodId: food?.id ?? null, food: food ?? null, labelId: null, label: food?.label ?? null,
-        note: food ? entry.note : entry.name, display: '',
-        extras: food || !entry.note ? {} : { duook_note: entry.note },
+        note: food ? entry.note : joinText(entry.name, entry.note), display: '', extras: {},
         recipeReferences: [], createdAt: now(), updatedAt: now(),
       } as unknown as Item;
       push({ kind: 'add', listId: item.shoppingListId, itemId: item.id, item });
     },
     remove: (item: Item) => push({ kind: 'remove', listId: item.shoppingListId, itemId: item.id }),
   };
-}
-
-/** A new food in Mealie's catalog. Needs the "can organize" permission and a connection. */
-export async function createFood(name: string, labelId: string | null) {
-  const { data } = await api.POST('/api/foods', { body: { name, labelId, description: '', aliases: [], substitutions: [], householdsWithIngredientFood: [] } as never });
-  if (!data) throw new Error('write-failed');
-  return data as Food;
 }
 
 /** Change a food's category or icon. Applies to everyone using this Mealie, and needs the "can organize" permission. */

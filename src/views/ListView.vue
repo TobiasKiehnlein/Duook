@@ -4,7 +4,7 @@ import { computed, ref, watchEffect } from 'vue';
 import { unsynced, useListWrites, useLiveList } from '../api/lists';
 import { flip, ms, wait } from '../flip';
 import { decimal, language, t } from '../i18n';
-import { groupOpen, listType, recent } from '../list-model';
+import { groupOpen, isChecklist, recent } from '../list-model';
 import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
 import InstallCard from '../components/InstallCard.vue';
@@ -30,8 +30,8 @@ const sub = computed(() => {
 });
 const shownDone = computed(() => (showAll.value ? done.value : done.value.slice(0, 12)));
 
-// A list where nothing has an icon is a plain checklist; it starts as rows.
-const checklist = computed(() => !!list.value && listType(list.value, settings.kinds[props.id]) === 'text');
+// A list without any food on it is a plain checklist; it starts as rows.
+const checklist = computed(() => !!list.value && isChecklist(list.value));
 const view = computed(() => settings.views[props.id] ?? (checklist.value ? 'rows' : 'grid'));
 const Entry = computed(() => (view.value === 'grid' ? ItemTile : ItemRow));
 
@@ -96,10 +96,6 @@ function clearDone() {
   for (const item of list.value?.listItems.filter(i => i.checked) ?? []) remove(item);
   menu.value = false;
 }
-function setKind(kind: 'food' | 'text') {
-  settings.kinds[props.id] = kind;
-  menu.value = false;
-}
 
 async function toggleView() {
   if (!box.value) return;
@@ -123,9 +119,6 @@ async function toggleView() {
     <div class="menu-veil" @click="menu = false" />
     <div class="pop" role="menu">
       <button class="line" role="menuitem" data-press :disabled="!done.length" @click="clearDone"><span>{{ t('clearDone') }}</span></button>
-      <p>{{ t('listKind') }}</p>
-      <button class="line" role="menuitemradio" :aria-checked="!checklist" data-press @click="setKind('food')"><span>{{ t('kindFood') }}</span><UiIcon v-if="!checklist" name="check" :weight="2.6" /></button>
-      <button class="line" role="menuitemradio" :aria-checked="checklist" data-press @click="setKind('text')"><span>{{ t('kindText') }}</span><UiIcon v-if="checklist" name="check" :weight="2.6" /></button>
     </div>
   </template>
 

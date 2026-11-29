@@ -5,7 +5,7 @@ import { updateFood, useLabels, useListWrites, useSelf, useUnits, type Food } fr
 import { ms } from '../flip';
 import { decimal, language, t } from '../i18n';
 import keys from '../icons/keys.json';
-import { formatNumber, toEntry, type Item, type List } from '../list-model';
+import { formatNumber, joinText, toEntry, type Item, type List } from '../list-model';
 import ItemIcon from '../icons/ItemIcon.vue';
 import UiIcon from './UiIcon.vue';
 
@@ -36,12 +36,12 @@ function setUnit(event: Event) {
   writes.change(props.item, { unitId: unit?.id ?? null, unit });
 }
 
-// --- note: a food entry's note is Mealie's note; a text entry keeps its name there, so its note lives in the extras
+// --- note: a food entry's note is Mealie's note; free text keeps name and note together there ("YouCook, für Alex")
 const noteOf = () => entry.value.note;
 function setNote(event: Event) {
   const value = (event.target as HTMLInputElement).value.trim();
   if (value === noteOf()) return;
-  writes.change(props.item, props.item.food ? { note: value } : { extras: { ...(props.item.extras ?? {}), duook_note: value } });
+  writes.change(props.item, { note: props.item.food ? value : joinText(entry.value.name, value) });
 }
 
 // --- category and icon belong to the food (shared by everyone); for a text entry they belong to the entry

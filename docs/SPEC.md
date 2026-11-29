@@ -30,15 +30,15 @@ Auslöser waren die Schwächen der bisher genutzten Einkaufslisten-App: schwache
 
 **Listenübersicht.** Die zuletzt benutzte Liste groß, die übrigen als Zeilen mit Vorschau und Anzahl offener Einträge. Beim Start öffnet die App wahlweise direkt die zuletzt benutzte Liste.
 
-**Liste.** Offene Einträge nach Kategorie gruppiert, in der Reihenfolge, die in Mealie für die Liste festgelegt ist. Darunter „Zuletzt verwendet". Die Ansicht lässt sich pro Liste mit einem Tipp zwischen Kacheln und Zeilen umschalten; das Gerät merkt sich die Wahl. Standard: Kacheln für Lebensmittel-Listen, Zeilen für Freitext-Listen.
+**Liste.** Offene Einträge nach Kategorie gruppiert, in der Reihenfolge, die in Mealie für die Liste festgelegt ist. Darunter „Zuletzt verwendet". Die Ansicht lässt sich pro Liste mit einem Tipp zwischen Kacheln und Zeilen umschalten; das Gerät merkt sich die Wahl. Standard: Kacheln; eine Liste ganz ohne Lebensmittel (Baumarkt, Drogerie) beginnt als Zeilen mit Kreis zum Abhaken.
 
 **Abhaken.** Antippen setzt den Eintrag in Mealie auf erledigt. Erledigte Einträge erscheinen als „Zuletzt verwendet", die neuesten zuerst, zunächst zwölf mit „Mehr anzeigen". Sie zeigen Menge und Notiz weiter, nur zurückgenommen. Antippen dort setzt den Eintrag unverändert zurück auf die Liste, mit Menge, Notiz und Rezeptbezug; ein versehentliches Abhaken kostet so nichts. Mealie behält pro Liste die 100 zuletzt erledigten Einträge.
 
-**Hinzufügen.** Eingabefeld am unteren Rand, bleibt über der Tastatur. Der erste Treffer ist immer genau das Getippte (vorhanden oder „neu anlegen"), Enter übernimmt ihn. Ohne Eingabe zeigt die Ansicht den Katalog: Mealies Lebensmittel nach Kategorie, eine Seite pro Kategorie. Antippen fügt hinzu, nochmal antippen nimmt wieder herunter.
+**Hinzufügen.** Eingabefeld am unteren Rand, bleibt über der Tastatur. Der erste Treffer ist immer genau das Getippte (ein Lebensmittel aus Mealie, wenn es eines mit diesem Namen gibt, sonst Freitext), Enter übernimmt ihn. Ohne Eingabe zeigt die Ansicht den Katalog: Mealies Lebensmittel nach Kategorie, eine Seite pro Kategorie. Antippen fügt hinzu, nochmal antippen nimmt wieder herunter.
 
 **Komma-Eingabe.** „Milch, 1,5 l laktosefrei" ergibt Menge 1,5, Einheit Liter, Notiz „laktosefrei". Getrennt wird am ersten Komma. Erkannt werden `0.3`, `0,3`, `.3`, `,3` sowie Brüche wie `1/2` und `1 1/2` (auf zwei Nachkommastellen gerundet). Einheiten werden gegen Mealies Einheiten abgeglichen (Name, Mehrzahl, Abkürzung, Aliase); unbekannte Einheiten bleiben Text in der Notiz. Gespeichert wird immer als Zahl; Komma oder Punkt ist reine Anzeige.
 
-**Neue Artikel.** Pro Liste gibt es eine „Art der Liste". Sie wird auf dem Gerät gespeichert, nicht in Mealie: Jedes Speichern an einer Liste ersetzt dort alle ihre Einträge und könnte löschen, was jemand anderes gerade hinzugefügt hat. Auf Lebensmittel-Listen wird ein unbekannter Artikel als Mealie-Lebensmittel angelegt, mit Icon und Kategorie-Vorschlag aus der mitgelieferten Tabelle. Auf Freitext-Listen bleibt er reiner Text. Voraussetzung: Die Konten haben in Mealie das Recht „Kann organisieren"; ohne das Recht legt die App Text an und blendet „Icon ändern" aus.
+**Lebensmittel und Freitext.** Jede Liste nimmt beides auf, eine „Art der Liste" gibt es nicht. Was Mealie als Lebensmittel kennt, wird als Lebensmittel eingetragen; alles andere als Freitext. Duook legt in Mealie keine Lebensmittel an. Auch Freitext hat Menge, Einheit und Notiz. Mealie hat dafür nur ein Textfeld, deshalb stehen Name und Notiz dort so, wie man sie tippt: „YouCook, für Alex" mit Menge 3 zeigt Mealie als „3 YouCook, für Alex". Kategorie und Icon eines Lebensmittels ändern setzt in Mealie das Recht „Kann organisieren" voraus; ohne das Recht blendet die App beides aus.
 
 **Details.** Langes Drücken öffnet ein Blatt mit Menge (Plus/Minus und direkte Eingabe), Einheit, Notiz, Kategorie, Icon, Rezept-Herkunft und Löschen. Änderungen gelten sofort.
 
@@ -104,4 +104,4 @@ Der Prototyp in `design/prototype/` ist die verbindliche Referenz für Aussehen 
 ## Einmalige Einrichtung an der Instanz
 
 - In Authentik beim Mealie-Client die Rückkehr-Adresse von Duook eintragen (`https://<duook-adresse>/login`).
-- In Mealie den Familienkonten das Recht „Kann organisieren" geben.
+- Wer Kategorie oder Icon von Lebensmitteln ändern soll, braucht in Mealie das Recht „Kann organisieren". Zum Einkaufen ist es nicht nötig.
