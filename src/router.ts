@@ -25,7 +25,11 @@ export const router = createRouter({
   scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
 });
 
-let started = false, instant = false;
+// Only a real start of the app jumps into the main list. Reloading the overview, or coming back to it,
+// happens within the same browser session and stays where it is.
+const SESSION = 'duook.started';
+let started = sessionStorage.getItem(SESSION) !== null, instant = false;
+sessionStorage.setItem(SESSION, '1');
 router.beforeEach(to => {
   if (!session.token && to.name !== 'login') return { name: 'login' };
   if (session.token && to.name === 'login') return { name: 'lists' };
