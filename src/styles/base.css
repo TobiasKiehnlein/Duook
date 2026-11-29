@@ -15,8 +15,10 @@ html {
   background: var(--app-base);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden; /* on the root this applies to the window: it never scrolls sideways and shows no bar for it */
 }
-body { min-height: 100dvh; font-size: 1.0625rem; line-height: 1.3; overscroll-behavior-y: none; }
+/* a page sliding in from the right must not widen the page, not even for a moment */
+body { overflow-x: clip; min-height: 100dvh; font-size: 1.0625rem; line-height: 1.3; overscroll-behavior-y: none; }
 button, input { font: inherit; color: inherit; }
 button { border: 0; background: none; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
