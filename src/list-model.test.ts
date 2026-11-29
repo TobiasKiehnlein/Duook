@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { hueOfHex, hueOfLabel } from './categories';
-import { badge, groupOpen, isChecklist, joinText, recent, splitText, toEntry, type Item, type List } from './list-model';
+import { badge, groupOpen, isChecklist, joinText, recent, searchFoods, splitText, toEntry, type Item, type List } from './list-model';
 
 const f = { decimal: ',', language: 'de' } as const;
 const item = (over: Partial<Item>): Item => ({ id: crypto.randomUUID(), quantity: 0, checked: false, note: '', display: '', ...over } as Item);
@@ -78,4 +78,13 @@ test('a list without any food reads as a checklist', () => {
   expect(isChecklist({ listItems: [] } as unknown as List)).toBe(false);
   expect(isChecklist({ listItems: [item({ note: 'Dübel' })] } as List)).toBe(true);
   expect(isChecklist({ listItems: [item({ note: 'Dübel' }), item({ foodId: 'x' })] } as List)).toBe(false);
+});
+
+test('foods are found by their aliases too', () => {
+  const foods = [
+    { id: '1', name: 'Karotte', pluralName: 'Karotten', aliases: [{ name: 'Möhre' }, { name: 'Mohrrübe' }] },
+    { id: '2', name: 'Mohn', aliases: [] },
+  ] as unknown as Parameters<typeof searchFoods>[0];
+  expect(searchFoods(foods, 'möhre').map(f => f.name)).toEqual(['Karotte']);
+  expect(searchFoods(foods, 'moh').map(f => f.name)).toEqual(['Mohn', 'Karotte']);
 });

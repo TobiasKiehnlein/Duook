@@ -150,12 +150,15 @@ export function catalog(foods: Food[], language: 'de' | 'en'): FoodGroup[] {
     .map(g => ({ ...g, foods: g.foods.sort((a, b) => collate.compare(a.name, b.name)) }));
 }
 
+/** Every name a food goes by in Mealie: its name, its plural and its aliases ("Karotte", "Karotten", "Möhre"). */
+export const namesOf = (food: Food) => [food.name, food.pluralName ?? '', ...(food.aliases ?? []).map(a => a.name)].filter(Boolean);
+
 /** Foods matching what was typed: exact names first, then names starting with it, then names containing it. */
 export function searchFoods(foods: Food[], text: string, limit = 11): Food[] {
   const q = normalize(text);
   if (!q) return [];
   const rank = (f: Food) => {
-    const names = [f.name, f.pluralName ?? ''].map(normalize);
+    const names = namesOf(f).map(normalize);
     if (names.includes(q)) return 0;
     if (names.some(n => n.startsWith(q))) return 1;
     if (names.some(n => n.split(' ').some(w => w.startsWith(q)))) return 2;

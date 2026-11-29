@@ -6,7 +6,7 @@ import { CATEGORIES } from '../categories';
 import { ms } from '../flip';
 import { decimal, language, t } from '../i18n';
 import { lookup, normalize } from '../icons/names';
-import { badge, catalog, foodFace, searchFoods, splitText, type Face, type Item } from '../list-model';
+import { badge, catalog, foodFace, namesOf, searchFoods, splitText, type Face, type Item } from '../list-model';
 import { parseEntry } from '../parse-entry';
 import AppHeader from '../components/AppHeader.vue';
 import ItemTile from '../components/ItemTile.vue';
@@ -35,7 +35,7 @@ const results = computed<Tile[]>(() => {
   const name = parsed.value.name;
   if (!name) return [];
   const matches = searchFoods(foods.data.value ?? [], name);
-  const exact = matches.find(f => [f.name, f.pluralName ?? ''].some(n => normalize(n) === normalize(name)));
+  const exact = matches.find(f => namesOf(f).some(n => normalize(n) === normalize(name)));
   const guess = lookup(name);
   // every tile previews what a tap on it adds: the typed quantity and note go with whichever one is picked
   const unit = units.data.value?.find(u => u.id === parsed.value.unitId) ?? null;
