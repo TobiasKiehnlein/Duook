@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
 import { updateFood, useLabels, useListWrites, useSelf, useUnits, type Food } from '../api/lists';
+import { ms } from '../flip';
 import { decimal, language, t } from '../i18n';
 import keys from '../icons/keys.json';
 import { formatNumber, toEntry, type Item, type List } from '../list-model';
@@ -78,25 +79,67 @@ const recipe = computed(() => {
   return found ? { name: found.recipe.name ?? '', scale: ref.recipeScale ?? 1 } : null;
 });
 
-function remove() {
-  writes.remove(props.item);
+// --- closing, and dragging the sheet by its top: far or fast enough closes it, anything less springs back
+const sheet = ref<HTMLElement>(), veil = ref<HTMLElement>();
+let closing = false;
+async function close(from = 0) {
+  if (closing || !sheet.value || !veil.value) return;
+  closing = true;
+  const dim = getComputedStyle(veil.value).opacity;
+  veil.value.style.opacity = '';
+  veil.value.animate([{ opacity: dim }, { opacity: 0 }], { duration: ms(220), fill: 'forwards' });
+  await sheet.value.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(100%)' }], { duration: ms(220), easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }).finished;
   emit('close');
 }
-const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') emit('close'); };
+let drag: { from: number; y: number; at: number; speed: number } | null = null;
+function place(y: number) {
+  sheet.value!.style.transform = y ? `translateY(${y}px)` : '';
+  veil.value!.style.opacity = y > 0 ? String(1 - y / sheet.value!.offsetHeight) : '';
+}
+function grabDown(event: PointerEvent) {
+  const target = event.target as Element;
+  if (closing || !target.closest('.grabzone, .who') || target.closest('button, input, select')) return;
+  sheet.value!.setPointerCapture(event.pointerId);
+  drag = { from: event.clientY, y: 0, at: event.timeStamp, speed: 0 };
+}
+function grabMove(event: PointerEvent) {
+  if (!drag) return;
+  const dy = event.clientY - drag.from, y = dy > 0 ? dy : dy * .2; // pulling upwards gives only a little
+  drag.speed = drag.speed * .5 + ((y - drag.y) / Math.max(1, event.timeStamp - drag.at)) * .5;
+  drag.y = y; drag.at = event.timeStamp;
+  place(y);
+}
+function grabUp() {
+  if (!drag) return;
+  const { y, speed } = drag;
+  drag = null;
+  if (y > sheet.value!.offsetHeight * .3 || speed > .6) return close(y);
+  const dim = getComputedStyle(veil.value!).opacity;
+  place(0);
+  veil.value!.animate([{ opacity: dim }, { opacity: 1 }], { duration: ms(300) });
+  sheet.value!.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: ms(460), easing: 'cubic-bezier(.3, 1.5, .5, 1)' });
+}
+
+async function remove() {
+  const item = props.item;
+  await close();
+  writes.remove(item);
+}
+const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
 onMounted(() => addEventListener('keydown', onKey));
 onBeforeUnmount(() => removeEventListener('keydown', onKey));
 </script>
 
 <template>
-  <div class="veil" @click="emit('close')" />
-  <section class="sheet" role="dialog" aria-modal="true" :aria-label="entry.name" :style="{ '--h': entry.hue ?? 0 }" :class="{ plain: entry.hue === null }">
-    <div class="grab" />
+  <div ref="veil" class="veil" @click="close()" />
+  <section ref="sheet" class="sheet" @pointerdown="grabDown" @pointermove="grabMove" @pointerup="grabUp" @pointercancel="grabUp" role="dialog" aria-modal="true" :aria-label="entry.name" :style="{ '--h': entry.hue ?? 0 }" :class="{ plain: entry.hue === null }">
+    <div class="grabzone"><div class="grab" /></div>
 
     <template v-if="!picking">
       <div class="who">
         <div class="ico"><ItemIcon :icon="entry.icon" :letter="entry.letter" /></div>
         <strong>{{ entry.name }}</strong>
-        <button class="txtbtn" data-press @click="emit('close')">{{ t('done') }}</button>
+        <button class="txtbtn" data-press @click="close()">{{ t('done') }}</button>
       </div>
 
       <p class="lab">{{ t('quantity') }}</p>
@@ -153,14 +196,17 @@ onBeforeUnmount(() => removeEventListener('keydown', onKey));
 <style scoped>
 .veil { position: fixed; inset: 0; z-index: 20; background: var(--dim); animation: fade .25s ease-out; }
 .sheet {
-  position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 88dvh; overflow-y: auto; margin: 0 auto;
-  padding: 8px 20px calc(22px + env(safe-area-inset-bottom)); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sheet);
+  /* 40px of the sheet lie below the screen edge, so springing back past its place opens no gap */
+  position: fixed; z-index: 21; left: 0; right: 0; bottom: -40px; max-width: 480px; max-height: calc(88dvh + 40px); overflow-y: auto; margin: 0 auto;
+  padding: 0 20px calc(62px + env(safe-area-inset-bottom)); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sheet);
   border-top: 1px solid var(--tile-brd); box-shadow: var(--shadow-pop); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
   animation: rise .34s cubic-bezier(.2, .9, .25, 1);
 }
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes fade { from { opacity: 0; } }
-.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--ink3); margin: 0 auto 6px; }
+.grabzone { margin: 0 -20px; padding: 8px 0 6px; }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--ink3); margin: 0 auto; }
+.grabzone, .who { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .who { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; min-height: 52px; }
 .who .ico { flex: none; width: 52px; height: 52px; border-radius: 18px; }
 .who .ico :deep(svg) { width: 32px; height: 32px; }
