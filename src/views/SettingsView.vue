@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { goUp } from '../router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { forgetLocalData, useSelf } from '../api/lists';
 import { t } from '../i18n';
@@ -20,7 +21,7 @@ function signOut() {
 <template>
   <AppHeader :title="t('settings')">
     <template #start>
-      <RouterLink class="ib" data-press :to="{ name: 'lists' }" :aria-label="t('back')"><UiIcon name="back" /></RouterLink>
+      <button class="ib" data-press :aria-label="t('back')" @click="goUp({ name: 'lists' })"><UiIcon name="back" /></button>
     </template>
   </AppHeader>
 

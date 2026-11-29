@@ -125,9 +125,14 @@ async function remove() {
   await close();
   writes.remove(item);
 }
-const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+// Android's back gesture and Escape close the sheet instead of leaving the list (CloseWatcher, Chrome only).
+// Elsewhere Escape is handled by hand and "back" leaves the list.
+const Watcher = (window as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher;
+const watcher = Watcher && new Watcher();
+if (watcher) watcher.onclose = () => close();
+const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !watcher) close(); };
 onMounted(() => addEventListener('keydown', onKey));
-onBeforeUnmount(() => removeEventListener('keydown', onKey));
+onBeforeUnmount(() => { removeEventListener('keydown', onKey); watcher?.destroy(); });
 </script>
 
 <template>

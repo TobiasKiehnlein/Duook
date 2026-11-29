@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { goUp } from '../router';
 import { computed, ref, watchEffect } from 'vue';
 import { unsynced, useListWrites, useLiveList } from '../api/lists';
 import { flip, ms, wait } from '../flip';
@@ -109,7 +110,7 @@ async function toggleView() {
 <template>
   <AppHeader :title="list?.name ?? ''" :sub="sub">
     <template #start>
-      <RouterLink class="ib" data-press :to="{ name: 'lists' }" :aria-label="t('back')"><UiIcon name="back" /></RouterLink>
+      <button class="ib" data-press :aria-label="t('back')" @click="goUp({ name: 'lists' })"><UiIcon name="back" /></button>
     </template>
     <button class="ib" data-press :aria-label="view === 'grid' ? t('showAsRows') : t('showAsTiles')" @click="toggleView">
       <UiIcon :name="view === 'grid' ? 'rows' : 'grid'" />

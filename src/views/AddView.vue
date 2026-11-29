@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { goUp } from '../router';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
 import { createFood, useFoods, useListWrites, useLiveList, useSelf, useUnits, type Food } from '../api/lists';
@@ -87,7 +88,7 @@ onBeforeUnmount(() => { viewport?.removeEventListener('resize', lift); viewport?
 <template>
   <AppHeader :title="category ? group?.name || t('other') : t('add')" :sub="category ? t('itemCount', group?.foods.length ?? 0) : list?.name ?? ''">
     <template #start>
-      <RouterLink class="ib" data-press :to="category ? { name: 'add', params: { id } } : { name: 'list', params: { id } }" :aria-label="t('back')"><UiIcon name="back" /></RouterLink>
+      <button class="ib" data-press :aria-label="t('back')" @click="goUp({ name: category ? 'add' : 'list', params: { id } })"><UiIcon name="back" /></button>
     </template>
   </AppHeader>
 

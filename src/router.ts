@@ -1,7 +1,13 @@
-import { watch } from 'vue';
-import { createRouter, createWebHistory } from 'vue-router';
+import { nextTick, watch } from 'vue';
+import { createRouter, createWebHistory, type RouteLocationNormalized, type RouteLocationRaw } from 'vue-router';
+import { ms } from './flip';
 import { session } from './session';
 import { settings } from './settings';
+
+// A system back gesture that the browser already animated itself (the edge swipe on iOS, predictive back
+// on Android) must not be animated a second time. Registered before the router listens, so it is known in time.
+let animatedBySystem = false;
+addEventListener('popstate', event => { animatedBySystem = !!event.hasUAVisualTransition; });
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -13,10 +19,11 @@ export const router = createRouter({
     { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.vue') },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  // going back returns to where the page was left
+  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
 });
 
-let started = false;
+let started = false, instant = false;
 router.beforeEach(to => {
   if (!session.token && to.name !== 'login') return { name: 'login' };
   if (session.token && to.name === 'login') return { name: 'lists' };
@@ -24,10 +31,41 @@ router.beforeEach(to => {
   const first = !started;
   started = true;
   if (first && to.name === 'lists' && settings.openLastList && settings.lastList) {
-    router.replace({ name: 'lists' }).then(() => router.push({ name: 'list', params: { id: settings.lastList } }));
+    instant = true;
+    router.replace({ name: 'lists' }).then(() => router.push({ name: 'list', params: { id: settings.lastList } })).finally(() => { instant = false; });
     return false;
   }
 });
 
 // Signing out, or Mealie rejecting the token, sends the app back to the sign-in screen.
 watch(() => session.token, token => { if (!token) router.replace({ name: 'login' }); });
+
+/**
+ * The back arrow of a page. It really goes back when the page above is the previous entry of the history,
+ * so the system's back gesture and the arrow always agree; otherwise (opened by a link) it takes its place.
+ */
+export const goUp = (to: RouteLocationRaw) =>
+  history.state?.back === router.resolve(to).fullPath ? router.back() : router.replace(to);
+
+// --- page transitions ---------------------------------------------------------------------------
+// The browser cross-fades a picture of the old page into the new one (View Transitions). Background,
+// header and input bar look the same on both and so stand still; the new page's content also slides in
+// from the side it comes from (styles/base.css). Browsers without the feature switch pages at once.
+
+const depth = (route: RouteLocationNormalized) =>
+  route.name === 'lists' ? 0 : route.name === 'add' ? (route.params.category ? 3 : 2) : route.name === 'login' ? -1 : 1;
+
+let shown: (() => void) | undefined;
+router.beforeResolve((to, from) => {
+  const skip = animatedBySystem || instant || !from.name || to.path === from.path || !ms(1) || !document.startViewTransition;
+  animatedBySystem = false;
+  if (skip) return;
+  document.documentElement.dataset.nav = depth(to) < depth(from) ? 'back' : 'forward';
+  // wait until the old page is captured, then let the navigation go on; `shown` tells the browser the new page is there
+  return new Promise<void>(captured => {
+    const transition = document.startViewTransition(() => new Promise<void>(done => { shown = done; captured(); }));
+    transition.finished.finally(() => { delete document.documentElement.dataset.nav; });
+  });
+});
+router.afterEach(() => nextTick(() => { shown?.(); shown = undefined; }));
+router.onError(() => { shown?.(); shown = undefined; });

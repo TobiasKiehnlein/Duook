@@ -73,6 +73,8 @@ Der Prototyp in `design/prototype/` ist die verbindliche Referenz für Aussehen 
 - Hell- und Dunkelmodus leiten Hintergrund, Flächen, Schrift und Schatten aus dem Farbton der Akzentfarbe ab. Die Scheibe trägt die Gegenfarbe. Von Mealies Kategoriefarben wird nur der Farbton übernommen; Helligkeit und Sättigung legt die App fest.
 - Schriften: Outfit für alles, Reddit Sans für Zahlen und Einheiten. Beide werden mitgeliefert.
 - Bewegung: Abhaken mit „Klick", heller Fläche vom Tipp-Punkt aus und farbigem Haken, danach gleitet der Eintrag nach „Zuletzt verwendet" und die übrigen rücken nach. Die Klick-Feder sitzt auf allen Bedienelementen. „Bewegung reduzieren" am Gerät schaltet alles ab.
+- Seitenwechsel: Der Browser blendet von der alten zur neuen Seite über (View Transitions), Hintergrund, Kopfzeile und Eingabeleiste bleiben dabei stehen. Der neue Inhalt schiebt zusätzlich von der Seite herein, aus der er kommt: tiefer hinein von rechts, zurück von links. Browser ohne diese Funktion wechseln hart.
+- Systemgesten: Der Zurück-Pfeil geht im Verlauf wirklich zurück, damit Pfeil und Wischgeste dasselbe tun. Hat das System den Wechsel schon selbst animiert (Wischgeste am Rand), animiert die App nicht noch einmal. Zurück stellt die Scroll-Position wieder her. Auf Android schließt „Zurück" ein offenes Detail-Blatt.
 - Tippflächen mindestens 44 Punkte.
 
 ## Qualität
@@ -94,6 +96,8 @@ Der Prototyp in `design/prototype/` ist die verbindliche Referenz für Aussehen 
 - Anmeldung über Authentik aus einer installierten Web-App heraus kann auf iPhones haken. Rückfall ist der eingefügte Token.
 - Zweizeilige Namen auf 360 Punkte breiten Handys, die Erkennbarkeit von „schon auf der Liste" im Katalog über dem Ring und unschöne Silbentrennung sind im Prototyp nicht gelöst.
 - Tablet-Darstellung ist nicht gezeichnet. Geplant: begrenzte Breite für Karten und Eingabeleiste, Blätter als zentrierte Fläche.
+
+- Ob iOS in der installierten App bei der Wischgeste zuverlässig meldet, dass es selbst animiert hat, ist nicht geprüft. Falls nicht, läuft der Wechsel dort doppelt; Ausweg: auf iOS nur Wechsel animieren, die ein Tipp in der App ausgelöst hat.
 
 ## Einmalige Einrichtung an der Instanz
 
