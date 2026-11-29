@@ -27,6 +27,15 @@ const de = {
   showAsRows: 'Als Zeilen anzeigen',
   showAsTiles: 'Als Kacheln anzeigen',
   noLists: 'In Mealie gibt es noch keine Einkaufsliste.',
+  add: 'Hinzufügen',
+  addItem: 'Artikel hinzufügen',
+  searchOrCreate: 'Suchen oder neu anlegen',
+  createNew: 'neu anlegen',
+  onList: 'auf der Liste',
+  hint: 'Menge gleich dazu, zum Beispiel',
+  hintExample: 'Hafermilch, 2 l',
+  itemCount: '{0} Artikel',
+  catalog: 'Katalog',
 };
 const en: typeof de = {
   tagline: 'The shopping list for your Mealie.',
@@ -54,6 +63,15 @@ const en: typeof de = {
   showAsRows: 'Show as rows',
   showAsTiles: 'Show as tiles',
   noLists: 'There is no shopping list in Mealie yet.',
+  add: 'Add',
+  addItem: 'Add an item',
+  searchOrCreate: 'Search or create',
+  createNew: 'create',
+  onList: 'on the list',
+  hint: 'Add the quantity right away, for example',
+  hintExample: 'oat milk, 2 l',
+  itemCount: '{0} items',
+  catalog: 'Catalog',
 };
 
 export const language = computed(() => (settings.language === 'system' ? (navigator.language.startsWith('de') ? 'de' : 'en') : settings.language));

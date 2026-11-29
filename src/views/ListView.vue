@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue';
-import { useLiveList, useSetChecked } from '../api/lists';
+import { useListWrites, useLiveList } from '../api/lists';
 import { flip, ms, wait } from '../flip';
 import { decimal, language, t } from '../i18n';
-import { groupOpen, recent } from '../list-model';
+import { groupOpen, listType, recent } from '../list-model';
 import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
 import ItemRow from '../components/ItemRow.vue';
@@ -12,7 +12,7 @@ import UiIcon from '../components/UiIcon.vue';
 
 const props = defineProps<{ id: string }>();
 const { list } = useLiveList(() => props.id);
-const setChecked = useSetChecked(() => props.id);
+const { setChecked } = useListWrites(() => props.id);
 
 const format = computed(() => ({ decimal: decimal.value, language: language.value }));
 const groups = computed(() => (list.value ? groupOpen(list.value, format.value) : []));
@@ -22,7 +22,7 @@ const showAll = ref(false);
 const shownDone = computed(() => (showAll.value ? done.value : done.value.slice(0, 12)));
 
 // A list where nothing has an icon is a plain checklist; it starts as rows.
-const checklist = computed(() => !!list.value && list.value.listItems.length > 0 && list.value.listItems.every(i => !i.foodId));
+const checklist = computed(() => !!list.value && listType(list.value) === 'text');
 const view = computed(() => settings.views[props.id] ?? (checklist.value ? 'rows' : 'grid'));
 const Entry = computed(() => (view.value === 'grid' ? ItemTile : ItemRow));
 
@@ -77,7 +77,7 @@ async function toggleView() {
     </button>
   </AppHeader>
 
-  <main v-if="list" ref="box" class="page" @click="tap">
+  <main v-if="list" ref="box" class="page docked" @click="tap">
     <template v-for="group in groups" :key="group.key">
       <h2 v-if="group.name || groups.length > 1" class="cat" :style="{ '--h': group.hue ?? 0 }">
         <i v-if="group.hue !== null" />{{ group.name || t('other') }}
@@ -101,4 +101,10 @@ async function toggleView() {
       <button v-if="done.length > shownDone.length" class="more" data-press @click.stop="showAll = true">{{ t('showMore') }}</button>
     </template>
   </main>
+
+  <div class="dock-fade" />
+  <RouterLink class="dock" data-press :to="{ name: 'add', params: { id } }">
+    <span>{{ t('addItem') }}</span>
+    <i class="fab"><UiIcon name="plus" :weight="2.4" /></i>
+  </RouterLink>
 </template>

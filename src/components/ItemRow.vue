@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { Entry } from '../list-model';
+import type { Face } from '../list-model';
 import ItemIcon from '../icons/ItemIcon.vue';
 import UiIcon from './UiIcon.vue';
 
 // A list without foods (hardware store, drugstore) is a checklist: a circle instead of an icon.
-defineProps<{ entry: Entry; quiet?: boolean; state?: string; checklist?: boolean }>();
+defineProps<{ entry: Face; on?: boolean; quiet?: boolean; state?: string; checklist?: boolean }>();
 </script>
 
 <template>

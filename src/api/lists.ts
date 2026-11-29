@@ -1,7 +1,12 @@
 import { computed, reactive, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { api } from './client';
+import type { components } from './schema';
 import type { Item, List } from '../list-model';
+import type { ParsedEntry } from '../parse-entry';
+
+export type Food = components['schemas']['IngredientFoodOut-Output'];
+export type Unit = components['schemas']['IngredientUnitOut-Output'];
 
 const listKey = (id: string) => ['list', id] as const;
 
@@ -45,6 +50,51 @@ export function useSync() {
   });
 }
 
+// --- catalog ---------------------------------------------------------------------------------
+
+const all = async <T>(path: '/api/foods' | '/api/units') => {
+  const { data } = await api.GET(path, { params: { query: { perPage: -1 } } });
+  if (!data) throw new Error('unreachable');
+  return data.items as T[];
+};
+export const useFoods = () => useQuery({ queryKey: ['foods'], queryFn: () => all<Food>('/api/foods'), staleTime: 5 * 60_000 });
+export const useUnits = () => useQuery({ queryKey: ['units'], queryFn: () => all<Unit>('/api/units'), staleTime: 5 * 60_000 });
+export const useSelf = () => useQuery({
+  queryKey: ['self'],
+  queryFn: async () => (await api.GET('/api/users/self')).data ?? null,
+  staleTime: 5 * 60_000,
+});
+
+// --- writing ---------------------------------------------------------------------------------
+
+/**
+ * What the user changed and Mealie has not confirmed yet. It is laid over Mealie's state so the screen
+ * changes in the same moment as the tap, and dropped once Mealie's answer has been fetched.
+ */
+const pending = reactive({
+  patch: new Map<string, Partial<Item>>(),
+  add: new Map<string, Item>(),
+  remove: new Set<string>(),
+});
+
+/** A list as the user should see it: Mealie's state with the unconfirmed changes on top. */
+export function useLiveList(id: MaybeRefOrGetter<string>) {
+  const query = useList(id);
+  const list = computed(() => {
+    const data = query.data.value;
+    if (!data) return data;
+    const known = new Set(data.listItems.map(i => i.id));
+    return {
+      ...data,
+      listItems: [
+        ...data.listItems.filter(i => !pending.remove.has(i.id)).map(i => (pending.patch.has(i.id) ? { ...i, ...pending.patch.get(i.id) } : i)),
+        ...[...pending.add.values()].filter(i => i.shoppingListId === data.id && !known.has(i.id)),
+      ],
+    };
+  });
+  return { list, query };
+}
+
 /** Mealie can only replace an entry as a whole, so every write sends all of its fields. */
 const whole = (item: Item) => ({
   shoppingListId: item.shoppingListId,
@@ -60,40 +110,75 @@ const whole = (item: Item) => ({
   recipeReferences: item.recipeReferences as never[],
 });
 
-/** Changes the user made that Mealie has not confirmed yet, by entry id. Shown at once, dropped when confirmed. */
-const pending = reactive(new Map<string, Partial<Item>>());
+const now = () => new Date().toISOString();
 
-/** A list as the user should see it: Mealie's state with the unconfirmed changes on top. */
-export function useLiveList(id: MaybeRefOrGetter<string>) {
-  const query = useList(id);
-  const list = computed(() => {
-    const data = query.data.value;
-    return data && { ...data, listItems: data.listItems.map(i => (pending.has(i.id) ? { ...i, ...pending.get(i.id) } : i)) };
-  });
-  return { list, query };
-}
-
-/** Check an entry off, or put it back on the list (then without its old quantity and recipe link). */
-export function useSetChecked(listId: MaybeRefOrGetter<string>) {
+export function useListWrites(listId: MaybeRefOrGetter<string>) {
   const client = useQueryClient();
-  const mutation = useMutation({
+  /** Fetch Mealie's answer, then drop the local stand-in. */
+  const settle = async (forget: () => void) => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: listKey(toValue(listId)) }),
+      client.invalidateQueries({ queryKey: ['lists'] }),
+    ]);
+    forget();
+  };
+
+  const update = useMutation({
     mutationFn: async (item: Item) => {
       const { response } = await api.PUT('/api/households/shopping/items/{item_id}', { params: { path: { item_id: item.id } }, body: whole(item) });
       if (!response.ok) throw new Error('write-failed');
     },
-    onSettled: async (_data, _error, item) => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: listKey(toValue(listId)) }),
-        client.invalidateQueries({ queryKey: ['lists'] }),
-      ]);
-      pending.delete(item.id);
-    },
+    onSettled: (_d, _e, item) => settle(() => pending.patch.delete(item.id)),
   });
-  return (item: Item, checked: boolean) => {
-    const change: Partial<Item> = checked
-      ? { checked, updatedAt: new Date().toISOString() }
-      : { checked, quantity: 0, unitId: null, unit: null, note: item.food ? '' : item.note, recipeReferences: [], updatedAt: new Date().toISOString() };
-    pending.set(item.id, change);
-    mutation.mutate({ ...item, ...change });
+  const create = useMutation({
+    mutationFn: async (item: Item) => {
+      const { response } = await api.POST('/api/households/shopping/items', { body: { ...whole(item), id: item.id } });
+      if (!response.ok) throw new Error('write-failed');
+    },
+    onSettled: (_d, _e, item) => settle(() => pending.add.delete(item.id)),
+  });
+  const remove = useMutation({
+    mutationFn: async (item: Item) => {
+      const { response } = await api.DELETE('/api/households/shopping/items/{item_id}', { params: { path: { item_id: item.id } } });
+      if (!response.ok) throw new Error('write-failed');
+    },
+    onSettled: (_d, _e, item) => settle(() => pending.remove.delete(item.id)),
+  });
+
+  const change = (item: Item, patch: Partial<Item>) => {
+    const merged = { ...pending.patch.get(item.id), ...patch, updatedAt: now() };
+    pending.patch.set(item.id, merged);
+    update.mutate({ ...item, ...merged });
   };
+
+  return {
+    /** Check an entry off, or put it back on the list (then without its old quantity and recipe link). */
+    setChecked: (item: Item, checked: boolean) =>
+      change(item, checked ? { checked } : { checked, quantity: 0, unitId: null, unit: null, note: item.food ? '' : item.note, recipeReferences: [] }),
+    change,
+    /** Add an entry: a food from the catalog, or plain text when `food` is missing. */
+    add(entry: ParsedEntry, food: Food | undefined, unit: Unit | undefined) {
+      const item = {
+        id: crypto.randomUUID(), shoppingListId: toValue(listId), checked: false, position: 0,
+        quantity: entry.quantity, unitId: unit?.id ?? null, unit: unit ?? null,
+        foodId: food?.id ?? null, food: food ?? null, labelId: null, label: food?.label ?? null,
+        note: food ? entry.note : entry.name, display: '',
+        extras: food || !entry.note ? {} : { duook_note: entry.note },
+        recipeReferences: [], createdAt: now(), updatedAt: now(),
+      } as unknown as Item;
+      pending.add.set(item.id, item);
+      create.mutate(item);
+    },
+    remove(item: Item) {
+      pending.remove.add(item.id);
+      remove.mutate(item);
+    },
+  };
+}
+
+/** A new food in Mealie's catalog. Needs the "can organize" permission. */
+export async function createFood(name: string, labelId: string | null) {
+  const { data } = await api.POST('/api/foods', { body: { name, labelId, description: '', aliases: [], substitutions: [], householdsWithIngredientFood: [] } as never });
+  if (!data) throw new Error('write-failed');
+  return data as Food;
 }

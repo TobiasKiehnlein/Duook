@@ -1,12 +1,12 @@
 import type { components } from './api/schema';
 import { CATEGORIES, categoryOfLabelName, hueOfLabel } from './categories';
-import { lookup, type Category } from './icons/names';
+import { lookup, normalize, type Category } from './icons/names';
 
 export type Item = components['schemas']['ShoppingListItemOut-Output'];
 export type List = components['schemas']['ShoppingListOut'];
 
 /** What a tile or row shows. */
-export interface Entry {
+export interface Face {
   id: string;
   name: string;
   icon?: string;
@@ -14,8 +14,9 @@ export interface Entry {
   hue: number | null;
   qty: string;
   note: string;
-  item: Item;
 }
+/** An entry of a list. */
+export interface Entry extends Face { item: Item }
 export interface Group { key: string; name: string; hue: number | null; entries: Entry[] }
 
 export interface Format { decimal: ',' | '.'; language: 'de' | 'en' }
@@ -46,7 +47,9 @@ export function toEntry(item: Item, f: Format): Entry {
   const hue = label ? hueOfLabel(label) : known ? CATEGORIES[known.category].hue : null;
   return {
     id: item.id, name, icon, letter: name.trim().charAt(0).toUpperCase() || '?', hue,
-    qty: badge(item, f.decimal), note: food ? (item.note ?? '').trim() : '', item,
+    qty: badge(item, f.decimal),
+    // a text entry keeps its name in Mealie's note field, so its own note lives in the extras
+    note: food ? (item.note ?? '').trim() : String((item.extras as Record<string, unknown> | null)?.duook_note ?? ''), item,
   };
 }
 
@@ -88,13 +91,15 @@ export function groupOpen(list: List, f: Format): Group[] {
 
 /** Checked entries, most recently checked first, one per food or text. */
 export function recent(list: List, f: Format): Entry[] {
-  const seen = new Set<string>();
+  const keyOf = (i: Item) => i.foodId ?? (i.note ?? '').trim().toLowerCase();
+  // what is on the list right now is not offered again below it
+  const seen = new Set<string>(list.listItems.filter(i => !i.checked).map(keyOf));
   return list.listItems
     .filter(i => i.checked)
     .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
     .map(i => toEntry(i, f))
     .filter(e => {
-      const key = e.item.foodId ?? e.name.toLowerCase();
+      const key = keyOf(e.item);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
@@ -102,3 +107,56 @@ export function recent(list: List, f: Format): Entry[] {
 }
 
 export const openCount = (list: List) => list.listItems.filter(i => !i.checked).length;
+
+// --- catalog -----------------------------------------------------------------------------------
+
+type Food = components['schemas']['IngredientFoodOut-Output'];
+export interface FoodFace extends Face { food: Food }
+export interface FoodGroup { key: string; name: string; hue: number | null; foods: FoodFace[] }
+
+export function foodFace(food: Food): FoodFace {
+  const known = lookup(food.name);
+  const icon = (food.extras as Record<string, string> | null | undefined)?.duook_icon || known?.icon;
+  const hue = food.label ? hueOfLabel(food.label) : known ? CATEGORIES[known.category].hue : null;
+  return { id: food.id, name: food.pluralName || food.name, icon, letter: food.name.charAt(0).toUpperCase(), hue, qty: '', note: '', food };
+}
+
+/** Mealie's foods by category: their label where they have one, otherwise the category guessed from the name. */
+export function catalog(foods: Food[], language: 'de' | 'en'): FoodGroup[] {
+  const groups = new Map<string, FoodGroup>();
+  for (const food of foods) {
+    const guess = lookup(food.name)?.category;
+    const [key, name, hue] = food.label ? [`label-${food.label.id}`, food.label.name, hueOfLabel(food.label)] as const
+      : guess ? [`cat-${guess}`, CATEGORIES[guess][language], CATEGORIES[guess].hue] as const
+      : ['none', '', null] as const;
+    const group = groups.get(key) ?? { key, name, hue, foods: [] };
+    group.foods.push({ ...foodFace(food), hue });
+    groups.set(key, group);
+  }
+  const collate = new Intl.Collator(language);
+  return [...groups.values()]
+    .sort((a, b) => Number(!a.name) - Number(!b.name) || collate.compare(a.name, b.name))
+    .map(g => ({ ...g, foods: g.foods.sort((a, b) => collate.compare(a.name, b.name)) }));
+}
+
+/** Foods matching what was typed: exact names first, then names starting with it, then names containing it. */
+export function searchFoods(foods: Food[], text: string, limit = 11): Food[] {
+  const q = normalize(text);
+  if (!q) return [];
+  const rank = (f: Food) => {
+    const names = [f.name, f.pluralName ?? ''].map(normalize);
+    if (names.includes(q)) return 0;
+    if (names.some(n => n.startsWith(q))) return 1;
+    if (names.some(n => n.split(' ').some(w => w.startsWith(q)))) return 2;
+    return names.some(n => n.includes(q)) ? 3 : 9;
+  };
+  return foods.map(f => [rank(f), f] as const).filter(([r]) => r < 9)
+    .sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length).slice(0, limit).map(([, f]) => f);
+}
+
+/** "food": new entries become Mealie foods. "text": a plain checklist. Unset lists are judged by what is on them. */
+export function listType(list: List): 'food' | 'text' {
+  const set = (list.extras as Record<string, unknown> | null)?.duook_type;
+  if (set === 'food' || set === 'text') return set;
+  return list.listItems.length > 0 && list.listItems.every(i => !i.foodId) ? 'text' : 'food';
+}
