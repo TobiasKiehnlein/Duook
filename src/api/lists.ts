@@ -44,7 +44,11 @@ export function useList(id: MaybeRefOrGetter<string>) {
 export function useSync() {
   const client = useQueryClient();
   const lists = useLists();
+  let refreshed = false;
   watch(() => lists.data.value, summaries => {
+    // Once per start every list is fetched anew. A list's timestamp does not move when one of its foods
+    // gets another category or icon in Mealie, so the copy kept on the device would show the old one for good.
+    if (summaries && !refreshed) { refreshed = true; client.invalidateQueries({ queryKey: ['list'] }); }
     for (const summary of summaries ?? []) {
       const cached = client.getQueryData<List>(listKey(summary.id));
       if (cached && cached.updatedAt !== summary.updatedAt) client.invalidateQueries({ queryKey: listKey(summary.id) });
