@@ -69,8 +69,9 @@
   --q-l: .46; --q-c: .1; --qt-l: .96;
 }
 
-/* "Tiles stand out more" in the settings: denser surfaces, a clearer edge and a deeper shadow for tiles and cards.
-   Everything else keeps its values. */
+/* "Tiles stand out" in the settings, three strengths for tiles and cards. "glass" is everything above.
+   "raised": denser surfaces, a clearer edge, a deeper shadow. "solid": opaque surfaces with a drawn edge;
+   the background no longer shows through at all. Everything else keeps its values. */
 :root[data-tiles="raised"] {
   --tile: rgba(255, 255, 255, .84); --tile-brd: #fff;
   --tile-quiet: rgba(255, 255, 255, .44); --quiet-brd: rgba(255, 255, 255, .7);
@@ -80,4 +81,14 @@
   --tile: rgba(255, 255, 255, .15); --tile-brd: rgba(255, 255, 255, .22);
   --tile-quiet: rgba(255, 255, 255, .065); --quiet-brd: rgba(255, 255, 255, .12);
   --shadow-s: inset 0 1px 0 rgba(255, 255, 255, .14), 0 12px 22px -12px rgba(0, 0, 0, .7);
+}
+:root[data-tiles="solid"] {
+  --tile: #fff; --tile-brd: oklch(from var(--accent) .42 .09 h / .16);
+  --tile-quiet: oklch(from var(--accent) .985 .008 h / .78); --quiet-brd: oklch(from var(--accent) .42 .09 h / .12);
+  --shadow-s: 0 2px 4px oklch(from var(--accent) .25 .05 h / .12), 0 16px 26px -12px oklch(from var(--accent) .25 .05 h / .5);
+}
+:root[data-theme="dark"][data-tiles="solid"] {
+  --tile: oklch(from var(--accent) .3 .03 h); --tile-brd: rgba(255, 255, 255, .3);
+  --tile-quiet: oklch(from var(--accent) .235 .026 h / .9); --quiet-brd: rgba(255, 255, 255, .16);
+  --shadow-s: inset 0 1px 0 rgba(255, 255, 255, .2), 0 16px 26px -10px rgba(0, 0, 0, .9);
 }

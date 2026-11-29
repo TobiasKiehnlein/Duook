@@ -63,10 +63,12 @@ function signOut() {
         </select>
         <UiIcon name="chevron" />
       </label>
-      <label class="line">
-        <span>{{ t('raisedTiles') }}</span>
-        <input v-model="settings.raisedTiles" type="checkbox" class="tgl" role="switch" />
-      </label>
+      <div class="line stack">
+        <span>{{ t('tilesStandOut') }}</span>
+        <div class="seg words" role="group">
+          <button v-for="[value, label] in [['glass', t('subtle')], ['raised', t('medium')], ['solid', t('strong')]] as const" :key="value" data-press :class="{ is: settings.tiles === value }" :aria-pressed="settings.tiles === value" @click="settings.tiles = value">{{ label }}</button>
+        </div>
+      </div>
       <div class="line">
         <span>{{ t('entriesAs') }}</span>
         <div class="seg words" role="group">
@@ -146,6 +148,11 @@ const version = __APP_VERSION__;
 .cat { margin-top: 26px; }
 .cat:first-child { margin-top: 10px; }
 .seg.words { font-family: var(--font); font-weight: 500; }
+.seg.words button { min-width: 0; padding: 0 12px; }
+.line > span { min-width: 0; }
+/* a setting with three worded choices: the label on its own line, the choices across the full width */
+.line.stack { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 0; }
+.line.stack .seg button { flex: 1; }
 .sws { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding-bottom: 14px; }
 .sw { width: 100%; max-width: 40px; aspect-ratio: 1; justify-self: center; border-radius: 50%; }
 .sw[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 3px; }

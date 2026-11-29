@@ -34,7 +34,7 @@ export function initTheme() {
     const dark = settings.appearance === 'dark' || (settings.appearance === 'system' && system.matches);
     const { ui, on } = accentColors(settings.accent, dark);
     root.dataset.theme = dark ? 'dark' : 'light';
-    root.dataset.tiles = settings.raisedTiles ? 'raised' : 'glass';
+    root.dataset.tiles = settings.tiles;
     root.style.setProperty('--accent', settings.accent);
     root.style.setProperty('--accent-ui', ui);
     root.style.setProperty('--on-accent', on);

@@ -14,8 +14,8 @@ const defaults = {
   bigCards: 'main' as 'all' | 'main' | 'none',
   /** ids of the lists in the order chosen for the overview; lists not named here follow in Mealie's order */
   listOrder: [] as string[],
-  /** tiles and cards set themselves apart from the background more strongly */
-  raisedTiles: false,
+  /** how strongly tiles and cards set themselves apart from the background: the prototype's glass, denser, or solid */
+  tiles: 'glass' as 'glass' | 'raised' | 'solid',
   /** "recently used" below a list is unfolded; folded away it stays out of sight while shopping */
   recentOpen: true,
   /** a list shows its categories as headings; without them it is one run of entries in the same order and colours */
@@ -32,6 +32,9 @@ const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}');
 // The view used to be remembered per list; a device that still has that keeps what its last list showed.
 if (!stored.view && stored.views) stored.view = stored.views[stored.lastList] ?? 'grid';
 delete stored.views;
+// this used to be a switch between the first two strengths
+if (!stored.tiles && stored.raisedTiles !== undefined) stored.tiles = stored.raisedTiles ? 'raised' : 'glass';
+delete stored.raisedTiles;
 export const settings = reactive<typeof defaults>({ ...defaults, ...stored });
 
 watch(settings, value => localStorage.setItem(KEY, JSON.stringify(value)), { deep: true });
