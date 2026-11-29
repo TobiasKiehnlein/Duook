@@ -59,6 +59,10 @@ function signOut() {
         <UiIcon name="chevron" />
       </label>
       <label class="line">
+        <span>{{ t('raisedTiles') }}</span>
+        <input v-model="settings.raisedTiles" type="checkbox" class="tgl" role="switch" />
+      </label>
+      <label class="line">
         <span>{{ t('language') }}</span>
         <select v-model="settings.language">
           <option value="system">{{ t('likeDevice') }}</option>

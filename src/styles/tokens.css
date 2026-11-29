@@ -68,3 +68,16 @@
   --ico-l: .84; --ico-c: .12; --dot-l: .74; --chip-l: .36; --chip-c: .07;
   --q-l: .46; --q-c: .1; --qt-l: .96;
 }
+
+/* "Tiles stand out more" in the settings: denser surfaces, a clearer edge and a deeper shadow for tiles and cards.
+   Everything else keeps its values. */
+:root[data-tiles="raised"] {
+  --tile: rgba(255, 255, 255, .84); --tile-brd: #fff;
+  --tile-quiet: rgba(255, 255, 255, .44); --quiet-brd: rgba(255, 255, 255, .7);
+  --shadow-s: 0 1px 2px oklch(from var(--accent) .25 .05 h / .1), 0 12px 22px -12px oklch(from var(--accent) .25 .05 h / .36);
+}
+:root[data-theme="dark"][data-tiles="raised"] {
+  --tile: rgba(255, 255, 255, .15); --tile-brd: rgba(255, 255, 255, .22);
+  --tile-quiet: rgba(255, 255, 255, .065); --quiet-brd: rgba(255, 255, 255, .12);
+  --shadow-s: inset 0 1px 0 rgba(255, 255, 255, .14), 0 12px 22px -12px rgba(0, 0, 0, .7);
+}

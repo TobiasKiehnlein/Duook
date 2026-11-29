@@ -42,7 +42,7 @@ Auslöser waren die Schwächen der bisher genutzten Einkaufslisten-App: schwache
 
 **Details.** Langes Drücken öffnet ein Blatt mit Menge (Plus/Minus und direkte Eingabe), Einheit, Notiz, Kategorie, Icon, Rezept-Herkunft und Löschen. Änderungen gelten sofort.
 
-**Einstellungen.** Akzentfarbe (Mealie-Orange, Violett, Petrol, Wald, Ozean, Graphit oder eigene), Erscheinungsbild (wie Gerät, hell, dunkel), Sprache, Dezimalzeichen, Hauptliste, Startverhalten, Abmelden.
+**Einstellungen.** Akzentfarbe (Mealie-Orange, Violett, Petrol, Wald, Ozean, Graphit oder eigene), Erscheinungsbild (wie Gerät, hell, dunkel), „Kacheln stärker abheben" (dichtere Flächen, klarere Kante, tieferer Schatten; aus = das Glas aus dem Prototyp), Sprache, Dezimalzeichen, Hauptliste, große Kacheln in der Übersicht, Startverhalten, Abmelden.
 
 **Offline-Hinweis.** Nicht übertragene Änderungen stehen als Zusatz im Untertitel der Liste („3 offen, 2 nicht synchronisiert"). Keine Banner, nichts wird gesperrt.
 
