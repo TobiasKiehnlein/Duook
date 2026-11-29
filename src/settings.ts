@@ -11,6 +11,8 @@ const defaults = {
   lastList: '',
   /** tiles or rows, remembered per list id */
   views: {} as Record<string, 'grid' | 'rows'>,
+  /** groceries or free text, chosen per list id */
+  kinds: {} as Record<string, 'food' | 'text'>,
 };
 
 /** Per-device preferences. Nothing here is shared with Mealie. */

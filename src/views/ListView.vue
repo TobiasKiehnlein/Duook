@@ -13,7 +13,7 @@ import UiIcon from '../components/UiIcon.vue';
 
 const props = defineProps<{ id: string }>();
 const { list } = useLiveList(() => props.id);
-const { setChecked } = useListWrites(() => props.id);
+const { setChecked, remove } = useListWrites(() => props.id);
 
 const format = computed(() => ({ decimal: decimal.value, language: language.value }));
 const groups = computed(() => (list.value ? groupOpen(list.value, format.value) : []));
@@ -29,7 +29,7 @@ const sub = computed(() => {
 const shownDone = computed(() => (showAll.value ? done.value : done.value.slice(0, 12)));
 
 // A list where nothing has an icon is a plain checklist; it starts as rows.
-const checklist = computed(() => !!list.value && listType(list.value) === 'text');
+const checklist = computed(() => !!list.value && listType(list.value, settings.kinds[props.id]) === 'text');
 const view = computed(() => settings.views[props.id] ?? (checklist.value ? 'rows' : 'grid'));
 const Entry = computed(() => (view.value === 'grid' ? ItemTile : ItemRow));
 
@@ -82,6 +82,17 @@ async function tap(event: MouseEvent) {
   setTimeout(() => { busy = false; }, ms(380));
 }
 
+// The menu behind the three dots: what concerns only this list.
+const menu = ref(false);
+function clearDone() {
+  for (const item of list.value?.listItems.filter(i => i.checked) ?? []) remove(item);
+  menu.value = false;
+}
+function setKind(kind: 'food' | 'text') {
+  settings.kinds[props.id] = kind;
+  menu.value = false;
+}
+
 async function toggleView() {
   if (!box.value) return;
   await flip(box.value, () => { settings.views[props.id] = view.value === 'grid' ? 'rows' : 'grid'; });
@@ -97,7 +108,18 @@ async function toggleView() {
     <button class="ib" data-press :aria-label="view === 'grid' ? t('showAsRows') : t('showAsTiles')" @click="toggleView">
       <UiIcon :name="view === 'grid' ? 'rows' : 'grid'" />
     </button>
+    <button class="ib" data-press :aria-label="t('menu')" :aria-expanded="menu" @click="menu = !menu"><UiIcon name="dots" /></button>
   </AppHeader>
+
+  <template v-if="menu">
+    <div class="menu-veil" @click="menu = false" />
+    <div class="pop" role="menu">
+      <button class="line" role="menuitem" data-press :disabled="!done.length" @click="clearDone"><span>{{ t('clearDone') }}</span></button>
+      <p>{{ t('listKind') }}</p>
+      <button class="line" role="menuitemradio" :aria-checked="!checklist" data-press @click="setKind('food')"><span>{{ t('kindFood') }}</span><UiIcon v-if="!checklist" name="check" :weight="2.6" /></button>
+      <button class="line" role="menuitemradio" :aria-checked="checklist" data-press @click="setKind('text')"><span>{{ t('kindText') }}</span><UiIcon v-if="checklist" name="check" :weight="2.6" /></button>
+    </div>
+  </template>
 
   <main v-if="list" ref="box" class="page docked" @click="tap" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @contextmenu.prevent>
     <template v-for="group in groups" :key="group.key">
@@ -132,3 +154,18 @@ async function toggleView() {
     <i class="fab"><UiIcon name="plus" :weight="2.4" /></i>
   </RouterLink>
 </template>
+
+<style scoped>
+.menu-veil { position: fixed; inset: 0; z-index: 14; }
+.pop {
+  position: fixed; z-index: 15; top: calc(66px + env(safe-area-inset-top)); right: max(14px, calc((100vw - 720px) / 2 + 14px)); width: 252px; padding: 6px 18px;
+  border-radius: var(--r-m); background: var(--sheet); border: 1px solid var(--tile-brd); box-shadow: var(--shadow-pop);
+  -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); animation: drop .2s cubic-bezier(.2, .9, .25, 1);
+}
+@keyframes drop { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+.pop p { font-size: .8125rem; color: var(--ink2); border-top: 1px solid var(--hair); padding: 14px 0 2px; }
+.pop .line { width: 100%; text-align: left; font: inherit; color: inherit; }
+.pop p + .line { border-top: 0; }
+.pop .line:disabled { color: var(--ink3); cursor: default; }
+.pop .line :deep(svg) { width: 20px; height: 20px; color: var(--ink); }
+</style>

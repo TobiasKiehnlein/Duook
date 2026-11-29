@@ -8,6 +8,7 @@ import { decimal, language, t } from '../i18n';
 import { lookup, normalize } from '../icons/names';
 import { catalog, foodFace, formatNumber, listType, searchFoods, type Face } from '../list-model';
 import { parseEntry } from '../parse-entry';
+import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
 import ItemTile from '../components/ItemTile.vue';
 import UiIcon from '../components/UiIcon.vue';
@@ -21,7 +22,7 @@ const foods = useFoods(), units = useUnits(), self = useSelf();
 const text = ref('');
 const input = ref<HTMLInputElement>();
 const parsed = computed(() => parseEntry(text.value, units.data.value ?? []));
-const textOnly = computed(() => !!list.value && listType(list.value) === 'text');
+const textOnly = computed(() => !!list.value && listType(list.value, settings.kinds[props.id]) === 'text');
 
 const openItems = computed(() => list.value?.listItems.filter(i => !i.checked) ?? []);
 const openOf = (face: Tile) =>

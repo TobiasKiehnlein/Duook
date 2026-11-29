@@ -38,7 +38,7 @@ Auslöser waren die Schwächen der bisher genutzten Einkaufslisten-App: schwache
 
 **Komma-Eingabe.** „Milch, 1,5 l laktosefrei" ergibt Menge 1,5, Einheit Liter, Notiz „laktosefrei". Getrennt wird am ersten Komma. Erkannt werden `0.3`, `0,3`, `.3`, `,3` sowie Brüche wie `1/2` und `1 1/2` (auf zwei Nachkommastellen gerundet). Einheiten werden gegen Mealies Einheiten abgeglichen (Name, Mehrzahl, Abkürzung, Aliase); unbekannte Einheiten bleiben Text in der Notiz. Gespeichert wird immer als Zahl; Komma oder Punkt ist reine Anzeige.
 
-**Neue Artikel.** Pro Liste gibt es eine „Art der Liste". Auf Lebensmittel-Listen wird ein unbekannter Artikel als Mealie-Lebensmittel angelegt, mit Icon und Kategorie-Vorschlag aus der mitgelieferten Tabelle. Auf Freitext-Listen bleibt er reiner Text. Voraussetzung: Die Konten haben in Mealie das Recht „Kann organisieren"; ohne das Recht legt die App Text an und blendet „Icon ändern" aus.
+**Neue Artikel.** Pro Liste gibt es eine „Art der Liste". Sie wird auf dem Gerät gespeichert, nicht in Mealie: Jedes Speichern an einer Liste ersetzt dort alle ihre Einträge und könnte löschen, was jemand anderes gerade hinzugefügt hat. Auf Lebensmittel-Listen wird ein unbekannter Artikel als Mealie-Lebensmittel angelegt, mit Icon und Kategorie-Vorschlag aus der mitgelieferten Tabelle. Auf Freitext-Listen bleibt er reiner Text. Voraussetzung: Die Konten haben in Mealie das Recht „Kann organisieren"; ohne das Recht legt die App Text an und blendet „Icon ändern" aus.
 
 **Details.** Langes Drücken öffnet ein Blatt mit Menge (Plus/Minus und direkte Eingabe), Einheit, Notiz, Kategorie, Icon, Rezept-Herkunft und Löschen. Änderungen gelten sofort.
 

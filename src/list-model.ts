@@ -155,9 +155,12 @@ export function searchFoods(foods: Food[], text: string, limit = 11): Food[] {
     .sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length).slice(0, limit).map(([, f]) => f);
 }
 
-/** "food": new entries become Mealie foods. "text": a plain checklist. Unset lists are judged by what is on them. */
-export function listType(list: List): 'food' | 'text' {
-  const set = (list.extras as Record<string, unknown> | null)?.duook_type;
-  if (set === 'food' || set === 'text') return set;
+/**
+ * "food": new entries become Mealie foods. "text": a plain checklist. A list nobody chose a kind for is
+ * judged by what is on it. The choice is kept on the device, not in Mealie: saving anything on a list
+ * there replaces all of its entries, which could erase what somebody else just added.
+ */
+export function listType(list: List, chosen?: 'food' | 'text'): 'food' | 'text' {
+  if (chosen) return chosen;
   return list.listItems.length > 0 && list.listItems.every(i => !i.foodId) ? 'text' : 'food';
 }
