@@ -83,12 +83,17 @@
   --shadow-s: inset 0 1px 0 rgba(255, 255, 255, .14), 0 12px 22px -12px rgba(0, 0, 0, .7);
 }
 :root[data-tiles="solid"] {
-  --tile: #fff; --tile-brd: oklch(from var(--accent) .42 .09 h / .16);
-  --tile-quiet: oklch(from var(--accent) .985 .008 h / .78); --quiet-brd: oklch(from var(--accent) .42 .09 h / .12);
-  --shadow-s: 0 2px 4px oklch(from var(--accent) .25 .05 h / .12), 0 16px 26px -12px oklch(from var(--accent) .25 .05 h / .5);
+  --tile: #fff; --tile-brd: oklch(from var(--accent) .42 .09 h / .34);
+  --tile-quiet: oklch(from var(--accent) .985 .008 h / .82); --quiet-brd: oklch(from var(--accent) .42 .09 h / .2);
+  --shadow-s: 0 2px 5px oklch(from var(--accent) .25 .05 h / .16), 0 18px 30px -10px oklch(from var(--accent) .25 .05 h / .58);
 }
+/* In the dark the surface itself has to be much lighter than the page: "raised" already reaches a third of the
+   way, so "solid" goes clearly beyond it. Icon fields and badges move up with it to stay apart from the tile. */
 :root[data-theme="dark"][data-tiles="solid"] {
-  --tile: oklch(from var(--accent) .3 .03 h); --tile-brd: rgba(255, 255, 255, .3);
-  --tile-quiet: oklch(from var(--accent) .235 .026 h / .9); --quiet-brd: rgba(255, 255, 255, .16);
-  --shadow-s: inset 0 1px 0 rgba(255, 255, 255, .2), 0 16px 26px -10px rgba(0, 0, 0, .9);
+  --tile: oklch(from var(--accent) .4 .034 h); --tile-brd: rgba(255, 255, 255, .42);
+  --tile-quiet: oklch(from var(--accent) .27 .028 h); --quiet-brd: rgba(255, 255, 255, .2);
+  --shadow-s: inset 0 1px 0 rgba(255, 255, 255, .24), 0 16px 26px -10px rgba(0, 0, 0, .9);
+  --field: rgba(255, 255, 255, .11); --hair: rgba(255, 255, 255, .16);
+  --chip-l: .5; --chip-c: .09; --ico-l: .95; --ico-c: .08;
+  --q-l: .56; --q-c: .11; --qt-l: .99;
 }
