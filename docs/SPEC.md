@@ -1,0 +1,99 @@
+# Duook – Spezifikation
+
+Stand: 29.11.2026. Ergebnis der Abstimmung vor dem Bau. Änderungen an Entscheidungen hier nachtragen.
+
+## Was Duook ist
+
+Eine installierbare Web-App, die Mealies Einkaufslisten auf dem Handy gut bedienbar macht: Kacheln mit Icons, Antippen zum Hinzufügen und Abhaken, „Zuletzt verwendet". Duook ist ein reiner Client für eine bestehende Mealie-Instanz. Es gibt keinen eigenen Server und keine eigene Datenbank.
+
+Auslöser waren die Schwächen der bisher genutzten Einkaufslisten-App: schwache Home-Assistant-Anbindung, kein Offline-Betrieb, Werbung, Daten beim Drittanbieter, keine brauchbare Mealie-Anbindung. Mealie löst das meiste davon serverseitig schon; was fehlt, ist eine gute mobile Oberfläche.
+
+Öffentliches Repository, Lizenz AGPL-3.0.
+
+## Rahmen
+
+| Thema | Entscheidung |
+|---|---|
+| Backend | Ausschließlich die Mealie-API. Unterstützt ab Mealie v3.31. |
+| Stack | Vue 3, Vite, TypeScript, TanStack Query. API-Typen aus Mealies OpenAPI-Spec generiert. Kein UI-Framework. |
+| Auslieferung | v1 nur als installierbare Web-App (auch auf Android). Capacitor und App-Stores später. |
+| Hosting | Ein Container auf eigener Subdomain. Er liefert die App aus und reicht `/api` an Mealie durch. Einzige Einstellung: die Mealie-Adresse. Dadurch kein CORS. |
+| Anmeldung | OIDC über Mealies Endpunkte für fremde Apps (`/api/auth/oauth/native/*`, PKCE). Danach stellt sich die App einen langlebigen API-Token aus. Rückfall: Token von Hand einfügen. |
+| Konten | Ein Konto pro Installation. Kein Wechsel zwischen Haushalten. |
+| Abgleich | Abfrage alle 5 Sekunden, nur im Vordergrund. Zuerst nur der Zeitstempel der Listenübersicht, die Liste selbst erst bei Änderung. |
+| Offline | Lesen und Schreiben funktionieren ohne Netz. Änderungen landen in einer Warteschlange. Beim Nachtragen wird der aktuelle Stand geholt und nur das geänderte Feld angewendet, weil Mealie Einträge nur komplett ersetzen kann. |
+| Home Assistant | Unverändert über Mealies bestehende Integration. Nichts Eigenes. |
+| Rezepte | Suchen, Faktor wählen und „zur Einkaufsliste" passieren in Mealie. Duook zeigt nur die Herkunft eines Eintrags an. |
+| Sprache | Deutsch und Englisch. Folgt dem Gerät, in den Einstellungen überschreibbar. |
+
+## Funktionen in v1
+
+**Listenübersicht.** Die zuletzt benutzte Liste groß, die übrigen als Zeilen mit Vorschau und Anzahl offener Einträge. Beim Start öffnet die App wahlweise direkt die zuletzt benutzte Liste.
+
+**Liste.** Offene Einträge nach Kategorie gruppiert, in der Reihenfolge, die in Mealie für die Liste festgelegt ist. Darunter „Zuletzt verwendet". Die Ansicht lässt sich pro Liste mit einem Tipp zwischen Kacheln und Zeilen umschalten; das Gerät merkt sich die Wahl. Standard: Kacheln für Lebensmittel-Listen, Zeilen für Freitext-Listen.
+
+**Abhaken.** Antippen setzt den Eintrag in Mealie auf erledigt. Erledigte Einträge erscheinen als „Zuletzt verwendet", die neuesten zuerst, zunächst zwölf mit „Mehr anzeigen". Antippen dort setzt den Eintrag zurück auf die Liste, ohne alte Menge und ohne Rezeptbezug. Mealie behält pro Liste die 100 zuletzt erledigten Einträge.
+
+**Hinzufügen.** Eingabefeld am unteren Rand, bleibt über der Tastatur. Der erste Treffer ist immer genau das Getippte (vorhanden oder „neu anlegen"), Enter übernimmt ihn. Ohne Eingabe zeigt die Ansicht den Katalog: Mealies Lebensmittel nach Kategorie, eine Seite pro Kategorie. Antippen fügt hinzu, nochmal antippen nimmt wieder herunter.
+
+**Komma-Eingabe.** „Milch, 1,5 l laktosefrei" ergibt Menge 1,5, Einheit Liter, Notiz „laktosefrei". Getrennt wird am ersten Komma. Erkannt werden `0.3`, `0,3`, `.3`, `,3` sowie Brüche wie `1/2` und `1 1/2` (auf zwei Nachkommastellen gerundet). Einheiten werden gegen Mealies Einheiten abgeglichen (Name, Mehrzahl, Abkürzung, Aliase); unbekannte Einheiten bleiben Text in der Notiz. Gespeichert wird immer als Zahl; Komma oder Punkt ist reine Anzeige.
+
+**Neue Artikel.** Pro Liste gibt es eine „Art der Liste". Auf Lebensmittel-Listen wird ein unbekannter Artikel als Mealie-Lebensmittel angelegt, mit Icon und Kategorie-Vorschlag aus der mitgelieferten Tabelle. Auf Freitext-Listen bleibt er reiner Text. Voraussetzung: Die Konten haben in Mealie das Recht „Kann organisieren"; ohne das Recht legt die App Text an und blendet „Icon ändern" aus.
+
+**Details.** Langes Drücken öffnet ein Blatt mit Menge (Plus/Minus und direkte Eingabe), Einheit, Notiz, Kategorie, Icon, Rezept-Herkunft und Löschen. Änderungen gelten sofort.
+
+**Einstellungen.** Akzentfarbe (Mealie-Orange, Violett, Petrol, Wald, Ozean, Graphit oder eigene), Erscheinungsbild (wie Gerät, hell, dunkel), Sprache, Dezimalzeichen, Startverhalten, Abmelden.
+
+**Offline-Hinweis.** Nicht übertragene Änderungen stehen als Zusatz im Untertitel der Liste („3 offen, 2 nicht synchronisiert"). Keine Banner, nichts wird gesperrt.
+
+## Bewusst nicht in v1
+
+Rezept-Browser und Wochenplan. Verwaltung von Listen, Kategorien, Einheiten und doppelten Lebensmitteln (bleibt in Mealies Weboberfläche). Import aus anderen Einkaufslisten-Apps. Benachrichtigungen. Wechsel zwischen Haushalten. Native Apps. Angebote, Kundenkarten und Ähnliches.
+
+## Icons
+
+Eine eigene kleine Bibliothek im Repository (`src/icons/`):
+
+- Quellen in fester Rangfolge: eigene SVGs, dann Iconito Food, dann Fluent Emoji High Contrast. Beide Sets kommen als npm-Pakete (`@iconify-json/iconito`, `@iconify-json/fluent-emoji-high-contrast`, beide MIT) und vollständig hinein, ohne Flaggen und Hautton-Varianten.
+- Neutrale Icon-Namen (`milk` statt `fluent:glass-of-milk`), damit gespeicherte Zuordnungen einen Wechsel der Quelle überleben.
+- Eine Tabelle ordnet deutsche und englische Artikelnamen einem Icon und einer Kategorie zu. Sie wird immer komplett durchsucht, unabhängig von der Sprache der Instanz.
+- Ohne Treffer zeigt die App den Anfangsbuchstaben.
+- Ein von Hand gewähltes Icon wird in den `extras` des Lebensmittels in Mealie gespeichert und gilt damit für alle Haushalte der Instanz.
+
+## Gestaltung
+
+Der Prototyp in `design/prototype/` ist die verbindliche Referenz für Aussehen und Bewegung. Im Einzelnen:
+
+- Durchscheinende Glasflächen mit starker Unschärfe dahinter: Kacheln, Karten, Eingabeleiste, Blätter. Die Kopfzeile blendet nach unten weich aus.
+- Kacheln sind quadratisch, drei pro Reihe auch auf 360 Punkte breiten Handys. Das Icon sitzt auf einem getönten Feld in der Kategoriefarbe.
+- Die Menge steht als Marke auf der oberen rechten Ecke der Kachel. Lange Einheiten werden gekürzt: Mealies Abkürzung, sonst der erste Buchstabe.
+- Hintergrund: ein Ring und eine Scheibe, abgeleitet vom doppelten „o" der Wortmarke, mit Parallax beim Scrollen.
+- Hell- und Dunkelmodus leiten Hintergrund, Flächen, Schrift und Schatten aus dem Farbton der Akzentfarbe ab. Die Scheibe trägt die Gegenfarbe. Von Mealies Kategoriefarben wird nur der Farbton übernommen; Helligkeit und Sättigung legt die App fest.
+- Schriften: Outfit für alles, Reddit Sans für Zahlen und Einheiten. Beide werden mitgeliefert.
+- Bewegung: Abhaken mit „Klick", heller Fläche vom Tipp-Punkt aus und farbigem Haken, danach gleitet der Eintrag nach „Zuletzt verwendet" und die übrigen rücken nach. Die Klick-Feder sitzt auf allen Bedienelementen. „Bewegung reduzieren" am Gerät schaltet alles ab.
+- Tippflächen mindestens 44 Punkte.
+
+## Qualität
+
+- Automatische Tests für die Stellen mit echter Logik: Komma-Eingabe, Zuordnung von Namen zu Icons, Abspielen der Offline-Warteschlange.
+- Manuelles Testen gegen eine Testliste in der echten Mealie-Instanz.
+- GitHub Actions baut bei einem Release das Container-Image.
+
+## Bau in vier Schritten
+
+1. **Gerüst und Anmeldung.** Projekt, Container mit `/api`-Weiterleitung, Anmeldung.
+2. **Liste lesen und abhaken.** Listenübersicht, Liste in beiden Ansichten, Abhaken und Zurückholen mit Animation, regelmäßige Abfrage.
+3. **Hinzufügen.** Eingabefeld, Komma-Eingabe, Katalog, Icon-Bibliothek, Detail-Blatt.
+4. **Offline und Feinschliff.** Warteschlange, Einstellungen, bekannte Darstellungsschwächen, Tablet-Breiten.
+
+## Offene Risiken
+
+- Unschärfe hinter jeder Kachel kann auf älteren Handys beim Scrollen ruckeln. Falls ja: schwächere Unschärfe für Kacheln, starke nur für Kopfzeile und Blätter.
+- Anmeldung über Authentik aus einer installierten Web-App heraus kann auf iPhones haken. Rückfall ist der eingefügte Token.
+- Zweizeilige Namen auf 360 Punkte breiten Handys, die Erkennbarkeit von „schon auf der Liste" im Katalog über dem Ring und unschöne Silbentrennung sind im Prototyp nicht gelöst.
+- Tablet-Darstellung ist nicht gezeichnet. Geplant: begrenzte Breite für Karten und Eingabeleiste, Blätter als zentrierte Fläche.
+
+## Einmalige Einrichtung an der Instanz
+
+- In Authentik beim Mealie-Client die Rückkehr-Adresse von Duook eintragen (`https://<duook-adresse>/login`).
+- In Mealie den Familienkonten das Recht „Kann organisieren" geben.
