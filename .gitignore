@@ -6,3 +6,4 @@ dev-dist
 .claude
 public/icons.svg
 src/icons/keys.json
+src/icons/brands.json

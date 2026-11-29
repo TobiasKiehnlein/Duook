@@ -1,4 +1,5 @@
-// Builds the icon library: one SVG sprite (public/icons.svg) and the list of icon names (src/icons/keys.json).
+// Builds the icon library: one SVG sprite (public/icons.svg), the list of icon names (src/icons/keys.json) and the
+// list of shop logos (src/icons/brands.json).
 // Sources, later ones win on the same name: Iconito mono (vendored, fills gaps), Fluent Emoji High Contrast (npm,
 // the look of the prototype), then your own SVGs in src/icons/custom.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -29,8 +30,26 @@ for (const [name, icon] of Object.entries(fluent.icons)) {
 
 addFolder('src/icons/custom/');
 
-const keys = [...icons.keys()].sort();
-const sprite = `<svg xmlns="http://www.w3.org/2000/svg">${keys.map(k => `<symbol id="${k}" viewBox="${icons.get(k).box}">${icons.get(k).body}</symbol>`).join('')}</svg>\n`;
+// Shop logos, to mark a shopping list with the shop it is for. They come from Simple Icons (CC0; the logos remain
+// trademarks of their owners) and are named brand-<name>. A logo that is missing there can be put into
+// src/icons/custom as brand-<name>.svg and is then offered like the others.
+const SHOPS = ['aldinord', 'aldisud', 'lidl', 'kaufland', 'rewe', 'edeka', 'penny', 'netto', 'dm', 'rossmann', 'ikea', 'tesco', 'asda', 'morrisons',
+  'carrefour', 'auchan', 'intermarche', 'monoprix', 'albertheijn', 'target', 'boots', 'leroymerlin', 'castorama', 'mediamarkt', 'saturn',
+  'handm', 'zara', 'uniqlo', 'zalando', 'nike', 'adidas', 'otto', 'ebay', 'etsy', 'aliexpress', 'apple'];
+const simple = new Map(Object.values(createRequire(import.meta.url)('simple-icons')).filter(i => i?.slug).map(i => [i.slug, i]));
+const brands = [...icons.keys()].filter(k => k.startsWith('brand-')).map(key => ({ key, title: key.slice(6).replace(/(^|-)./g, c => c.replace('-', ' ').toUpperCase()), hex: null }));
+for (const slug of SHOPS) {
+  const icon = simple.get(slug), key = `brand-${slug}`;
+  if (!icon) { console.warn(`no logo for ${slug} in simple-icons`); continue; }
+  if (icons.has(key)) continue; // your own file wins
+  icons.set(key, { box: '0 0 24 24', body: `<path d="${icon.path}"/>` });
+  brands.push({ key, title: icon.title, hex: `#${icon.hex}` });
+}
+brands.sort((a, b) => a.title.localeCompare(b.title));
+
+const all = [...icons.keys()].sort(), keys = all.filter(k => !k.startsWith('brand-'));
+const sprite = `<svg xmlns="http://www.w3.org/2000/svg">${all.map(k => `<symbol id="${k}" viewBox="${icons.get(k).box}">${icons.get(k).body}</symbol>`).join('')}</svg>\n`;
 writeFileSync(new URL('public/icons.svg', root), sprite);
 writeFileSync(new URL('src/icons/keys.json', root), JSON.stringify(keys));
-console.log(`icons: ${keys.length} in the sprite, ${(sprite.length / 1024 / 1024).toFixed(2)} MB`);
+writeFileSync(new URL('src/icons/brands.json', root), JSON.stringify(brands));
+console.log(`icons: ${keys.length} and ${brands.length} shop logos in the sprite, ${(sprite.length / 1024 / 1024).toFixed(2)} MB`);

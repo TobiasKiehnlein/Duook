@@ -44,6 +44,7 @@ Everything here is a setting on the device, not in Mealie, so two people sharing
 - **How much tiles stand out:** the translucent glass of the original design, denser, or fully opaque.
 - **With or without category headings.** Without them a list is one run of entries in the same order and colours.
 - **The overview:** which list leads and opens at start, the order of the others, and which lists get a large card.
+- **An icon for each list:** the logo of the shop it is for, or any icon of the library, such as a hammer for the hardware store.
 - **German or English,** following the device unless you choose otherwise, and a comma or a point as the decimal sign.
 
 ### Icons and categories
@@ -119,4 +120,4 @@ What the app is meant to do, and why, is written down in [docs/SPEC.md](docs/SPE
 
 ## Licence
 
-Copyright (c) 2026 Tobias Kiehnlein. Duook is free software under the GNU Affero General Public License, version 3 (AGPL-3.0-only, see [LICENSE](LICENSE)). Icons: Fluent Emoji (Microsoft, MIT) and Iconito (MIT, see `src/icons/vendor/iconito/LICENSE`). Fonts: Outfit and Reddit Sans (SIL Open Font License).
+Copyright (c) 2026 Tobias Kiehnlein. Duook is free software under the GNU Affero General Public License, version 3 (AGPL-3.0-only, see [LICENSE](LICENSE)). Icons: Fluent Emoji (Microsoft, MIT) and Iconito (MIT, see `src/icons/vendor/iconito/LICENSE`). Shop logos: [Simple Icons](https://simpleicons.org) (CC0); the logos remain trademarks of their owners and only serve to mark your own lists. A logo that is missing can be added as `src/icons/custom/brand-<name>.svg`. Fonts: Outfit and Reddit Sans (SIL Open Font License).

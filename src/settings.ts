@@ -12,6 +12,8 @@ const defaults = {
   primaryList: '',
   /** which lists get a large card on the overview; the others are compact rows */
   bigCards: 'main' as 'all' | 'main' | 'none',
+  /** the icon chosen for a list, by list id: a shop's logo or any icon of the library */
+  listIcons: {} as Record<string, string>,
   /** ids of the lists in the order chosen for the overview; lists not named here follow in Mealie's order */
   listOrder: [] as string[],
   /** how strongly tiles and cards set themselves apart from the background: the prototype's glass, denser, or solid */

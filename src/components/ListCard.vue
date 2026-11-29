@@ -4,10 +4,13 @@ import { useLiveList } from '../api/lists';
 import { decimal, language, t } from '../i18n';
 import { groupOpen } from '../list-model';
 import ItemIcon from '../icons/ItemIcon.vue';
+import { iconOf } from '../list-icons';
+import ListIcon from './ListIcon.vue';
 import UiIcon from './UiIcon.vue';
 
 // One list on the overview. `lead` is the list used last: larger, with icons of what is on it.
-const props = defineProps<{ id: string; name: string; lead?: boolean }>();
+// `indent` keeps a row's text in line with its neighbours when some of them have an icon and this one has none.
+const props = defineProps<{ id: string; name: string; lead?: boolean; indent?: boolean }>();
 const { list } = useLiveList(() => props.id);
 const entries = computed(() => (list.value ? groupOpen(list.value, { decimal: decimal.value, language: language.value }).flatMap(g => g.entries) : []));
 const icons = computed(() => entries.value.filter(e => e.icon).slice(0, 5));
@@ -16,7 +19,7 @@ const words = computed(() => entries.value.map(e => e.name).join(', '));
 
 <template>
   <RouterLink v-if="lead" class="card lcard" data-press :to="{ name: 'list', params: { id } }">
-    <h3><span>{{ name }}</span><b v-if="entries.length" class="count">{{ entries.length }}</b></h3>
+    <h3><ListIcon v-if="iconOf(id)" :icon="iconOf(id)!" /><span>{{ name }}</span><b v-if="entries.length" class="count">{{ entries.length }}</b></h3>
     <div v-if="icons.length" class="minis">
       <i v-for="e in icons" :key="e.id" :style="{ '--h': e.hue ?? 0 }" :class="{ plain: e.hue === null }"><ItemIcon :icon="e.icon" :letter="e.letter" /></i>
       <span v-if="entries.length > icons.length">{{ t('andMore', entries.length - icons.length) }}</span>
@@ -24,6 +27,8 @@ const words = computed(() => entries.value.map(e => e.name).join(', '));
     <p v-else class="words">{{ words || t('nothingOpen') }}</p>
   </RouterLink>
   <RouterLink v-else class="line" data-press :to="{ name: 'list', params: { id } }">
+    <ListIcon v-if="iconOf(id)" :icon="iconOf(id)!" />
+    <i v-else-if="indent" class="gap" />
     <div class="lt"><b>{{ name }}</b><small class="cut">{{ words || t('nothingOpen') }}</small></div>
     <em v-if="entries.length" class="n">{{ entries.length }}</em>
     <UiIcon name="chevron" />
@@ -33,7 +38,7 @@ const words = computed(() => entries.value.map(e => e.name).join(', '));
 <style scoped>
 a { color: inherit; text-decoration: none; }
 .lcard { display: block; padding: 18px; }
-h3 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 500; margin-bottom: 10px; }
+h3 { --size: 34px; display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 500; margin-bottom: 10px; }
 h3 span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .count { flex: none; font-family: var(--num); font-size: 1.25rem; font-weight: 600; }
 .minis { display: flex; align-items: center; gap: 7px; height: 30px; }
@@ -42,6 +47,7 @@ h3 span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-ove
 .minis svg { width: 19px; height: 19px; fill: currentColor; }
 .minis span { margin-left: 3px; white-space: nowrap; font-size: .9375rem; color: var(--ink2); }
 .words { font-size: .9375rem; color: var(--ink2); line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gap { flex: none; width: 38px; }
 .cut { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .n { font-style: normal; font-family: var(--num); font-size: .9375rem; color: var(--ink2); }
 .line > svg { flex: none; width: 16px; height: 16px; color: var(--ink3); }

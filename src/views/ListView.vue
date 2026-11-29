@@ -122,6 +122,7 @@ async function toggleView() {
     <div class="menu-veil" @click="menu = false" />
     <div class="pop" role="menu">
       <button class="line" role="menuitem" data-press :disabled="!done.length" @click="clearDone"><span>{{ t('clearDone') }}</span></button>
+      <RouterLink class="line" role="menuitem" data-press :to="{ name: 'listIcon', params: { id } }"><span>{{ t('chooseIcon') }}</span></RouterLink>
     </div>
   </template>
 
@@ -185,7 +186,7 @@ async function toggleView() {
 }
 @keyframes drop { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
 .pop p { font-size: .8125rem; color: var(--ink2); border-top: 1px solid var(--hair); padding: 14px 0 2px; }
-.pop .line { width: 100%; text-align: left; font: inherit; color: inherit; }
+.pop .line { width: 100%; text-align: left; font: inherit; color: inherit; text-decoration: none; }
 .pop p + .line { border-top: 0; }
 .pop .line:disabled { color: var(--ink3); cursor: default; }
 .pop .line :deep(svg) { width: 20px; height: 20px; color: var(--ink); }

@@ -16,6 +16,7 @@ export const router = createRouter({
     { path: '/', name: 'lists', component: () => import('./views/ListsView.vue') },
     { path: '/list/:id', name: 'list', props: true, component: () => import('./views/ListView.vue') },
     { path: '/list/:id/add/:category?', name: 'add', props: true, component: () => import('./views/AddView.vue') },
+    { path: '/list/:id/icon', name: 'listIcon', props: true, component: () => import('./views/ListIconView.vue') },
     // the home screen shortcut "add item": straight into the main list
     { path: '/add', redirect: () => (mainList() ? { name: 'add', params: { id: mainList() } } : { name: 'lists' }) },
     { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.vue') },
@@ -63,7 +64,7 @@ export const goUp = (to: RouteLocationRaw) =>
 const GLIDE = { duration: 300, easing: 'cubic-bezier(.2, .9, .25, 1)' }; // the cross-fade in styles/base.css uses the same
 
 const depth = (route: RouteLocationNormalized) =>
-  route.name === 'lists' ? 0 : route.name === 'add' ? (route.params.category ? 3 : 2) : route.name === 'login' ? -1 : 1;
+  route.name === 'lists' ? 0 : route.name === 'add' ? (route.params.category ? 3 : 2) : route.name === 'listIcon' ? 4 : route.name === 'login' ? -1 : 1;
 
 let shown: (() => void) | undefined;
 router.beforeResolve((to, from) => {

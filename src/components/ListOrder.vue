@@ -2,10 +2,12 @@
 import { nextTick, ref } from 'vue';
 import { flip } from '../flip';
 import { t } from '../i18n';
+import { iconOf } from '../list-icons';
+import ListIcon from './ListIcon.vue';
 import UiIcon from './UiIcon.vue';
 
 // The lists in the order chosen for the overview. A row is moved by dragging its handle, or with the
-// arrow keys while the handle has the focus.
+// arrow keys while the handle has the focus. The field at the start of a row is the list's icon; it leads to choosing one.
 const props = defineProps<{ lists: { id: string; name?: string | null }[] }>();
 const emit = defineEmits<{ order: [ids: string[]] }>();
 
@@ -59,6 +61,10 @@ async function key(event: KeyboardEvent, index: number) {
 <template>
   <div ref="box" class="order" :class="{ dragging: drag }">
     <div v-for="(l, index) in lists" :key="l.id" class="line" :class="{ held: drag?.from === index }" :data-id="l.id" :style="{ transform: shift(index) }">
+      <RouterLink class="choose" data-press :to="{ name: 'listIcon', params: { id: l.id } }" :aria-label="t('iconFor', l.name ?? '')">
+        <ListIcon v-if="iconOf(l.id)" :icon="iconOf(l.id)!" />
+        <i v-else class="none"><UiIcon name="plus" /></i>
+      </RouterLink>
       <span>{{ l.name }}</span>
       <button :aria-label="t('moveList', l.name ?? '')" @pointerdown="down($event, index)" @pointermove="move" @pointerup="up" @pointercancel="up" @keydown="key($event, index)">
         <UiIcon name="grip" />
@@ -80,4 +86,7 @@ async function key(event: KeyboardEvent, index: number) {
 button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink3); cursor: grab; touch-action: none; }
 .held button { cursor: grabbing; color: var(--ink); }
 button svg { width: 20px; height: 20px; }
+.choose { --size: 32px; flex: none; display: grid; place-items: center; width: 40px; height: 44px; margin-left: -6px; color: var(--ink3); }
+.choose .none { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 30%; border: 1.5px dashed var(--ink3); }
+.choose .none svg { width: 14px; height: 14px; }
 </style>
