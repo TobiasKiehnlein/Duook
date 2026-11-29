@@ -1,31 +1,89 @@
+<p align="center"><img src="public/icon-192.png" width="96" height="96" alt=""></p>
+
 # Duook
 
-A shopping list for your phone that uses [Mealie](https://mealie.io) as its only backend: tiles with icons, tap to add, tap to check off, works offline. Duook is an installable web app; it has no server and no database of its own.
+A shopping list for your phone that uses [Mealie](https://mealie.io) as its only backend. Mealie already keeps shopping lists, foods, units and categories and shares them with your household; what it lacks is a list you enjoy using in the aisle. Duook is that list: tiles with icons, one tap to check off, one tap to bring something back.
 
-Needs Mealie v3.31 or newer. German and English.
+Duook is an installable web app. It has no server and no database of its own, so there is nothing to back up and nothing that can drift apart from Mealie.
+
+<p align="center">
+  <img src="public/screenshots/list.jpg" width="24%" alt="A shopping list as tiles, grouped by category">
+  <img src="public/screenshots/add.jpg" width="24%" alt="Adding milk with a quantity typed after a comma">
+  <img src="public/screenshots/details.jpg" width="24%" alt="The details sheet of an entry">
+  <img src="public/screenshots/dark.jpg" width="24%" alt="The same list in the dark theme with a blue accent">
+</p>
+
+The pictures show an invented household, not anybody's real shopping.
+
+## What it does
+
+**Check off with one tap.** Open entries are grouped by Mealie's categories, in the order you set for the list in Mealie, and coloured by them. A tap checks an entry off; it moves to "Recently used", where another tap puts it back with its quantity and note. That section folds away when you only want to see what is left to buy.
+
+**Add without leaving the keyboard.** Type a name and pick from the matches, or press Enter to take what you typed. A comma adds the details: `Milk, 2 l` or `Tomatoes, 500 g ripe`. Quantities may be written as `1.5`, `1,5`, `1/2` or `1 1/2`, and units are recognised by name, plural, abbreviation or alias as Mealie knows them. A long press on a match adds it and opens its details in one go. Without typing, the add page is a catalogue of Mealie's foods by category.
+
+**Foods and free text side by side.** A name Mealie knows as a food is added as that food, with its category and icon. Anything else, such as a ready meal or wrapping paper, is added as plain text and still takes a quantity, a unit and a note. Duook never adds to Mealie's list of foods.
+
+**Change details in place.** A long press (or a right click) opens a sheet for quantity, unit, note, category and icon. Drag it down to close it.
+
+**Works without a connection.** The lists are kept on the device. Changes made offline wait in a queue and are sent when Mealie is reachable again, each applied on top of what Mealie has by then.
+
+**Stays in step.** Mealie has no push channel, so Duook asks every five seconds whether a list has changed and fetches it only if it has.
+
+<p align="center">
+  <img src="public/screenshots/lists.jpg" width="24%" alt="The overview of all lists">
+  <img src="public/screenshots/rows.jpg" width="24%" alt="A list shown as rows instead of tiles">
+  <img src="public/screenshots/look.jpg" width="24%" alt="The settings for accent colour and appearance">
+</p>
+
+### Make it yours
+
+Everything here is a setting on the device, not in Mealie, so two people sharing a list can each have it their way.
+
+- **Accent colour, light or dark.** Six accents or any colour of your own. Backgrounds, surfaces and text all take their hue from the accent.
+- **Tiles or rows,** switched from the header of a list or in the settings.
+- **How much tiles stand out:** the translucent glass of the original design, denser, or fully opaque.
+- **With or without category headings.** Without them a list is one run of entries in the same order and colours.
+- **The overview:** which list leads and opens at start, the order of the others, and which lists get a large card.
+- **German or English,** following the device unless you choose otherwise, and a comma or a point as the decimal sign.
+
+### Icons and categories
+
+Icons come with Duook: Fluent Emoji and Iconito, about 1,700 of them, matched to an item by its German or English name. Where no icon fits, the tile shows the first letter. You can pick another icon for a food in the details sheet; the choice is stored with the food in Mealie and so applies to everyone.
+
+Categories and their order come from Mealie. Of a category's colour Duook takes only the hue and sets lightness and saturation itself, so tiles stay readable in both themes. Entries without a category, mostly free text, are sorted by a guess from their name.
 
 ## Run it
 
-Duook is one container. It serves the app and forwards `/api` to Mealie, so the browser only talks to one address.
+Needs Mealie v3.31 or newer.
+
+Duook is one container. It serves the app and forwards `/api` to Mealie, so the browser only ever talks to one address and Mealie needs no CORS settings.
 
 ```yaml
 services:
   duook:
-    build: .            # or the published image
+    image: ghcr.io/tobiaskiehnlein/duook:latest
     environment:
-      MEALIE_URL: http://mealie:9000
+      MEALIE_URL: http://mealie:9000   # how the container reaches Mealie
     ports:
       - "8080:80"
 ```
 
-Put it behind your reverse proxy with HTTPS on its own address, then open it on the phone and add it to the home screen.
+Put it behind your reverse proxy with HTTPS on an address of its own. `MEALIE_URL` is the only setting.
 
-### Signing in
+### Sign in
 
-- **With your identity provider (OIDC):** Duook uses Mealie's sign-in for third-party apps. Add `https://<your duook address>/login` to the redirect URIs of the client Mealie already uses at your provider. Nothing changes in Mealie.
-- **With a token:** create an API token in Mealie under Profile, API tokens, and paste it on the sign-in screen.
+- **With your identity provider (OIDC).** Duook uses Mealie's sign-in for third-party apps, so it needs no client of its own. Add `https://<your duook address>/login` to the redirect URIs of the client Mealie already uses at your provider. Nothing changes in Mealie.
+- **With a token.** Create an API token in Mealie under Profile, API tokens, and paste it on the sign-in screen.
 
-Accounts that should be able to create new articles with an icon and category need the "can organize" permission in Mealie.
+Either way Duook ends up holding a Mealie API token on the device and stays signed in.
+
+Changing a food's category or icon needs the "can organize" permission in Mealie. Shopping does not.
+
+### Install it on the phone
+
+Open your Duook address in the browser. On Android and in desktop Chrome, Duook offers to install itself; on an iPhone, use Share, then "Add to Home Screen" in Safari. Installed, it opens full screen, and a long press on its icon offers "Add item" for your main list.
+
+On Android the bar below an installed web app is coloured by the system, not by the page. With the appearance left on "Like device" it follows the phone's light or dark mode. If you fix the appearance in Duook, install it afterwards, or allow Chrome up to a day to pick up the change.
 
 ## Develop
 
@@ -33,10 +91,11 @@ Accounts that should be able to create new articles with an icon and category ne
 pnpm install
 ```
 
-Create `.env.local` with the address of a Mealie to develop against:
+Create `.env.local` with the address of a Mealie to develop against. With `VITE_DEV_TOKEN` set to a Mealie API token, the dev server signs itself in.
 
 ```
 MEALIE_URL=https://mealie.example.org
+VITE_DEV_TOKEN=<a Mealie API token>
 ```
 
 ```bash
@@ -47,9 +106,16 @@ pnpm dev
 pnpm test
 ```
 
-`pnpm gen:api` regenerates the API types from a Mealie's OpenAPI description. The icon sprite is built automatically; your own icons go into `src/icons/custom/`.
+Other scripts:
 
-What the app is meant to do and why is written down in [docs/SPEC.md](docs/SPEC.md); the design reference is [design/prototype](design/prototype).
+- `pnpm gen:api` regenerates the API types from a Mealie's OpenAPI description.
+- `pnpm icons` builds the icon sprite; it also runs before `dev`, `build` and `test`. Your own icons go into `src/icons/custom/`.
+- `pnpm screenshots` retakes the pictures above from the running dev server. It answers the app's requests from `scripts/demo-data.mjs`, so it needs no Mealie.
+- `pnpm app-icons` redraws the app icon in all its sizes.
+
+Pushing a tag `v*` builds the container image and publishes it to the GitHub Container Registry.
+
+What the app is meant to do, and why, is written down in [docs/SPEC.md](docs/SPEC.md) (in German). The original design reference is [design/prototype](design/prototype).
 
 ## Licence
 

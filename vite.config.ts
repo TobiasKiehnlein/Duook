@@ -39,8 +39,9 @@ export default defineConfig(({ mode }) => {
           id: '/',
           name: 'Duook',
           short_name: 'Duook',
-          description: 'Die Einkaufsliste für euer Mealie: Kacheln mit Icons, Antippen zum Abhaken, Menge und Notiz direkt beim Tippen. Funktioniert auch ohne Netz.',
-          lang: 'de',
+          description: 'The shopping list for your Mealie: tiles with icons, tap to check off, quantity and note right while typing. Works without a connection too.',
+          // The manifest is in English, like the README; the app itself speaks the language of the device.
+          lang: 'en',
           dir: 'ltr',
           categories: ['shopping', 'food', 'lifestyle'],
           display: 'standalone',
@@ -62,13 +63,13 @@ export default defineConfig(({ mode }) => {
           ],
           // long press on the app icon
           shortcuts: [
-            { name: 'Artikel hinzufügen', short_name: 'Hinzufügen', url: '/add', icons: [{ src: 'shortcut-add-192.png', sizes: '192x192', type: 'image/png' }] },
+            { name: 'Add item', short_name: 'Add', url: '/add', icons: [{ src: 'shortcut-add-192.png', sizes: '192x192', type: 'image/png' }] },
           ],
           // Chrome shows these in its install dialog; made by scripts/screenshots.mjs
           screenshots: [
-            ...[['list', 'Antippen hakt ab'], ['add', 'Menge und Notiz gleich beim Tippen'], ['details', 'Menge, Einheit und Notiz ändern'], ['lists', 'Alle Listen aus Mealie'], ['dark', 'Hell, dunkel und eigene Akzentfarbe']]
+            ...[['list', 'Tap to check off'], ['add', 'Quantity and note while typing'], ['details', 'Change quantity, unit and note'], ['lists', 'All your lists from Mealie'], ['rows', 'As tiles or as rows'], ['dark', 'Light, dark and your own accent colour'], ['look', 'Make it look your way']]
               .map(([name, label]) => ({ src: `screenshots/${name}.jpg`, sizes: '1080x2340', type: 'image/jpeg', form_factor: 'narrow' as const, label })),
-            ...[['wide-list', 'Die Liste am Rechner'], ['wide-add', 'Hinzufügen am Rechner']]
+            ...[['wide-list', 'The list on a computer'], ['wide-add', 'Adding on a computer']]
               .map(([name, label]) => ({ src: `screenshots/${name}.jpg`, sizes: '1920x1200', type: 'image/jpeg', form_factor: 'wide' as const, label })),
           ],
         },

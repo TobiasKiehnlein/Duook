@@ -1,16 +1,17 @@
-// Takes the pictures Chrome shows in its install dialog (public/screenshots, listed in vite.config.ts).
-// It drives a headless Chrome through the app as served by `pnpm dev`, which signs itself in.
+// Takes the pictures for the README and for Chrome's install dialog (public/screenshots, listed in vite.config.ts).
+// It drives a headless Chrome through the app as served by `pnpm dev`. The app never reaches a Mealie here:
+// every request to /api is answered from scripts/demo-data.mjs, an invented household in English.
 //
 //   node scripts/screenshots.mjs [address of the dev server]
-//   SHOT_LIST="Name of the list to show"  SHOT_TEXT="what to type on the add page"  CHROME=/path/to/chrome
+//   SHOT_TEXT="what to type on the add page"  CHROME=/path/to/chrome
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { answer } from './demo-data.mjs';
 
 const base = (process.argv[2] ?? 'http://localhost:5173').replace(/\/$/, '');
-const listName = process.env.SHOT_LIST ?? '';
-const typed = process.env.SHOT_TEXT ?? 'Milch, 2 l';
+const typed = process.env.SHOT_TEXT ?? 'Milk, 2 l';
 const out = new URL('../public/screenshots/', import.meta.url).pathname;
 const PORT = 9377;
 
@@ -36,6 +37,7 @@ try {
   const waiting = new Map();
   socket.addEventListener('message', ({ data }) => {
     const message = JSON.parse(data);
+    if (message.method === 'Fetch.requestPaused') return fake(message.params);
     if (!waiting.has(message.id)) return;
     const { resolve, reject } = waiting.get(message.id);
     waiting.delete(message.id);
@@ -49,6 +51,16 @@ try {
   };
   const appears = selector => run(`new Promise((resolve, reject) => { const t0 = Date.now(); (function look() { document.querySelector(${JSON.stringify(selector)}) ? resolve(true) : Date.now() - t0 > 15000 ? reject(new Error('never appeared: ${selector} on ' + location.pathname + ' showing: ' + document.body.innerText.slice(0, 120))) : setTimeout(look, 100); })(); })`);
 
+  /** Answers a request to /api from the demo data, so the pictures need no Mealie and show nobody's real lists. */
+  function fake({ requestId, request }) {
+    const body = request.method === 'GET' ? answer(new URL(request.url).pathname) : {};
+    send('Fetch.fulfillRequest', {
+      requestId, responseCode: body ? 200 : 404, responseHeaders: [{ name: 'content-type', value: 'application/json' }],
+      body: Buffer.from(JSON.stringify(body ?? { detail: 'not part of the demo' })).toString('base64'),
+    });
+  }
+  // only Mealie's API at the root of the address: the app's own modules under /src/api must load as they are
+  await send('Fetch.enable', { patterns: [{ urlPattern: `${base}/api/*` }] });
   await send('Page.enable');
   // no animations: every picture shows a settled page
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -57,8 +69,8 @@ try {
   /** Preferences of the app for the pages opened from now on. */
   async function prefer(settings) {
     if (preset) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: preset });
-    const value = JSON.stringify({ language: 'de', appearance: 'light', accent: '#E58325', openLastList: false, installDismissed: true, ...settings });
-    preset = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('duook.settings', ${JSON.stringify(value)})` })).identifier;
+    const value = JSON.stringify({ language: 'en', appearance: 'light', accent: '#E58325', openLastList: false, installDismissed: true, primaryList: '', listOrder: [], tiles: 'glass', view: 'grid', categoryHeadings: true, recentOpen: true, ...settings });
+    preset = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('duook.token', 'demo'); localStorage.setItem('duook.settings', ${JSON.stringify(value)})` })).identifier;
   }
   const size = (width, height, deviceScaleFactor, mobile) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile });
   async function open(path, selector) {
@@ -84,7 +96,7 @@ try {
   await size(360, 780, 3, true);
   await open('/', 'a[href^="/list/"]');
   await shoot('lists');
-  const list = await run(`[...document.querySelectorAll('a[href^="/list/"]')].find(a => a.textContent.includes(${JSON.stringify(listName)})).getAttribute('href')`);
+  const list = '/list/weekly';
 
   await open(list, '.tile');
   await shoot('list');
@@ -98,9 +110,20 @@ try {
   await type(typed);
   await shoot('add');
 
+  await prefer({ view: 'rows' });
+  await open(list, '.row');
+  await shoot('rows');
+
   await prefer({ appearance: 'dark', accent: '#2F6FE4' });
   await open(list, '.tile');
   await shoot('dark');
+
+  // the settings, from "Look" on
+  await prefer({ accent: '#0A7C7E' });
+  await open('/settings', '.sws');
+  await run(`window.scrollTo(0, document.querySelectorAll('main h2.cat')[1].getBoundingClientRect().top + scrollY - 84)`);
+  await sleep(500);
+  await shoot('look');
 
   // desktop: 1280 x 800 points at one and a half pixels per point
   await prefer({});

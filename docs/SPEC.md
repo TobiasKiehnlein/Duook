@@ -46,7 +46,7 @@ Auslöser waren die Schwächen der bisher genutzten Einkaufslisten-App: schwache
 
 **Offline-Hinweis.** Nicht übertragene Änderungen stehen als Zusatz im Untertitel der Liste („3 offen, 2 nicht synchronisiert"). Keine Banner, nichts wird gesperrt.
 
-**Installieren.** Im Browser lädt eine Karte oben in der Liste und in der Übersicht dazu ein, Duook als App zu installieren; „Später" blendet sie auf dem Gerät aus, in den Einstellungen bleibt der Eintrag. Auf Android und am Rechner öffnet sie den Installationsdialog von Chrome, der Beschreibung und Screenshots aus dem Manifest zeigt. Auf dem iPhone erklärt sie den Weg über „Teilen". Langes Drücken auf das App-Icon bietet „Artikel hinzufügen" für die zuletzt benutzte Liste an. Die Screenshots erzeugt `pnpm screenshots` aus der laufenden App.
+**Installieren.** Im Browser lädt eine Karte oben in der Liste und in der Übersicht dazu ein, Duook als App zu installieren; „Später" blendet sie auf dem Gerät aus, in den Einstellungen bleibt der Eintrag. Auf Android und am Rechner öffnet sie den Installationsdialog von Chrome, der Beschreibung und Screenshots aus dem Manifest zeigt. Auf dem iPhone erklärt sie den Weg über „Teilen". Langes Drücken auf das App-Icon bietet „Artikel hinzufügen" für die zuletzt benutzte Liste an. Die Screenshots erzeugt `pnpm screenshots` aus der laufenden App; sie zeigen einen erfundenen englischen Haushalt (`scripts/demo-data.mjs`) statt echter Listen und dienen auch der README. Manifest und README sind englisch, die App selbst folgt der Gerätesprache.
 
 ## Bewusst nicht in v1
 
