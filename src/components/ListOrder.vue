@@ -1,0 +1,80 @@
+<script setup lang="ts">
+import { nextTick, ref } from 'vue';
+import { flip } from '../flip';
+import { t } from '../i18n';
+import UiIcon from './UiIcon.vue';
+
+// The lists in the order chosen for the overview. A row is moved by dragging its handle, or with the
+// arrow keys while the handle has the focus.
+const props = defineProps<{ lists: { id: string; name?: string | null }[] }>();
+const emit = defineEmits<{ order: [ids: string[]] }>();
+
+const box = ref<HTMLElement>();
+/** The row being dragged: where it started, where it would land, and how far the finger has moved. */
+const drag = ref<{ from: number; to: number; dy: number; height: number; start: number } | null>(null);
+
+function down(event: PointerEvent, index: number) {
+  const handle = event.currentTarget as HTMLElement;
+  handle.setPointerCapture(event.pointerId);
+  drag.value = { from: index, to: index, dy: 0, height: handle.closest<HTMLElement>('[data-id]')!.offsetHeight, start: event.clientY };
+}
+function move(event: PointerEvent) {
+  const d = drag.value;
+  if (!d) return;
+  d.dy = Math.min((props.lists.length - 1 - d.from) * d.height, Math.max(-d.from * d.height, event.clientY - d.start));
+  d.to = d.from + Math.round(d.dy / d.height);
+}
+function up() {
+  const d = drag.value;
+  if (d) place(d.from, d.to);
+}
+/** Where a row sits while another one is dragged past it. */
+function shift(index: number) {
+  const d = drag.value;
+  if (!d) return undefined;
+  if (index === d.from) return `translateY(${d.dy}px)`;
+  if (d.from < index && index <= d.to) return `translateY(${-d.height}px)`;
+  if (d.to <= index && index < d.from) return `translateY(${d.height}px)`;
+  return undefined;
+}
+
+/** Commits a move; the rows glide from where they are to their new places. */
+async function place(from: number, to: number) {
+  const ids = props.lists.map(l => l.id);
+  ids.splice(to, 0, ...ids.splice(from, 1));
+  if (!box.value) return;
+  await flip(box.value, () => { drag.value = null; if (to !== from) emit('order', ids); });
+}
+async function key(event: KeyboardEvent, index: number) {
+  const to = index + (event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0);
+  if (to === index || to < 0 || to >= props.lists.length) return;
+  event.preventDefault();
+  const id = props.lists[index]!.id;
+  await place(index, to);
+  await nextTick();
+  box.value?.querySelector<HTMLElement>(`[data-id="${id}"] button`)?.focus(); // the handle keeps the focus, to go on moving
+}
+</script>
+
+<template>
+  <div ref="box" class="order" :class="{ dragging: drag }">
+    <div v-for="(l, index) in lists" :key="l.id" class="line" :class="{ held: drag?.from === index }" :data-id="l.id" :style="{ transform: shift(index) }">
+      <span>{{ l.name }}</span>
+      <button :aria-label="t('moveList', l.name ?? '')" @pointerdown="down($event, index)" @pointermove="move" @pointerup="up" @pointercancel="up" @keydown="key($event, index)">
+        <UiIcon name="grip" />
+      </button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.line { position: relative; background: transparent; }
+/* rows make room smoothly; the held one follows the finger exactly */
+.dragging .line:not(.held) { transition: transform .24s cubic-bezier(.2, .9, .25, 1); }
+.held { z-index: 1; border-top-color: transparent; border-radius: var(--r-c); background: var(--solid); box-shadow: var(--shadow-pop); padding: 0 12px; margin: 0 -12px; }
+.held + .line { border-top-color: transparent; }
+.line span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; color: var(--ink3); cursor: grab; touch-action: none; }
+.held button { cursor: grabbing; color: var(--ink); }
+button svg { width: 22px; height: 22px; }
+</style>

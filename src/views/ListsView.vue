@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useLists } from '../api/lists';
+import { inOrder } from '../list-model';
 import { mainList, settings } from '../settings';
 import { t } from '../i18n';
 import AppHeader from '../components/AppHeader.vue';
@@ -9,7 +10,7 @@ import ListCard from '../components/ListCard.vue';
 import UiIcon from '../components/UiIcon.vue';
 
 const lists = useLists();
-const all = computed(() => lists.data.value ?? []);
+const all = computed(() => inOrder(lists.data.value ?? [], settings.listOrder));
 // The main list comes first (the one chosen in the settings, otherwise the one used last). How many lists
 // get a large card is a setting: all of them, only the main one, or none; the rest are compact rows.
 const ordered = computed(() => {

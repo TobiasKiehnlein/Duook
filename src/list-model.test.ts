@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { hueOfHex, hueOfLabel } from './categories';
-import { badge, groupOpen, isChecklist, joinText, recent, searchFoods, splitText, toEntry, type Item, type List } from './list-model';
+import { badge, groupOpen, inOrder, isChecklist, joinText, recent, searchFoods, splitText, toEntry, type Item, type List } from './list-model';
 
 const f = { decimal: ',', language: 'de' } as const;
 const item = (over: Partial<Item>): Item => ({ id: crypto.randomUUID(), quantity: 0, checked: false, note: '', display: '', ...over } as Item);
@@ -96,4 +96,10 @@ test('entries without a category join the list\'s own catch-all category', () =>
   expect(groups.map(g => [g.name, g.entries.map(e => e.name)])).toEqual([['Sonstiges', ['Plugh', 'Xyzzy']]]);
   // without such a category in Mealie they stay a group of their own
   expect(groupOpen({ ...list, labelSettings: [] } as unknown as List, f).map(g => g.key)).toEqual(['label:o', 'none']);
+});
+
+test('lists follow the chosen order; unknown ids are ignored and new lists come last', () => {
+  const lists = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+  expect(inOrder(lists, []).map(l => l.id)).toEqual(['a', 'b', 'c', 'd']);
+  expect(inOrder(lists, ['c', 'gone', 'a']).map(l => l.id)).toEqual(['c', 'a', 'b', 'd']);
 });

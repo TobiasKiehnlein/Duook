@@ -2,17 +2,20 @@
 import { goUp } from '../router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { PRESETS } from '../accents';
-import { watchEffect } from 'vue';
+import { computed, watchEffect } from 'vue';
 import { forgetLocalData, useLists, useSelf } from '../api/lists';
 import { t } from '../i18n';
 import { install } from '../install';
 import { session } from '../session';
+import { inOrder } from '../list-model';
 import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
+import ListOrder from '../components/ListOrder.vue';
 import UiIcon from '../components/UiIcon.vue';
 
 const self = useSelf();
 const lists = useLists();
+const ordered = computed(() => inOrder(lists.data.value ?? [], settings.listOrder));
 // a main list that no longer exists in Mealie is forgotten
 watchEffect(() => { if (lists.data.value && settings.primaryList && !lists.data.value.some(l => l.id === settings.primaryList)) settings.primaryList = ''; });
 const client = useQueryClient();
@@ -81,11 +84,18 @@ function signOut() {
           <button v-for="[value, label] in [['auto', t('auto')], [',', '1,5'], ['.', '1.5']] as const" :key="value" data-press :class="{ is: settings.decimal === value }" :aria-pressed="settings.decimal === value" @click="settings.decimal = value">{{ label }}</button>
         </div>
       </div>
+    </div>
+
+    <div class="card">
+      <template v-if="ordered.length > 1">
+        <p class="swl">{{ t('listOrder') }}</p>
+        <ListOrder :lists="ordered" @order="settings.listOrder = $event" />
+      </template>
       <label class="line">
         <span>{{ t('mainList') }}</span>
         <select v-model="settings.primaryList">
           <option value="">{{ t('lastUsed') }}</option>
-          <option v-for="l in lists.data.value" :key="l.id" :value="l.id">{{ l.name }}</option>
+          <option v-for="l in ordered" :key="l.id" :value="l.id">{{ l.name }}</option>
         </select>
         <UiIcon name="chevron" />
       </label>
@@ -102,7 +112,10 @@ function signOut() {
         <span>{{ t('openLast') }}</span>
         <input v-model="settings.openLastList" type="checkbox" class="tgl" role="switch" />
       </label>
-      <button v-if="install.ready" class="line" data-press @click="install.prompt()"><span>{{ t('installApp') }}</span><UiIcon name="chevron" /></button>
+    </div>
+
+    <div v-if="install.ready" class="card">
+      <button class="line" data-press @click="install.prompt()"><span>{{ t('installApp') }}</span><UiIcon name="chevron" /></button>
     </div>
     <p v-if="install.byHand" class="foot">{{ t('installApp') }}: {{ t('installIos') }}</p>
     <p class="foot">Duook {{ version }}</p>
@@ -122,6 +135,7 @@ const version = __APP_VERSION__;
 .line select { appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none; font: inherit; font-size: .9375rem; color: var(--ink2); text-align: right; direction: rtl; }
 .danger { color: var(--danger); font-weight: 500; }
 .swl { padding: 14px 0 10px; }
+.swl + .order { margin-top: -6px; border-bottom: 1px solid var(--hair); }
 .sws { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding-bottom: 14px; }
 .sw { width: 100%; max-width: 40px; aspect-ratio: 1; justify-self: center; border-radius: 50%; }
 .sw[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 3px; }

@@ -175,3 +175,9 @@ export function searchFoods(foods: Food[], text: string, limit = 11): Food[] {
  * circle to tick. Only a matter of looks; any list takes foods and free text alike.
  */
 export const isChecklist = (list: List) => list.listItems.length > 0 && list.listItems.every(i => !i.foodId);
+
+/** Lists in a chosen order of ids. Ids that no longer exist are ignored; lists without a place keep their order and come last. */
+export function inOrder<T extends { id: string }>(lists: T[], order: string[]): T[] {
+  const place = new Map(order.map((id, index) => [id, index]));
+  return [...lists].sort((a, b) => (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity) || lists.indexOf(a) - lists.indexOf(b));
+}
