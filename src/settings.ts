@@ -8,6 +8,8 @@ const defaults = {
   language: 'system' as 'system' | 'de' | 'en',
   decimal: 'auto' as 'auto' | ',' | '.',
   openLastList: true,
+  /** adding an entry returns to the list (handy for one thing on the phone) instead of staying to add more */
+  closeAfterAdd: false,
   /** the list that leads the overview and opens at start; empty means whichever was used last */
   primaryList: '',
   /** which lists get a large card on the overview; the others are compact rows */

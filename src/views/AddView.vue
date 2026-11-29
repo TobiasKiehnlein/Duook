@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { goUp } from '../router';
+import { goUp, router } from '../router';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useFoods, useListWrites, useLiveList, useUnits, type Food } from '../api/lists';
 import { CATEGORIES } from '../categories';
-import { ms } from '../flip';
+import { ms, wait } from '../flip';
+import { settings } from '../settings';
 import { useLongPress } from '../long-press';
 import { decimal, language, t } from '../i18n';
 import { lookup, normalize } from '../icons/names';
@@ -66,7 +67,19 @@ async function pick(face: Tile, el?: Element | null) {
   const existing = openOf(face);
   if (existing) return writes.remove(existing); // tapping something that is on the list takes it off again
   add(face);
+  if (settings.closeAfterAdd) { await wait(170); return leave(); } // long enough to see the tile answer the tap
   if (!props.category) { text.value = ''; await nextTick(); input.value?.focus(); }
+}
+
+/**
+ * Back to the list, for those who chose to return after adding. From a category page that is two steps
+ * back, past the add page it was opened from; where the history is not as expected, the list takes this page's place.
+ */
+function leave() {
+  const list = router.resolve({ name: 'list', params: { id: props.id } }).fullPath, addPage = router.resolve({ name: 'add', params: { id: props.id } }).fullPath;
+  if (history.state?.back === list) return router.back();
+  if (props.category && history.state?.back === addPage && history.state.position >= 2) return router.go(-2);
+  return router.replace(list);
 }
 
 // A long press (or right click) adds the tile and opens its details at once, to set quantity, unit or note
@@ -122,7 +135,7 @@ onBeforeUnmount(() => { viewport?.removeEventListener('resize', lift); viewport?
     </template>
   </main>
 
-  <ItemSheet v-if="detail && list" :item="detail" :list="list" @close="detailId = null" />
+  <ItemSheet v-if="detail && list" :item="detail" :list="list" @close="detailId = null; settings.closeAfterAdd && leave()" />
 
   <template v-if="!category">
     <div class="dock-fade" />

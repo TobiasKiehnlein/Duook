@@ -125,6 +125,10 @@ function signOut() {
         <span>{{ t('openLast') }}</span>
         <input v-model="settings.openLastList" type="checkbox" class="tgl" role="switch" />
       </label>
+      <label class="line">
+        <span>{{ t('closeAfterAdd') }}</span>
+        <input v-model="settings.closeAfterAdd" type="checkbox" class="tgl" role="switch" />
+      </label>
       <template v-if="ordered.length > 1">
         <p class="swl ruled">{{ t('listOrder') }}</p>
         <ListOrder :lists="ordered" @order="settings.listOrder = $event" />
