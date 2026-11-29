@@ -104,7 +104,7 @@ function grabDown(event: PointerEvent) {
 }
 function grabMove(event: PointerEvent) {
   if (!drag) return;
-  const dy = event.clientY - drag.from, y = dy > 0 ? dy : dy * .2; // pulling upwards gives only a little
+  const dy = event.clientY - drag.from, y = dy > 0 ? dy : Math.max(dy * .2, -innerHeight * .25); // pulling upwards gives only a little, and never more than lies below the edge
   drag.speed = drag.speed * .5 + ((y - drag.y) / Math.max(1, event.timeStamp - drag.at)) * .5;
   drag.y = y; drag.at = event.timeStamp;
   place(y);
@@ -196,9 +196,10 @@ onBeforeUnmount(() => removeEventListener('keydown', onKey));
 <style scoped>
 .veil { position: fixed; inset: 0; z-index: 20; background: var(--dim); animation: fade .25s ease-out; }
 .sheet {
-  /* 40px of the sheet lie below the screen edge, so springing back past its place opens no gap */
-  position: fixed; z-index: 21; left: 0; right: 0; bottom: -40px; max-width: 480px; max-height: calc(88dvh + 40px); overflow-y: auto; margin: 0 auto;
-  padding: 0 20px calc(62px + env(safe-area-inset-bottom)); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sheet);
+  /* part of the sheet lies below the screen edge, so pulling it up or springing back past its place shows no lower edge */
+  --under: 30dvh;
+  position: fixed; z-index: 21; left: 0; right: 0; bottom: calc(-1 * var(--under)); max-width: 480px; max-height: calc(88dvh + var(--under)); overflow-y: auto; margin: 0 auto;
+  padding: 0 20px calc(22px + var(--under) + env(safe-area-inset-bottom)); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sheet);
   border-top: 1px solid var(--tile-brd); box-shadow: var(--shadow-pop); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
   animation: rise .34s cubic-bezier(.2, .9, .25, 1);
 }
