@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
   // MEALIE_URL in .env.local points the dev server's /api at a real Mealie, as the container does in production.
   const { MEALIE_URL } = loadEnv(mode, '.', '');
   return {
+    define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0') },
     plugins: [
       vue(),
       VitePWA({

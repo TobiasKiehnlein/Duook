@@ -10,6 +10,7 @@ export const router = createRouter({
     { path: '/', name: 'lists', component: () => import('./views/ListsView.vue') },
     { path: '/list/:id', name: 'list', props: true, component: () => import('./views/ListView.vue') },
     { path: '/list/:id/add/:category?', name: 'add', props: true, component: () => import('./views/AddView.vue') },
+    { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.vue') },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
   scrollBehavior: () => ({ top: 0 }),
