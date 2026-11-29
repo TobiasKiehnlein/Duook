@@ -16,6 +16,8 @@ const defaults = {
   raisedTiles: false,
   /** "recently used" below a list is unfolded; folded away it stays out of sight while shopping */
   recentOpen: true,
+  /** a list shows its categories as headings; without them it is one run of entries in the same order and colours */
+  categoryHeadings: true,
   /** the invitation to install the app was put aside on this device */
   installDismissed: false,
   lastList: '',

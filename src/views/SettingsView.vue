@@ -63,6 +63,10 @@ function signOut() {
         <input v-model="settings.raisedTiles" type="checkbox" class="tgl" role="switch" />
       </label>
       <label class="line">
+        <span>{{ t('categoryHeadings') }}</span>
+        <input v-model="settings.categoryHeadings" type="checkbox" class="tgl" role="switch" />
+      </label>
+      <label class="line">
         <span>{{ t('language') }}</span>
         <select v-model="settings.language">
           <option value="system">{{ t('likeDevice') }}</option>

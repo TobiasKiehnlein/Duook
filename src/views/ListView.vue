@@ -91,6 +91,12 @@ function clearDone() {
   menu.value = false;
 }
 
+// Without category headings the list is one run of entries, in the same order and colours.
+const shown = computed(() => (settings.categoryHeadings ? groups.value : open.value ? [{ key: 'all', name: '', hue: null, entries: groups.value.flatMap(g => g.entries) }] : []));
+async function toggleHeadings() {
+  if (box.value) await flip(box.value, () => { settings.categoryHeadings = !settings.categoryHeadings; });
+}
+
 async function toggleView() {
   if (!box.value) return;
   await flip(box.value, () => { settings.views[props.id] = view.value === 'grid' ? 'rows' : 'grid'; });
@@ -103,6 +109,9 @@ async function toggleView() {
     <template #start>
       <button class="ib" data-press :aria-label="t('back')" @click="goUp({ name: 'lists' })"><UiIcon name="back" /></button>
     </template>
+    <button class="ib" :class="{ off: !settings.categoryHeadings }" data-press :aria-label="t('categoryHeadings')" :aria-pressed="settings.categoryHeadings" @click="toggleHeadings">
+      <UiIcon name="headings" />
+    </button>
     <button class="ib" data-press :aria-label="view === 'grid' ? t('showAsRows') : t('showAsTiles')" @click="toggleView">
       <UiIcon :name="view === 'grid' ? 'rows' : 'grid'" />
     </button>
@@ -118,8 +127,8 @@ async function toggleView() {
 
   <main v-if="list" ref="box" class="page docked" @click="tap" v-on="press.on">
     <InstallCard style="margin: 10px 0 0" />
-    <template v-for="group in groups" :key="group.key">
-      <h2 v-if="group.name || groups.length > 1" class="cat" :style="{ '--h': group.hue ?? 0 }">
+    <template v-for="group in shown" :key="group.key">
+      <h2 v-if="settings.categoryHeadings && (group.name || groups.length > 1)" class="cat" :style="{ '--h': group.hue ?? 0 }">
         <i v-if="group.hue !== null" />{{ group.name || t('other') }}
       </h2>
       <div v-else style="height: 8px" />
@@ -165,6 +174,9 @@ async function toggleView() {
 </template>
 
 <style scoped>
+/* a switch in the header that is off */
+.ib.off { color: var(--ink3); opacity: .6; }
+.ib { transition: color .3s, opacity .3s; }
 .menu-veil { position: fixed; inset: 0; z-index: 14; }
 .pop {
   position: fixed; z-index: 15; top: calc(66px + env(safe-area-inset-top)); right: max(14px, calc((100vw - 720px) / 2 + 14px)); width: 252px; padding: 6px 18px;
