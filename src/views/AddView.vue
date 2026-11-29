@@ -6,7 +6,7 @@ import { CATEGORIES } from '../categories';
 import { ms } from '../flip';
 import { decimal, language, t } from '../i18n';
 import { lookup, normalize } from '../icons/names';
-import { catalog, foodFace, formatNumber, listType, searchFoods, type Face } from '../list-model';
+import { badge, catalog, foodFace, listType, searchFoods, type Face, type Item } from '../list-model';
 import { parseEntry } from '../parse-entry';
 import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
@@ -37,14 +37,15 @@ const results = computed<Tile[]>(() => {
   const matches = textOnly.value ? [] : searchFoods(foods.data.value ?? [], name);
   const exact = matches.find(f => [f.name, f.pluralName ?? ''].some(n => normalize(n) === normalize(name)));
   const guess = lookup(name);
-  // the typed quantity already shows on the first tile
-  const unit = units.data.value?.find(u => u.id === parsed.value.unitId);
-  const qty = parsed.value.quantity ? `${formatNumber(parsed.value.quantity, decimal.value)}${unit ? ` ${unit.abbreviation || unit.name}` : ''}` : '';
-  const typed: Tile = exact ? { ...foodFace(exact), qty } : {
+  // every tile previews what a tap on it adds: the typed quantity and note go with whichever one is picked
+  const unit = units.data.value?.find(u => u.id === parsed.value.unitId) ?? null;
+  const qty = badge({ quantity: parsed.value.quantity, unit } as unknown as Item, decimal.value);
+  const note = parsed.value.note;
+  const typed: Tile = exact ? { ...foodFace(exact), qty, note } : {
     id: 'new', name, icon: guess?.icon, letter: name.charAt(0).toUpperCase(), hue: guess ? CATEGORIES[guess.category].hue : null,
-    qty, note: textOnly.value ? '' : t('createNew'), fresh: true,
+    qty, note: textOnly.value ? note : note ? `${t('isNew')}, ${note}` : t('createNew'), fresh: true,
   };
-  return [typed, ...matches.filter(f => f !== exact).map(foodFace)];
+  return [typed, ...matches.filter(f => f !== exact).map(f => ({ ...foodFace(f), qty, note }))];
 });
 
 const groups = computed(() => catalog(foods.data.value ?? [], language.value));
