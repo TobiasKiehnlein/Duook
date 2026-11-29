@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useLists } from '../api/lists';
-import { mainList } from '../settings';
+import { mainList, settings } from '../settings';
 import { t } from '../i18n';
 import AppHeader from '../components/AppHeader.vue';
 import InstallCard from '../components/InstallCard.vue';
@@ -10,9 +10,14 @@ import UiIcon from '../components/UiIcon.vue';
 
 const lists = useLists();
 const all = computed(() => lists.data.value ?? []);
-// The main list leads (the one chosen in the settings, otherwise the one used last); the others follow as compact rows.
-const lead = computed(() => all.value.find(l => l.id === mainList()) ?? all.value[0]);
-const rest = computed(() => all.value.filter(l => l.id !== lead.value?.id));
+// The main list comes first (the one chosen in the settings, otherwise the one used last). How many lists
+// get a large card is a setting: all of them, only the main one, or none; the rest are compact rows.
+const ordered = computed(() => {
+  const main = all.value.find(l => l.id === mainList()) ?? all.value[0];
+  return main ? [main, ...all.value.filter(l => l !== main)] : [];
+});
+const big = computed(() => ordered.value.slice(0, settings.bigCards === 'all' ? ordered.value.length : settings.bigCards === 'main' ? 1 : 0));
+const rows = computed(() => ordered.value.slice(big.value.length));
 </script>
 
 <template>
@@ -21,9 +26,9 @@ const rest = computed(() => all.value.filter(l => l.id !== lead.value?.id));
   </AppHeader>
   <main class="page">
     <div style="height: 10px" />
-    <ListCard v-if="lead" :id="lead.id" :name="lead.name ?? ''" lead />
-    <div v-if="rest.length" class="card">
-      <ListCard v-for="l in rest" :id="l.id" :key="l.id" :name="l.name ?? ''" />
+    <ListCard v-for="l in big" :id="l.id" :key="l.id" :name="l.name ?? ''" lead />
+    <div v-if="rows.length" class="card">
+      <ListCard v-for="l in rows" :id="l.id" :key="l.id" :name="l.name ?? ''" />
     </div>
     <p v-if="lists.isSuccess.value && !all.length" class="note">{{ t('noLists') }}</p>
 

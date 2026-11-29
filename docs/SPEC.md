@@ -28,7 +28,7 @@ Auslöser waren die Schwächen der bisher genutzten Einkaufslisten-App: schwache
 
 ## Funktionen in v1
 
-**Listenübersicht.** Die Hauptliste groß, die übrigen als Zeilen mit Vorschau und Anzahl offener Einträge. Hauptliste ist die in den Einstellungen gewählte Liste, ohne Wahl die zuletzt benutzte; die Wahl gilt pro Gerät. Beim Start öffnet die App wahlweise direkt die Hauptliste, und der Kurzbefehl „Artikel hinzufügen" am App-Icon führt in sie.
+**Listenübersicht.** Die Hauptliste steht oben. Listen erscheinen als große Karte mit Icons oder als Zeile mit Vorschau und Anzahl offener Einträge; einstellbar ist, ob alle Listen, nur die Hauptliste (Voreinstellung) oder keine eine große Karte bekommt. Hauptliste ist die in den Einstellungen gewählte Liste, ohne Wahl die zuletzt benutzte; die Wahl gilt pro Gerät. Beim Start öffnet die App wahlweise direkt die Hauptliste, und der Kurzbefehl „Artikel hinzufügen" am App-Icon führt in sie.
 
 **Liste.** Offene Einträge nach Kategorie gruppiert, in der Reihenfolge, die in Mealie für die Liste festgelegt ist. Darunter „Zuletzt verwendet". Die Ansicht lässt sich pro Liste mit einem Tipp zwischen Kacheln und Zeilen umschalten; das Gerät merkt sich die Wahl. Standard: Kacheln; eine Liste ganz ohne Lebensmittel (Baumarkt, Drogerie) beginnt als Zeilen mit Kreis zum Abhaken.
 

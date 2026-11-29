@@ -10,6 +10,8 @@ const defaults = {
   openLastList: true,
   /** the list that leads the overview and opens at start; empty means whichever was used last */
   primaryList: '',
+  /** which lists get a large card on the overview; the others are compact rows */
+  bigCards: 'main' as 'all' | 'main' | 'none',
   /** the invitation to install the app was put aside on this device */
   installDismissed: false,
   lastList: '',

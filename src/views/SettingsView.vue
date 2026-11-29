@@ -82,6 +82,15 @@ function signOut() {
         <UiIcon name="chevron" />
       </label>
       <label class="line">
+        <span>{{ t('bigCards') }}</span>
+        <select v-model="settings.bigCards">
+          <option value="all">{{ t('bigAll') }}</option>
+          <option value="main">{{ t('bigMain') }}</option>
+          <option value="none">{{ t('bigNone') }}</option>
+        </select>
+        <UiIcon name="chevron" />
+      </label>
+      <label class="line">
         <span>{{ t('openLast') }}</span>
         <input v-model="settings.openLastList" type="checkbox" class="tgl" role="switch" />
       </label>
