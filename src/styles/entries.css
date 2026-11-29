@@ -4,9 +4,20 @@
 .cat { display: flex; align-items: center; gap: 8px; font-size: .875rem; font-weight: 600; margin: 22px 4px 10px; }
 .cat i { width: 9px; height: 9px; border-radius: 50%; background: oklch(var(--dot-l) .15 var(--h)); }
 /* "Recently used" is not one more category but the other half of the page: more room above it, a quieter
-   label, and a rule running from the label to the edge. */
-.cat.past { gap: 14px; margin-top: 40px; margin-bottom: 14px; font-weight: 500; color: var(--ink2); }
-.cat.past::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
+   label with the number of entries, a rule running to the edge. The label folds the section away. */
+.past { margin: 26px 0 0; font-size: .875rem; }
+.past button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 4px; font-weight: 500; color: var(--ink2); text-align: left; }
+.past em { font-style: normal; font-family: var(--num); font-weight: 600; color: var(--ink3); animation: pop .32s cubic-bezier(.3, 1.55, .5, 1); }
+.past i { flex: 1; height: 1px; background: var(--hair); }
+.past svg { flex: none; width: 18px; height: 18px; color: var(--ink3); transition: transform .42s cubic-bezier(.3, 1.35, .5, 1); }
+.past [aria-expanded="false"] svg { transform: rotate(-90deg); }
+/* Folding: the row of a one-row grid shrinks to nothing, which needs no measured height. The clipping box
+   reaches a little past the sides and the content has room on top, so the badges on the tiles' corners stay whole. */
+.fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .44s cubic-bezier(.2, .9, .25, 1); }
+.fold.shut { grid-template-rows: 0fr; }
+.fold > div { min-height: 0; overflow: hidden; margin: 0 -8px; padding: 0 8px; }
+.folded { padding: 10px 0 2px; transition: transform .44s cubic-bezier(.2, .9, .25, 1); }
+.fold.shut .folded { transform: translateY(-14px); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 
 .tile {

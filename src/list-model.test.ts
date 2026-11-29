@@ -88,3 +88,12 @@ test('foods are found by their aliases too', () => {
   expect(searchFoods(foods, 'möhre').map(f => f.name)).toEqual(['Karotte']);
   expect(searchFoods(foods, 'moh').map(f => f.name)).toEqual(['Mohn', 'Karotte']);
 });
+
+test('entries without a category join the list\'s own catch-all category', () => {
+  const other = { id: 'o', name: 'Sonstiges', color: '#8E9399' };
+  const list = { labelSettings: [{ labelId: 'o', position: 0, label: other }], listItems: [item({ note: 'Xyzzy' }), item({ note: 'Plugh', label: other as Item['label'], labelId: 'o' })] } as unknown as List;
+  const groups = groupOpen(list, f);
+  expect(groups.map(g => [g.name, g.entries.map(e => e.name)])).toEqual([['Sonstiges', ['Plugh', 'Xyzzy']]]);
+  // without such a category in Mealie they stay a group of their own
+  expect(groupOpen({ ...list, labelSettings: [] } as unknown as List, f).map(g => g.key)).toEqual(['label:o', 'none']);
+});

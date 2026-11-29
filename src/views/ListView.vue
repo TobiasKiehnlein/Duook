@@ -72,6 +72,8 @@ async function tap(event: MouseEvent) {
     moving.value = { id, state: 'stamped' };
     await el.animate([{ transform: 'scale(1)' }, { transform: `scale(${view.value === 'grid' ? .92 : .975})`, offset: .45 }, { transform: 'scale(1)' }], { duration: ms(240), easing: 'ease-out' }).finished;
     await wait(150);
+    // with "recently used" folded away there is no place to glide to: the entry bows out where it is
+    if (!settings.recentOpen) await el.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.84)' }], { duration: ms(220), easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }).finished;
     await flip(box.value, () => { moving.value = { id, state: 'was-open' }; setChecked(item, true); }, id);
   } else {
     navigator.vibrate?.(5);
@@ -132,11 +134,24 @@ async function toggleView() {
     </div>
 
     <template v-if="done.length">
-      <h2 class="cat past">{{ t('recentlyUsed') }}</h2>
-      <div :class="view === 'grid' ? 'grid' : 'card rows quiet'">
-        <component :is="Entry" v-for="entry in shownDone" :key="entry.id" :entry="entry" quiet :state="stateOf(entry.id)" :checklist="checklist" />
+      <h2 class="past">
+        <button data-press :aria-expanded="settings.recentOpen" @click.stop="settings.recentOpen = !settings.recentOpen">
+          <span>{{ t('recentlyUsed') }}</span>
+          <em :key="done.length">{{ done.length }}</em>
+          <i />
+          <UiIcon name="down" :weight="2.2" />
+        </button>
+      </h2>
+      <div class="fold" :class="{ shut: !settings.recentOpen }">
+        <div :inert="!settings.recentOpen">
+          <div class="folded">
+            <div :class="view === 'grid' ? 'grid' : 'card rows quiet'">
+              <component :is="Entry" v-for="entry in shownDone" :key="entry.id" :entry="entry" quiet :state="stateOf(entry.id)" :checklist="checklist" />
+            </div>
+            <button v-if="done.length > shownDone.length" class="more" data-press @click.stop="showAll = true">{{ t('showMore') }}</button>
+          </div>
+        </div>
       </div>
-      <button v-if="done.length > shownDone.length" class="more" data-press @click.stop="showAll = true">{{ t('showMore') }}</button>
     </template>
   </main>
 

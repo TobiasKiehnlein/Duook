@@ -14,6 +14,8 @@ const defaults = {
   bigCards: 'main' as 'all' | 'main' | 'none',
   /** tiles and cards set themselves apart from the background more strongly */
   raisedTiles: false,
+  /** "recently used" below a list is unfolded; folded away it stays out of sight while shopping */
+  recentOpen: true,
   /** the invitation to install the app was put aside on this device */
   installDismissed: false,
   lastList: '',

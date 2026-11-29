@@ -79,12 +79,14 @@ export function groupOpen(list: List, f: Format): Group[] {
     const current = labelByCategory.get(cat);
     if (!current || rankIn(cat, s.label.name) < rankIn(cat, current.name)) labelByCategory.set(cat, s.label);
   }
+  const catchAll = list.labelSettings.map(s => s.label).find(l => ['sonstiges', 'other', 'andere', 'miscellaneous', 'misc'].includes(l.name.trim().toLowerCase()));
   const groups = new Map<string, Group & { rank: number }>();
   for (const item of list.listItems) {
     if (item.checked) continue;
     const entry = toEntry(item, f);
     const guess = lookup(item.food?.name ?? entry.name)?.category;
-    const label = item.label ?? item.food?.label ?? (guess ? labelByCategory.get(guess) : undefined) ?? null;
+    // what has no category of its own joins Mealie's catch-all category, if the list has one, instead of forming a second "Sonstiges"
+    const label = item.label ?? item.food?.label ?? (guess ? labelByCategory.get(guess) : catchAll) ?? null;
     let key: string, name: string, hue: number | null, rank: number;
     if (label) { key = `label:${label.id}`; name = label.name; hue = hueOfLabel(label); rank = order.get(label.id) ?? 1000; }
     else if (guess) { key = `cat:${guess}`; name = CATEGORIES[guess][f.language]; hue = CATEGORIES[guess].hue; rank = 1500; }
