@@ -130,6 +130,8 @@
 /* The floating input bar */
 .page.docked { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
 .dock-fade { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; height: calc(118px + env(safe-area-inset-bottom) + var(--kb, 0px)); pointer-events: none; background: linear-gradient(transparent, var(--app-base) 72%); }
+/* In the Android app the background runs to the edge and nothing is painted over it: entries passing under the input bar blur away instead. */
+:root[data-native] .dock-fade { background: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%); }
 .dock {
   position: fixed; z-index: 9; left: max(18px, calc((100vw - 720px) / 2 + 18px)); right: max(18px, calc((100vw - 720px) / 2 + 18px));
   bottom: calc(24px + env(safe-area-inset-bottom) + var(--kb, 0px)); height: 60px; display: flex; align-items: center; padding: 0 7px 0 24px;
