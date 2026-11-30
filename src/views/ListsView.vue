@@ -23,6 +23,12 @@ const ordered = computed(() => {
 const big = computed(() => ordered.value.slice(0, settings.bigCards === 'all' ? ordered.value.length : settings.bigCards === 'main' ? 1 : 0));
 const rows = computed(() => ordered.value.slice(big.value.length));
 const indent = computed(() => rows.value.some(l => iconOf(l)));
+
+/** The demo: back to the household as it was invented. The settings stay. */
+function startOver() {
+  for (const key of ['duook.demo', 'duook.cache', 'duook.queue']) localStorage.removeItem(key);
+  location.reload();
+}
 </script>
 
 <template>
@@ -40,7 +46,10 @@ const indent = computed(() => rows.value.some(l => iconOf(l)));
     <section v-if="demo" class="card about">
       <strong>{{ t('demoTitle') }}</strong>
       <p>{{ t('demoText') }}</p>
-      <a class="more" data-press href="https://github.com/TobiasKiehnlein/Duook#run-it">{{ t('demoMore') }}</a>
+      <div>
+        <button data-press @click="startOver">{{ t('demoReset') }}</button>
+        <a data-press href="https://github.com/TobiasKiehnlein/Duook#run-it">{{ t('demoMore') }}</a>
+      </div>
     </section>
     <InstallCard />
   </main>
@@ -48,9 +57,11 @@ const indent = computed(() => rows.value.some(l => iconOf(l)));
 
 <style scoped>
 .note { margin: 28px 20px; text-wrap: balance; }
-.about { padding: 18px 18px 6px; }
+.about { padding: 18px 18px 8px; }
 .about strong { display: block; font-weight: 600; }
 .about p { font-size: .9375rem; color: var(--ink2); margin-top: 4px; }
-.about .more { justify-items: end; margin: 0; text-decoration: none; }
+.about div { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 20px; margin-top: 6px; }
+.about button, .about a { display: grid; place-items: center; min-height: 46px; font-size: .9375rem; font-weight: 600; color: var(--accent-ink); text-decoration: none; }
+.about button { color: var(--ink2); }
 </style>
 

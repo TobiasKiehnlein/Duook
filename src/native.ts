@@ -4,7 +4,7 @@ import { App } from '@capacitor/app';
 /** Running as the Android app (Capacitor) rather than in a browser. */
 export const native = Capacitor.isNativePlatform();
 
-/** Built as the public demo (`--mode demo`): nobody signs in, the server it runs on does (worker/index.js). */
+/** Built as the public demo (`--mode demo`): nobody signs in, and an invented household stands in for Mealie (src/demo.ts). */
 export const demo = import.meta.env.MODE === 'demo';
 
 /** Where the identity provider sends the app back to; registered for the app in AndroidManifest.xml. */

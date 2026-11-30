@@ -131,7 +131,7 @@ Other scripts:
 
 - `pnpm gen:api` regenerates the API types from a Mealie's OpenAPI description.
 - `pnpm icons` builds the icon sprite; it also runs before `dev`, `build` and `test`. Your own icons go into `src/icons/custom/`.
-- `pnpm screenshots` retakes the pictures above from the running dev server. It answers the app's requests from `scripts/demo-data.mjs`, so it needs no Mealie.
+- `pnpm screenshots` retakes the pictures above from the running dev server. It answers the app's requests from `src/demo.ts`, so it needs no Mealie.
 - `pnpm app-icons` redraws the app icon in all its sizes.
 
 To work on the Android app with the dev server's live reload, forward the port to the phone and sync with its address: `adb reverse tcp:5173 tcp:5173`, then `CAP_DEV_SERVER=http://localhost:5173 pnpm exec cap sync android` and build as above. Sync again without the variable before building an app that stands on its own.
@@ -142,7 +142,7 @@ Pushing a tag `v*` builds the container image and publishes it to the GitHub Con
 keytool -genkeypair -keystore duook-release.p12 -storetype PKCS12 -alias duook -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Duook"
 ```
 
-The repository also holds a public demo for Cloudflare Workers: the web app built with `pnpm build:demo`, served by the Worker in `worker/`, which answers `/api` from Mealie's public demo instance, signed in as that demo's own account. Visitors share its lists and cannot point it at another Mealie. Try it locally with `pnpm dlx wrangler dev`, publish it with `pnpm dlx wrangler deploy` (the address is set in `wrangler.toml`).
+The repository also holds a public demo, meant for duook.app: the web app built with `pnpm build:demo`. It needs no Mealie and no server. Nobody signs in, and the app answers its own requests in the browser from an invented household (`src/demo.ts`), keeping each visitor's changes on their device. Try it locally with `pnpm dlx wrangler dev`, publish it as static files on Cloudflare with `pnpm dlx wrangler deploy` (the address is set in `wrangler.toml`).
 
 What the app is meant to do, and why, is written down in [docs/SPEC.md](docs/SPEC.md) (in German). The original design reference is [design/prototype](design/prototype).
 

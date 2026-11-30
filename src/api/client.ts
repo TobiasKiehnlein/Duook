@@ -16,10 +16,18 @@ const direct: typeof fetch = async (input, init) => {
   return new Response([204, 205, 304].includes(response.status) ? null : response.body, { status: response.status, statusText: response.statusText, headers });
 };
 
+/** The public demo has no Mealie at all: its requests are answered in the browser, from an invented household. */
+const invented: typeof fetch = async input => {
+  const { answer } = await import('../demo');
+  const request = input as Request;
+  const body = answer(new URL(request.url).pathname, request.method, request.method === 'GET' ? undefined : await request.json().catch(() => undefined));
+  return new Response(JSON.stringify(body ?? { detail: 'Not found' }), { status: body ? 200 : 404, headers: { 'Content-Type': 'application/json' } });
+};
+
 function connect() {
   // In the browser, same origin: the container (or the dev server) forwards /api to Mealie.
   // The app has no such server and talks to the Mealie entered at setup.
-  const client = createClient<paths>({ baseUrl: native ? session.server : '/', fetch: native ? direct : undefined });
+  const client = createClient<paths>({ baseUrl: native ? session.server : '/', fetch: import.meta.env.MODE === 'demo' ? invented : native ? direct : undefined });
   client.use({
   onRequest({ request }) {
     if (session.token && !request.headers.has('Authorization')) request.headers.set('Authorization', `Bearer ${session.token}`);

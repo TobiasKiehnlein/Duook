@@ -1,6 +1,6 @@
 // Takes the pictures for the README and for Chrome's install dialog (public/screenshots, listed in vite.config.ts).
 // It drives a headless Chrome through the app as served by `pnpm dev`. The app never reaches a Mealie here:
-// every request to /api is answered from scripts/demo-data.mjs, an invented household in English.
+// every request to /api is answered from src/demo.ts, an invented household in English.
 //
 //   node scripts/screenshots.mjs [address of the dev server]
 //   SHOT_TEXT="what to type on the add page"  CHROME=/path/to/chrome
@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { answer } from './demo-data.mjs';
+import { answer } from '../src/demo.ts';
 
 const base = (process.argv[2] ?? 'http://localhost:5173').replace(/\/$/, '');
 const typed = process.env.SHOT_TEXT ?? 'Milk, 2 l';
