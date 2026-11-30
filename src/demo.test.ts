@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { answer } from './demo';
 
 type Entry = { id: string; checked: boolean; note: string; food: { name: string } | null; unit: { name: string } | null };
@@ -18,4 +18,15 @@ test('the invented household takes an entry, a change and a removal like Mealie 
   expect(answer('/api/households/shopping/items/new')).toBeUndefined();
   expect(answer('/api/households/shopping/items/new', 'PUT', { id: 'new', shoppingListId: 'weekly' })).toBeUndefined();
   expect(entries()).toHaveLength(before);
+});
+
+test('a household made while the app speaks German is in German, with the same ids', async () => {
+  vi.resetModules();
+  const fresh = await import('./demo');
+  const lists = fresh.answer('/api/households/shopping/lists', 'GET', undefined, true) as { items: { id: string; name: string }[] };
+  expect(lists.items.map(l => l.name)).toEqual(['Wocheneinkauf', 'Baumarkt', 'Geburtstagsfeier']);
+  const weekly = fresh.answer('/api/households/shopping/lists/weekly') as { listItems: { note: string; food: { id: string; name: string; label: { name: string } } | null; unit: { pluralName: string } | null }[] };
+  expect(weekly.listItems[2]).toMatchObject({ note: 'reif', food: { id: 'food-Tomato', name: 'Tomate', label: { name: 'Obst & Gemüse' } }, unit: { pluralName: 'Gramm' } });
+  // made once, it keeps its language whatever later calls say
+  expect((fresh.answer('/api/users/self', 'GET', undefined, false) as { fullName: string }).fullName).toBe('Alex Beispiel');
 });

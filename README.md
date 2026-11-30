@@ -142,7 +142,7 @@ Pushing a tag `v*` builds the container image and publishes it to the GitHub Con
 keytool -genkeypair -keystore duook-release.p12 -storetype PKCS12 -alias duook -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Duook"
 ```
 
-The repository also holds a public demo, meant for duook.app: the web app built with `pnpm build:demo`. It needs no Mealie and no server. Nobody signs in, and the app answers its own requests in the browser from an invented household (`src/demo.ts`), keeping each visitor's changes on their device. Try it locally with `pnpm dlx wrangler dev`, publish it as static files on Cloudflare with `pnpm dlx wrangler deploy` (the address is set in `wrangler.toml`).
+The repository also holds a public demo, meant for duook.app: the web app built with `pnpm build:demo`. It needs no Mealie and no server. Nobody signs in, and the app answers its own requests in the browser from an invented household (`src/demo.ts`), made up in German or English after the language the app speaks at that moment, and keeps each visitor's changes on their device. Try it locally with `pnpm dlx wrangler dev`. A version tag publishes it as static files on Cloudflare Workers (name and address are in `wrangler.toml`); for that the repository needs the secrets `CLOUDFLARE_API_TOKEN`, a token allowed to edit Workers, and `CLOUDFLARE_ACCOUNT_ID`.
 
 What the app is meant to do, and why, is written down in [docs/SPEC.md](docs/SPEC.md) (in German). The original design reference is [design/prototype](design/prototype).
 

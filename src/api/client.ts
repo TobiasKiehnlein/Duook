@@ -16,11 +16,13 @@ const direct: typeof fetch = async (input, init) => {
   return new Response([204, 205, 304].includes(response.status) ? null : response.body, { status: response.status, statusText: response.statusText, headers });
 };
 
-/** The public demo has no Mealie at all: its requests are answered in the browser, from an invented household. */
+/** The public demo has no Mealie at all: its requests are answered in the browser, from an invented household
+ *  that is made up in the language the app speaks at that moment. */
 const invented: typeof fetch = async input => {
-  const { answer } = await import('../demo');
+  // loaded here, not at the top: the texts module reads the settings, which a test of this file has none of
+  const [{ answer }, { language }] = await Promise.all([import('../demo'), import('../i18n')]);
   const request = input as Request;
-  const body = answer(new URL(request.url).pathname, request.method, request.method === 'GET' ? undefined : await request.json().catch(() => undefined));
+  const body = answer(new URL(request.url).pathname, request.method, request.method === 'GET' ? undefined : await request.json().catch(() => undefined), language.value === 'de');
   return new Response(JSON.stringify(body ?? { detail: 'Not found' }), { status: body ? 200 : 404, headers: { 'Content-Type': 'application/json' } });
 };
 
