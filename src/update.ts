@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
 // Updating the Android app from its releases on GitHub. Only that app needs it: the web app updates itself,
-// and an app on iOS cannot install anything. GitHub is asked once at every start of that app (UpdatePrompt.vue) and when someone taps "Check for updates".
+// and an app on iOS cannot install anything. GitHub is asked once at every start of that app (UpdatePrompt.vue, a setting switches that off) and when someone taps "Check for updates".
 const RELEASES = (import.meta.env.DEV && (import.meta.env.VITE_RELEASES_URL as string | undefined)) || 'https://api.github.com/repos/TobiasKiehnlein/Duook/releases/latest';
 
 const Updater = registerPlugin<{

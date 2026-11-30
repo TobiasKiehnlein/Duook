@@ -4,8 +4,8 @@ import { t } from '../i18n';
 import { settings } from '../settings';
 import { install, latestRelease, newer } from '../update';
 
-// The Android app looks for a newer release once when it starts, and asks before it does anything. It only speaks
-// up when there is one: no connection, no answer and "up to date" all pass in silence.
+// The Android app looks for a newer release once when it starts, unless that is switched off in the settings, and asks
+// before it does anything. It only speaks up when there is one: no connection, no answer and "up to date" all pass in silence.
 const current = __APP_VERSION__;
 const found = ref<{ version: string; url: string } | null>(null);
 /** how far the download is; null while nothing is loading */
@@ -26,6 +26,7 @@ async function update() {
 const onBack = (e: Event) => { if (found.value) { e.preventDefault(); later(); } };
 onMounted(async () => {
   addEventListener('duook:back', onBack);
+  if (!settings.checkUpdatesAtStart) return;
   const release = await latestRelease().catch(() => null);
   if (release && newer(release.version, current) && release.version !== settings.skippedUpdate) found.value = release;
 });

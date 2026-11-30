@@ -157,6 +157,10 @@ async function signOut() {
       </div>
       <button v-if="install.ready" class="line" data-press @click="install.prompt()"><span>{{ t('installApp') }}</span><UiIcon name="chevron" /></button>
       <template v-if="updatable">
+        <label class="line">
+          <span>{{ t('checkUpdatesAtStart') }}</span>
+          <input v-model="settings.checkUpdatesAtStart" type="checkbox" class="tgl" role="switch" />
+        </label>
         <button class="line" data-press :disabled="update.busy" @click="checkUpdates"><span>{{ t('checkUpdates') }}</span><em>{{ update.status ? t(update.status) : update.found ? update.found.version : '' }}</em></button>
         <button v-if="update.found" class="line go" data-press :disabled="update.busy" @click="loadUpdate"><span>{{ t('installVersion', update.found.version) }}</span><em v-if="update.busy && update.percent >= 0">{{ update.percent }} %</em><UiIcon v-else name="chevron" /></button>
       </template>
