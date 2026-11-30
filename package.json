@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
+    "build:demo": "node scripts/build-icons.mjs && vue-tsc --noEmit && vite build --mode demo",
     "build:app": "node scripts/build-icons.mjs && vue-tsc --noEmit && vite build --mode app && rm -rf dist/screenshots && cap sync android",
     "test": "vitest run",
     "gen:api": "openapi-typescript ${MEALIE_URL:-http://localhost:9000}/openapi.json -o src/api/schema.d.ts",

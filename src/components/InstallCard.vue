@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { install } from '../install';
 import { t } from '../i18n';
+import { demo } from '../native';
 import { settings } from '../settings';
 
-// The invitation to install the app. Shown in the browser only, until it is accepted or put aside.
+// The invitation to install the app. Shown in the browser only, until it is accepted or put aside; never in the demo.
 </script>
 
 <template>
-  <section v-if="(install.ready || install.byHand) && !settings.installDismissed" class="card inst">
+  <section v-if="!demo && (install.ready || install.byHand) && !settings.installDismissed" class="card inst">
     <strong>{{ t('installTitle') }}</strong>
     <p>{{ install.ready ? t('installText') : t('installIos') }}</p>
     <div>

@@ -142,6 +142,8 @@ Pushing a tag `v*` builds the container image and publishes it to the GitHub Con
 keytool -genkeypair -keystore duook-release.p12 -storetype PKCS12 -alias duook -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Duook"
 ```
 
+The repository also holds a public demo for Cloudflare Workers: the web app built with `pnpm build:demo`, served by the Worker in `worker/`, which answers `/api` from Mealie's public demo instance, signed in as that demo's own account. Visitors share its lists and cannot point it at another Mealie. Try it locally with `pnpm dlx wrangler dev`, publish it with `pnpm dlx wrangler deploy` (the address is set in `wrangler.toml`).
+
 What the app is meant to do, and why, is written down in [docs/SPEC.md](docs/SPEC.md) (in German). The original design reference is [design/prototype](design/prototype).
 
 ## Licence

@@ -6,6 +6,7 @@ import { computed, watchEffect } from 'vue';
 import { forgetLocalData, useLists, useSelf } from '../api/lists';
 import { t } from '../i18n';
 import { install } from '../install';
+import { demo } from '../native';
 import { session } from '../session';
 import { inOrder } from '../list-model';
 import { settings } from '../settings';
@@ -47,7 +48,7 @@ function signOut() {
         <div class="av">{{ (self.data.value?.fullName || self.data.value?.username || '?').charAt(0).toUpperCase() }}</div>
         <div><strong>{{ self.data.value?.fullName || self.data.value?.username }}</strong><span>{{ self.data.value?.household }}</span></div>
       </div>
-      <button class="line danger" data-press @click="signOut"><span>{{ t('signOut') }}</span></button>
+      <button v-if="!demo" class="line danger" data-press @click="signOut"><span>{{ t('signOut') }}</span></button>
     </div>
 
     <!-- how things look -->

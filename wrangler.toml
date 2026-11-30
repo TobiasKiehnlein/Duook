@@ -1,0 +1,18 @@
+# The demo at duook.app (Cloudflare Workers):   pnpm build:demo && pnpm dlx wrangler deploy
+name = "duook-demo"
+main = "worker/index.js"
+compatibility_date = "2026-06-01"
+routes = [{ pattern = "duook.app", custom_domain = true }]
+
+# the built app; the Worker itself runs only for /api
+[assets]
+directory = "dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Mealie's public demo and the account it documents for everyone. (Not MEALIE_URL: `wrangler dev` also reads
+# .env.local, where that name points the dev server at a real Mealie.)
+[vars]
+DEMO_URL = "https://demo.mealie.io"
+DEMO_USER = "changeme@example.com"
+DEMO_PASSWORD = "MyPassword"

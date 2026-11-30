@@ -4,6 +4,7 @@ import { useLists } from '../api/lists';
 import { iconOf } from '../list-icons';
 import { inOrder } from '../list-model';
 import { mainList, settings } from '../settings';
+import { demo } from '../native';
 import { t } from '../i18n';
 import AppHeader from '../components/AppHeader.vue';
 import InstallCard from '../components/InstallCard.vue';
@@ -36,11 +37,20 @@ const indent = computed(() => rows.value.some(l => iconOf(l)));
     </div>
     <p v-if="lists.isSuccess.value && !all.length" class="note">{{ t(lists.data.value?.length ? 'allHidden' : 'noLists') }}</p>
 
+    <section v-if="demo" class="card about">
+      <strong>{{ t('demoTitle') }}</strong>
+      <p>{{ t('demoText') }}</p>
+      <a class="more" data-press href="https://github.com/TobiasKiehnlein/Duook#run-it">{{ t('demoMore') }}</a>
+    </section>
     <InstallCard />
   </main>
 </template>
 
 <style scoped>
 .note { margin: 28px 20px; text-wrap: balance; }
+.about { padding: 18px 18px 6px; }
+.about strong { display: block; font-weight: 600; }
+.about p { font-size: .9375rem; color: var(--ink2); margin-top: 4px; }
+.about .more { justify-items: end; margin: 0; text-decoration: none; }
 </style>
 
