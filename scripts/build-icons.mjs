@@ -35,7 +35,7 @@ addFolder('src/icons/custom/');
 // src/icons/custom as brand-<name>.svg and is then offered like the others.
 const SHOPS = ['aldinord', 'aldisud', 'lidl', 'kaufland', 'rewe', 'edeka', 'penny', 'netto', 'dm', 'rossmann', 'ikea', 'tesco', 'asda', 'morrisons',
   'carrefour', 'auchan', 'intermarche', 'monoprix', 'albertheijn', 'target', 'boots', 'leroymerlin', 'castorama', 'mediamarkt', 'saturn',
-  'handm', 'zara', 'uniqlo', 'zalando', 'nike', 'adidas', 'otto', 'ebay', 'etsy', 'aliexpress', 'apple'];
+  'handm', 'zara', 'uniqlo', 'zalando', 'nike', 'adidas', 'otto', 'ebay', 'etsy', 'aliexpress', 'apple', 'globus'];
 const simple = new Map(Object.values(createRequire(import.meta.url)('simple-icons')).filter(i => i?.slug).map(i => [i.slug, i]));
 const brands = [...icons.keys()].filter(k => k.startsWith('brand-')).map(key => ({ key, title: key.slice(6).replace(/(^|-)./g, c => c.replace('-', ' ').toUpperCase()), hex: null }));
 for (const slug of SHOPS) {
