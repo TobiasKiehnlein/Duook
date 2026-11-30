@@ -42,11 +42,3 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return config
     }
 }
-
-/// The page in the web view keeps its own history (list, add page, settings), and the edge swipe of iOS goes back in it.
-/// Main.storyboard names this class for the app's only view controller.
-class ViewController: CAPBridgeViewController {
-    override func capacitorDidLoad() {
-        webView?.allowsBackForwardNavigationGestures = true
-    }
-}
