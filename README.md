@@ -93,7 +93,7 @@ The same app can be built as an Android app. It asks for the address of your Mea
 
 Signing in works the same ways. For the identity provider, add `duook://login` to the redirect URIs of the client Mealie uses, next to (or instead of) the web address.
 
-Each release on GitHub carries a signed APK, from the first version tag after the signing key was set up (see Develop). An installed app updates itself from there: “Check for updates” in the settings asks GitHub for the latest release, and “Install version …” downloads its APK and hands it to Android's installer. Android asks once whether Duook may install apps, and accepts only an APK signed with the same key as the app that is running.
+Each release on GitHub carries a signed APK, from the first version tag after the signing key was set up (see Develop). An installed app updates itself from there. Each time it starts it asks GitHub for the latest release; if that is newer, it offers to update, to ask again later, or to skip that version. No connection and no newer version pass in silence. “Check for updates” in the settings looks on demand, and “Install version …” downloads the APK and hands it to Android's installer. Android asks once whether Duook may install apps, and accepts only an APK signed with the same key as the app that is running.
 
 To build and install one yourself you need JDK 21 or newer and the Android SDK:
 
@@ -108,6 +108,8 @@ cd android && ./gradlew assembleDebug
 ```bash
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+A build made this way is an app of its own, “Duook Test” (`app.duook.debug`), and installs next to a released Duook instead of replacing it. It signs in with a password or a token; the return from an identity provider goes to the released app only.
 
 ### As an iOS app
 

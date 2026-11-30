@@ -1,0 +1,70 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { t } from '../i18n';
+import { settings } from '../settings';
+import { install, latestRelease, newer } from '../update';
+
+// The Android app looks for a newer release once when it starts, and asks before it does anything. It only speaks
+// up when there is one: no connection, no answer and "up to date" all pass in silence.
+const current = __APP_VERSION__;
+const found = ref<{ version: string; url: string } | null>(null);
+/** how far the download is; null while nothing is loading */
+const percent = ref<number | null>(null);
+const failed = ref(false);
+
+const later = () => { if (percent.value === null) found.value = null; };
+// turned down for this version only: the next release asks again
+function skip() { settings.skippedUpdate = found.value!.version; found.value = null; }
+async function update() {
+  failed.value = false; percent.value = 0;
+  // once Android's installer is open, the question is answered
+  await install(found.value!.url, p => { percent.value = Math.max(p, 0); }).then(() => { found.value = null; }, () => { failed.value = true; });
+  percent.value = null;
+}
+
+// the back button puts the question aside (src/native.ts)
+const onBack = (e: Event) => { if (found.value) { e.preventDefault(); later(); } };
+onMounted(async () => {
+  addEventListener('duook:back', onBack);
+  const release = await latestRelease().catch(() => null);
+  if (release && newer(release.version, current) && release.version !== settings.skippedUpdate) found.value = release;
+});
+onBeforeUnmount(() => removeEventListener('duook:back', onBack));
+</script>
+
+<template>
+  <template v-if="found">
+    <div class="veil" @click="later" />
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="update-title">
+      <h2 id="update-title">{{ t('updateTitle', found.version) }}</h2>
+      <p>{{ t('updateText', current) }}</p>
+      <button class="btn" data-press :disabled="percent !== null" @click="update">{{ percent === null ? t('updateNow') : t('updateLoading', percent) }}</button>
+      <p v-if="failed" class="note bad">{{ t('updateLoadFailed') }}</p>
+      <div class="rest">
+        <button class="skip" data-press :disabled="percent !== null" @click="skip">{{ t('skipVersion') }}</button>
+        <button data-press :disabled="percent !== null" @click="later">{{ t('notNow') }}</button>
+      </div>
+    </section>
+  </template>
+</template>
+
+<style scoped>
+/* above everything else, an entry's sheet included */
+.veil { position: fixed; inset: 0; z-index: 30; background: var(--dim); animation: fade .25s ease-out; }
+.sheet {
+  position: fixed; z-index: 31; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto;
+  padding: 26px 20px calc(10px + env(safe-area-inset-bottom)); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sheet);
+  border-top: 1px solid var(--tile-brd); box-shadow: var(--shadow-pop); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
+  animation: rise .34s cubic-bezier(.2, .9, .25, 1);
+}
+@keyframes rise { from { transform: translateY(100%); } }
+@keyframes fade { from { opacity: 0; } }
+h2 { font-size: 1.375rem; font-weight: 600; padding: 0 2px; }
+h2 + p { color: var(--ink2); margin: 6px 2px 22px; }
+.note { margin-top: 10px; }
+/* the labels line up with the text above, the buttons reach past it */
+.rest { display: flex; justify-content: space-between; margin: 6px -10px 0; }
+.rest button { min-height: 52px; padding: 0 12px; font-size: .9375rem; font-weight: 600; color: var(--accent-ink); }
+.rest .skip { color: var(--ink2); }
+.rest [disabled] { opacity: .55; }
+</style>

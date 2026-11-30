@@ -26,6 +26,8 @@ const defaults = {
   categoryHeadings: true,
   /** the invitation to install the app was put aside on this device */
   installDismissed: false,
+  /** the release this device does not want to be asked about at start; a newer one asks again */
+  skippedUpdate: '',
   lastList: '',
   /** lists show their entries as tiles or as rows */
   view: 'grid' as 'grid' | 'rows',
