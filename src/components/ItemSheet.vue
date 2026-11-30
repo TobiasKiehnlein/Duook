@@ -139,8 +139,10 @@ const Watcher = (window as { CloseWatcher?: new () => { onclose: (() => void) | 
 const watcher = Watcher && new Watcher();
 if (watcher) watcher.onclose = () => close();
 const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !watcher) close(); };
-onMounted(() => addEventListener('keydown', onKey));
-onBeforeUnmount(() => { removeEventListener('keydown', onKey); watcher?.destroy(); });
+// in the Android app the back button arrives as an event of its own (src/native.ts)
+const onBack = (e: Event) => { e.preventDefault(); close(); };
+onMounted(() => { addEventListener('keydown', onKey); addEventListener('duook:back', onBack); });
+onBeforeUnmount(() => { removeEventListener('keydown', onKey); removeEventListener('duook:back', onBack); watcher?.destroy(); });
 </script>
 
 <template>

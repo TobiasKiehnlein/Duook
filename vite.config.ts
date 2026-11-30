@@ -33,7 +33,8 @@ export default defineConfig(({ mode }) => {
     define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0') },
     plugins: [
       vue(),
-      VitePWA({
+      // the Android app (--mode app) ships its files itself: no service worker, no manifest
+      ...(mode === 'app' ? [] : [VitePWA({
         registerType: 'autoUpdate',
         manifest: {
           id: '/',
@@ -75,8 +76,7 @@ export default defineConfig(({ mode }) => {
         },
         // screenshots are only for the install dialog and stay out of the offline cache
         workbox: { navigateFallbackDenylist: [/^\/api\//], globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], globIgnores: ['screenshots/**'], maximumFileSizeToCacheInBytes: 5 * 1024 * 1024 },
-      }),
-      manifestVariants(),
+      }), manifestVariants()]),
     ],
     test: { css: true }, // a test reads tokens.css to keep src/accents.ts in step with it
     server: { proxy: MEALIE_URL ? { '/api': { target: MEALIE_URL, changeOrigin: true } } : undefined },

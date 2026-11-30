@@ -86,6 +86,26 @@ Open your Duook address in the browser. On Android and in desktop Chrome, Duook 
 
 On Android the bar below an installed web app is coloured by the system, not by the page. With the appearance left on "Like device" it follows the phone's light or dark mode. If you fix the appearance in Duook, install it afterwards, or allow Chrome up to a day to pick up the change.
 
+### As an Android app
+
+The same app can be built as an Android app. It asks for the address of your Mealie as its first step and then talks to Mealie directly, so it needs neither the container above nor any CORS settings in Mealie. Lists, the offline queue and the settings work as in the browser; the app also draws behind Android's status and navigation bars.
+
+Signing in works the same two ways. For the identity provider, add `duook://login` to the redirect URIs of the client Mealie uses, next to (or instead of) the web address.
+
+There is no published build yet. To build and install one yourself you need JDK 21 or newer and the Android SDK:
+
+```bash
+pnpm build:app
+```
+
+```bash
+cd android && ./gradlew assembleDebug
+```
+
+```bash
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
 ## Develop
 
 ```bash
@@ -113,6 +133,8 @@ Other scripts:
 - `pnpm icons` builds the icon sprite; it also runs before `dev`, `build` and `test`. Your own icons go into `src/icons/custom/`.
 - `pnpm screenshots` retakes the pictures above from the running dev server. It answers the app's requests from `scripts/demo-data.mjs`, so it needs no Mealie.
 - `pnpm app-icons` redraws the app icon in all its sizes.
+
+To work on the Android app with the dev server's live reload, forward the port to the phone and sync with its address: `adb reverse tcp:5173 tcp:5173`, then `CAP_DEV_SERVER=http://localhost:5173 pnpm exec cap sync android` and build as above. Sync again without the variable before building an app that stands on its own.
 
 Pushing a tag `v*` builds the container image and publishes it to the GitHub Container Registry.
 

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Duook</string>
+    <string name="title_activity_main">Duook</string>
+    <string name="package_name">app.duook</string>
+    <string name="custom_url_scheme">app.duook</string>
+</resources>

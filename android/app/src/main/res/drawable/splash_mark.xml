@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's mark for the launch screen: there the ring has to stand on a dark background too. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M32.99,54.0a9.13,9.13 0 1,0 18.26,0a9.13,9.13 0 1,0 -18.26,0z" android:strokeColor="@color/mark_ring" android:strokeWidth="3.74" />
+    <path android:pathData="M54.88,54.0a11.00,11.00 0 1,0 22.00,0a11.00,11.00 0 1,0 -22.00,0z" android:fillColor="#E58325" />
+    <path android:pathData="M61.15,54.44l3.30,3.30L70.83,50.59" android:strokeColor="#291807" android:strokeWidth="2.75" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

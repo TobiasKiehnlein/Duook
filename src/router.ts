@@ -32,8 +32,8 @@ const SESSION = 'duook.started';
 let started = sessionStorage.getItem(SESSION) !== null, instant = false;
 sessionStorage.setItem(SESSION, '1');
 router.beforeEach(to => {
-  if (!session.token && to.name !== 'login') return { name: 'login' };
-  if (session.token && to.name === 'login') return { name: 'lists' };
+  if (!session.ready && to.name !== 'login') return { name: 'login' };
+  if (session.ready && to.name === 'login') return { name: 'lists' };
   // Opening the app lands in the main list (the chosen one, otherwise the one used last), with the overview one step back.
   const first = !started;
   started = true;

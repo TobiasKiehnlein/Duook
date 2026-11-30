@@ -1,4 +1,6 @@
 import { watchEffect } from 'vue';
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { native } from './native';
 import { manifestFor } from './accents';
 import { settings } from './settings';
 
@@ -34,6 +36,8 @@ export function initTheme() {
     const dark = settings.appearance === 'dark' || (settings.appearance === 'system' && system.matches);
     const { ui, on } = accentColors(settings.accent, dark);
     root.dataset.theme = dark ? 'dark' : 'light';
+    // the app draws behind Android's bars; their icons have to be readable on its background
+    if (native) SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
     root.dataset.tiles = settings.tiles;
     root.style.setProperty('--accent', settings.accent);
     root.style.setProperty('--accent-ui', ui);

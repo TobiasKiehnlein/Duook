@@ -1,11 +1,13 @@
+import { Browser } from '@capacitor/browser';
 import { api } from './api/client';
+import { APP_LOGIN, native } from './native';
 import { session } from './session';
 
 // Sign-in uses Mealie's OIDC endpoints for third-party apps: the app runs the PKCE authorization
 // request itself, Mealie exchanges the code. The resulting 48-hour session is traded for a
 // long-lived API token so nobody has to sign in again. Pasting a token is the fallback.
 
-const PENDING = 'duook.oidc';
+export const PENDING = 'duook.oidc';
 
 const b64url = (bytes: ArrayBuffer | Uint8Array) =>
   btoa(String.fromCharCode(...new Uint8Array(bytes as ArrayBuffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -15,7 +17,7 @@ export async function challengeFor(verifier: string) {
   return b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
 }
 
-const redirectUri = () => `${location.origin}/login`;
+const redirectUri = () => (native ? APP_LOGIN : `${location.origin}/login`);
 const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 
 export async function startOidc() {
@@ -34,7 +36,9 @@ export async function startOidc() {
     code_challenge: await challengeFor(pending.verifier),
     code_challenge_method: 'S256',
   });
-  location.assign(`${data.authorization_endpoint}?${query}`);
+  const url = `${data.authorization_endpoint}?${query}`;
+  // The app shows the identity provider in a browser tab on top of itself and is called back through duook://login.
+  if (native) await Browser.open({ url }); else location.assign(url);
 }
 
 export async function finishOidc(params: URLSearchParams) {

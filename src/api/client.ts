@@ -1,11 +1,26 @@
 import createClient from 'openapi-fetch';
 import type { paths } from './schema';
+import { native } from '../native';
 import { session } from '../session';
 
-/** Typed Mealie client. Same origin: the container (or the dev server) forwards /api to Mealie. */
-export const api = createClient<paths>({ baseUrl: '/' });
+/**
+ * The app's requests leave through Android's HTTP stack (CapacitorHttp), with two quirks to iron out:
+ * a GET that never reached Mealie comes back as the app's own page instead of failing, and an answer that
+ * arrived compressed reports its length as 0, which the client below would take for "no content".
+ */
+const direct: typeof fetch = async (input, init) => {
+  const response = await fetch(input, init);
+  if (response.headers.get('Content-Type')?.includes('text/html')) throw new TypeError('unreachable');
+  const headers = new Headers(response.headers);
+  headers.delete('Content-Length');
+  return new Response([204, 205, 304].includes(response.status) ? null : response.body, { status: response.status, statusText: response.statusText, headers });
+};
 
-api.use({
+function connect() {
+  // In the browser, same origin: the container (or the dev server) forwards /api to Mealie.
+  // The app has no such server and talks to the Mealie entered at setup.
+  const client = createClient<paths>({ baseUrl: native ? session.server : '/', fetch: native ? direct : undefined });
+  client.use({
   onRequest({ request }) {
     if (session.token && !request.headers.has('Authorization')) request.headers.set('Authorization', `Bearer ${session.token}`);
     return request;
@@ -15,4 +30,11 @@ api.use({
     if (response.status === 401 && request.headers.get('Authorization') === `Bearer ${session.token}`) session.clear();
     return response;
   },
-});
+  });
+  return client;
+}
+
+/** Typed Mealie client. */
+export let api = connect();
+/** The app only: after the address of Mealie changed. */
+export const reconnect = () => { api = connect(); };

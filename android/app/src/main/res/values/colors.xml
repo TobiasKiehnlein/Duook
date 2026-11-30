@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- what shows before the page has drawn: the page's own base colour (default accent) -->
+    <color name="app_base">#FEF3EB</color>
+    <color name="mark_ring">#291807</color>
+</resources>
