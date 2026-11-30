@@ -8,6 +8,7 @@ const config: CapacitorConfig = {
   appName: 'Duook',
   webDir: 'dist',
   plugins: { CapacitorHttp: { enabled: true } },
+  ios: { contentInset: 'never' }, // the page draws behind the status bar and the home indicator itself
   server: process.env.CAP_DEV_SERVER ? { url: process.env.CAP_DEV_SERVER, cleartext: true } : undefined,
 };
 

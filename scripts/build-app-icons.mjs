@@ -4,9 +4,11 @@
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const INK = '#291807', ACCENT = '#E58325';
+const IOS = '../ios/App/App/Assets.xcassets';
 /** The two letters, centred in a 512 box. `r` is the radius of each. */
 function mark(r, { ring = INK, disc = ACCENT, tick = INK, cutTick = false } = {}) {
   const gap = r * .16, left = 256 - r - gap / 2, right = 256 + r + gap / 2, w = r * .34;
@@ -31,6 +33,10 @@ const ICONS = {
   'icon-monochrome-512.png': [512, svg(mark(80, { ring: '#fff', disc: '#fff', cutTick: true }))],
   // iOS rounds the corners itself and shows transparency as black
   'apple-touch-icon.png': [180, svg(`${paper}<rect width="512" height="512" fill="url(#p)"/>${mark(94)}`)],
+  // the iOS app: its icon (same as above, larger), and the launch screen in light and dark, which iOS scales to fill the screen
+  [`${IOS}/AppIcon.appiconset/AppIcon-512@2x.png`]: [1024, svg(`${paper}<rect width="512" height="512" fill="url(#p)"/>${mark(94)}`)],
+  [`${IOS}/Splash.imageset/splash.png`]: [2732, svg(`<rect width="512" height="512" fill="#FEF3EB"/>${mark(22)}`)],
+  [`${IOS}/Splash.imageset/splash-dark.png`]: [2732, svg(`<rect width="512" height="512" fill="#160C05"/>${mark(22, { ring: '#F6EFE9' })}`)],
 };
 
 const out = new URL('../public/', import.meta.url).pathname;
@@ -47,11 +53,13 @@ try {
   const send = (method, params = {}) => new Promise(resolve => { waiting.set(++id, resolve); socket.send(JSON.stringify({ id, method, params })); });
   await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
   for (const [name, [size, source]] of Object.entries(ICONS)) {
-    if (!size) { writeFileSync(join(out, name), source + '\n'); console.log(name); continue; }
+    if (!size) { writeFileSync(resolve(out, name), source + '\n'); console.log(name); continue; }
     await send('Emulation.setDeviceMetricsOverride', { width: size, height: size, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: 'data:text/html,' + encodeURIComponent(`<body style="margin:0">${source.replace('<svg ', `<svg width="${size}" height="${size}" style="display:block" `)}`) });
     await sleep(400);
-    writeFileSync(join(out, name), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    writeFileSync(resolve(out, name), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    // Apple accepts no alpha channel in an app icon or launch image, opaque or not: a round trip through JPEG drops it
+    if (name.startsWith(IOS)) { const file = resolve(out, name); execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', 'best', file, '--out', `${file}.jpg`]); execFileSync('sips', ['-s', 'format', 'png', `${file}.jpg`, '--out', file]); rmSync(`${file}.jpg`); }
     console.log(name);
   }
   socket.close();

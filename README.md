@@ -106,6 +106,16 @@ cd android && ./gradlew assembleDebug
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+### As an iOS app
+
+The same project builds an app for iPhone and iPad, set up like the Android one: the address of your Mealie first, requests straight to Mealie, `duook://login` as the redirect URI for an identity provider, and the page drawn to the edges of the screen. There is no published build. Building needs a Mac with Xcode; running it on a device, or handing it to others, needs an Apple developer account.
+
+```bash
+pnpm build:ios
+```
+
+Then open `ios/App/App.xcodeproj` in Xcode and run it on a simulator or a device.
+
 ## Develop
 
 ```bash

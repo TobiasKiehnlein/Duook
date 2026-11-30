@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import { native } from './native';
 
 // Installing the app. Chrome (Android, desktop) announces that it could show its install dialog; the app
 // keeps that offer and shows its own invitation instead of the browser's small bar. Safari on iOS has no
@@ -13,8 +14,8 @@ const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform 
 export const install = reactive({
   /** The browser is ready to show its install dialog. */
   ready: false,
-  /** iOS outside the installed app: installing works only through Safari's share menu. */
-  byHand: ios && !installed,
+  /** iOS outside the installed app: installing works only through Safari's share menu. (The app from the store is installed already.) */
+  byHand: ios && !installed && !native,
   async prompt() {
     if (!offer) return;
     await offer.prompt();
