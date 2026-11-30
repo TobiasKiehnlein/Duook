@@ -92,7 +92,7 @@ The same app can be built as an Android app. It asks for the address of your Mea
 
 Signing in works the same two ways. For the identity provider, add `duook://login` to the redirect URIs of the client Mealie uses, next to (or instead of) the web address.
 
-There is no published build yet. To build and install one yourself you need JDK 21 or newer and the Android SDK:
+Each release on GitHub carries a signed APK, from the first version tag after the signing key was set up (see Develop). To build and install one yourself you need JDK 21 or newer and the Android SDK:
 
 ```bash
 pnpm build:app
@@ -136,7 +136,11 @@ Other scripts:
 
 To work on the Android app with the dev server's live reload, forward the port to the phone and sync with its address: `adb reverse tcp:5173 tcp:5173`, then `CAP_DEV_SERVER=http://localhost:5173 pnpm exec cap sync android` and build as above. Sync again without the variable before building an app that stands on its own.
 
-Pushing a tag `v*` builds the container image and publishes it to the GitHub Container Registry.
+Pushing a tag `v*` builds the container image and publishes it to the GitHub Container Registry. It also builds the Android app, signs it and attaches it to a GitHub release of that tag. For that the repository needs a signing key in two secrets: `ANDROID_KEYSTORE`, a PKCS12 keystore in base64 whose key has the alias `duook`, and `ANDROID_KEYSTORE_PASSWORD`. Create the keystore once and keep it safe; Android installs an update only if it is signed with the same key as the app it replaces.
+
+```bash
+keytool -genkeypair -keystore duook-release.p12 -storetype PKCS12 -alias duook -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Duook"
+```
 
 What the app is meant to do, and why, is written down in [docs/SPEC.md](docs/SPEC.md) (in German). The original design reference is [design/prototype](design/prototype).
 

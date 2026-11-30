@@ -3,6 +3,9 @@ apply plugin: 'com.android.application'
 // one version for the web app and the Android app: package.json
 def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
 def (major, minor, patch) = appVersion.tokenize('.').collect { it as int }
+// A release is signed with the keystore DUOOK_KEYSTORE points to (alias "duook", one password for store and key);
+// the release workflow writes it from a repository secret. Without it the release build stays unsigned.
+def keystore = System.getenv('DUOOK_KEYSTORE')
 
 android {
     namespace = "app.duook"
@@ -20,8 +23,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv('DUOOK_KEYSTORE_PASSWORD')
+                keyAlias 'duook'
+                keyPassword System.getenv('DUOOK_KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig keystore ? signingConfigs.release : null
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
