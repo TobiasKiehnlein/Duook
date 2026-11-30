@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @head -->
+    <title>How it works, Duook</title>
+    <meta name="description" content="What Duook reads and writes in your Mealie, what it keeps on the device, and what happens to your data: nothing leaves your own setup." />
+  </head>
+  <body>
+    <!-- @header -->
+    <div class="doc">
+      <nav class="toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#parts">The parts</a>
+        <a href="#mealie">What it touches in Mealie</a>
+        <a href="#device">What stays on the device</a>
+        <a href="#token">The sign-in token</a>
+        <a href="#offline">Offline changes</a>
+        <a href="#sync">Keeping in step</a>
+        <a href="#privacy">Your data</a>
+        <a href="#demo">The demo</a>
+      </nav>
+      <main>
+        <h1>How it works</h1>
+        <p class="lede">Before pointing a new tool at your Mealie you may want to know what it does there. Here it is in full: what Duook reads, what it writes, and where things are kept.</p>
+
+        <h2 id="parts">The parts</h2>
+        <p>Duook is a web app, a set of static files that runs in the browser of each device. It has no server logic and no database. Everything it shows comes from Mealie's own API, and everything you do is written back there.</p>
+        <dl>
+          <div><dt>The container</dt><dd>A small web server with two jobs: it hands out those files, and it forwards requests for <code>/api</code> to your Mealie. That way the browser talks to a single address and Mealie needs no CORS configuration. It stores nothing.</dd></div>
+          <div><dt>The Android app</dt><dd>The same web app, packaged with its files. It sends its requests through Android's own networking straight to the Mealie address you entered, so it needs no container at all.</dd></div>
+        </dl>
+
+        <h2 id="mealie">What it touches in Mealie</h2>
+        <table>
+          <thead><tr><th>Thing</th><th>Reads</th><th>Writes</th></tr></thead>
+          <tbody>
+            <tr><td>Shopping lists</td><td>All lists of your household</td><td>Only a list's icon, when you choose one. Lists are never created or deleted.</td></tr>
+            <tr><td>Entries of a list</td><td>All of them</td><td>Adds, changes, checks off and removes entries, as you do it</td></tr>
+            <tr><td>Foods</td><td>All, for the catalogue and for matching what you type</td><td>Only category and icon of a food, when you change them in an entry's details. Foods are never created.</td></tr>
+            <tr><td>Units and categories</td><td>All</td><td>Nothing</td></tr>
+            <tr><td>Your user</td><td>Name, household and whether you may organise</td><td>One API token when you sign in through an identity provider</td></tr>
+          </tbody>
+        </table>
+        <p>Recipes, meal plans and everything else in Mealie are not requested at all.</p>
+        <h3>How the extras are stored</h3>
+        <ul>
+          <li><strong>Icons you pick</strong> go into the <code>extras</code> of the food or the list in Mealie, under the key <code>duook_icon</code>. Mealie keeps such extras for integrations and ignores them itself.</li>
+          <li><strong>Free text</strong> goes into the entry's note, as Mealie's own list does it. A note of its own follows after a comma: <code>Wrapping paper, red</code>. The entry therefore reads sensibly in Mealie too.</li>
+        </ul>
+
+        <h2 id="device">What stays on the device</h2>
+        <ul>
+          <li><strong>Your settings:</strong> colours, layout, the order and visibility of lists, language. They are per device on purpose and never sent anywhere.</li>
+          <li><strong>A copy of the lists</strong> as last fetched, so they open without a connection. It is dropped after a week without use.</li>
+          <li><strong>Changes not yet sent,</strong> while Mealie cannot be reached.</li>
+          <li><strong>The API token</strong> you are signed in with.</li>
+        </ul>
+        <p>Signing out removes the token, the copy of the lists and anything still queued from the device.</p>
+
+        <h2 id="token">The sign-in token</h2>
+        <p>Duook always works with a Mealie API token. If you paste one, that is the one it uses. If you sign in through your identity provider, Mealie first issues its usual 48-hour session; Duook trades it for a long-lived API token so nobody has to sign in again every other day.</p>
+        <p>That token appears in your Mealie profile under API tokens, named “Duook” with the date. Deleting it there signs that device out. Signing in again creates a new one, so old ones can be cleared out now and then.</p>
+
+        <h2 id="offline">Offline changes</h2>
+        <p>Every change you make is shown at once and put in a queue. With a connection the queue empties within a moment. Without one it waits, and is sent in order when Mealie answers again.</p>
+        <p>A queued change is small: “check this entry off”, “set its quantity to 2”. When its turn comes, Duook fetches the entry as Mealie holds it then and applies only that change. If someone else edited the note in the meantime, the note stays. If the entry is gone, the change is dropped.</p>
+
+        <h2 id="sync">Keeping in step</h2>
+        <p>Mealie cannot push changes to a client. So while Duook is open and visible, it requests the overview of your lists every five seconds. That answer is small and carries a timestamp per list; only a list whose timestamp moved is fetched in full. In the background or with the screen off, it asks nothing.</p>
+
+        <h2 id="privacy">Your data</h2>
+        <ul>
+          <li><strong>Nothing leaves your setup.</strong> A Duook you run talks to your Mealie and to nothing else.</li>
+          <li><strong>No analytics, no tracking, no accounts</strong> besides the one in your Mealie.</li>
+          <li><strong>No requests to third parties.</strong> Fonts and icons are part of the app.</li>
+        </ul>
+        <p>The source is public, so all of this can be checked.</p>
+
+        <h2 id="demo">The demo</h2>
+        <p>The demo at <a href="https://duook.app">duook.app</a> is the same app with one difference: it has no Mealie behind it. It answers its own requests in your browser from an invented household, in German or English after the language it starts in, and keeps what you change on your device. It cannot be connected to a real Mealie, and nothing you enter there is sent anywhere.</p>
+
+        <div class="next">
+          <a class="pill" href="/setup/">Set it up with your Mealie</a>
+          <a class="pill quiet" href="https://github.com/TobiasKiehnlein/Duook">Read the source</a>
+        </div>
+      </main>
+    </div>
+    <!-- @footer -->
+  </body>
+</html>

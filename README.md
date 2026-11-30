@@ -144,6 +144,8 @@ keytool -genkeypair -keystore duook-release.p12 -storetype PKCS12 -alias duook -
 
 The repository also holds a public demo, meant for duook.app: the web app built with `pnpm build:demo`. It needs no Mealie and no server. Nobody signs in, and the app answers its own requests in the browser from an invented household (`src/demo.ts`), made up in German or English after the language the app speaks at that moment, and keeps each visitor's changes on their device. Try it locally with `pnpm dlx wrangler dev`. A version tag publishes it as static files on Cloudflare Workers (name and address are in `wrangler.toml`); for that the repository needs the secrets `CLOUDFLARE_API_TOKEN`, a token allowed to edit Workers, and `CLOUDFLARE_ACCOUNT_ID`.
 
+The website at duook.org lives in `site/`: a few static pages in the app's own colours and type, with the screenshots from `public/`. `pnpm dev:site` serves it locally, `pnpm build:site` builds it into `dist-site/`, and a version tag publishes it like the demo, with the same two secrets (the token has to cover that domain too).
+
 What the app is meant to do, and why, is written down in [docs/SPEC.md](docs/SPEC.md) (in German). The original design reference is [design/prototype](design/prototype).
 
 ## Licence

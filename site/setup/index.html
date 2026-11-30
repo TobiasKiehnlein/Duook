@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @head -->
+    <title>Set up, Duook</title>
+    <meta name="description" content="How to use Duook with your own Mealie: as an Android app, or as a small container next to Mealie, and how to sign in." />
+  </head>
+  <body>
+    <!-- @header -->
+    <div class="doc">
+      <nav class="toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#need">What you need</a>
+        <a href="#which">Which way suits you</a>
+        <a href="#android">The Android app</a>
+        <a href="#container">The container</a>
+        <a href="#signin">Signing in</a>
+        <a href="#install">On the home screen</a>
+        <a href="#updates">Updates</a>
+        <a href="#trouble">If something is off</a>
+      </nav>
+      <main>
+        <h1>Set up Duook with your Mealie</h1>
+        <p class="lede">Duook needs a Mealie and nothing else. You either install the Android app, or run one small container next to Mealie and open it in any browser.</p>
+
+        <h2 id="need">What you need</h2>
+        <ul>
+          <li><strong>Mealie 3.31 or newer</strong>, with at least one shopping list. Lists are created in Mealie.</li>
+          <li><strong>An account in that Mealie.</strong> Shopping needs no special rights. Changing a food's category or icon needs “can organize”.</li>
+        </ul>
+
+        <h2 id="which">Which way suits you</h2>
+        <table>
+          <thead><tr><th></th><th>Android app</th><th>Container</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Runs on</strong></td><td>Android 8 or newer</td><td>Any phone or computer with a browser, iPhones included</td></tr>
+            <tr><td><strong>You host</strong></td><td>Nothing</td><td>One container next to Mealie</td></tr>
+            <tr><td><strong>Mealie must be reachable</strong></td><td>From the phone; a home network is enough</td><td>From the container; you reach Duook through your reverse proxy</td></tr>
+            <tr><td><strong>Updates</strong></td><td>Install the newer app over the old one</td><td>Pull the newer image</td></tr>
+          </tbody>
+        </table>
+        <p>Both can be used side by side in one household. They show the same lists.</p>
+
+        <h2 id="android">The Android app</h2>
+        <ol>
+          <li>Download the latest <code>duook-…apk</code> from the <a href="https://github.com/TobiasKiehnlein/Duook/releases/latest">releases on GitHub</a> and open it. Android asks once whether your browser may install apps.</li>
+          <li>Enter the address of your Mealie, the way you open it in the browser, for example <code>mealie.example.org</code>. Without <code>https://</code> in front, Duook tries that first and plain <code>http://</code> second, so an address in your home network such as <code>192.168.1.20:9000</code> works too.</li>
+          <li>Sign in, as described <a href="#signin">below</a>.</li>
+        </ol>
+        <p>The app talks to Mealie directly. Nothing has to be hosted or opened up for it, and no settings in Mealie change.</p>
+
+        <h2 id="container">The container</h2>
+        <p>Duook is one container. It serves the web app and forwards <code>/api</code> to Mealie, so the browser only ever talks to one address and Mealie needs no CORS settings.</p>
+        <pre><code>services:
+  duook:
+    image: ghcr.io/tobiaskiehnlein/duook:latest
+    restart: unless-stopped
+    environment:
+      MEALIE_URL: http://mealie:9000   # how the container reaches Mealie
+    ports:
+      - "8080:80"</code></pre>
+        <ol>
+          <li>Add the service to the compose file of your Mealie, or to one in the same network. <code>MEALIE_URL</code> is the only setting.</li>
+          <li>Put it behind your reverse proxy, with HTTPS and an address of its own, for example <code>duook.example.org</code>. Installing it on a phone and working offline both need HTTPS.</li>
+          <li>Open that address and sign in.</li>
+        </ol>
+
+        <h2 id="signin">Signing in</h2>
+        <p>There are two ways. Either way Duook ends up holding a Mealie API token on the device and stays signed in.</p>
+        <h3>With a token</h3>
+        <p>Works everywhere and needs no preparation. In Mealie, open your profile, go to API tokens and create one. Paste it on Duook's sign-in screen under “Paste a token”.</p>
+        <h3>With your identity provider</h3>
+        <p>If your Mealie signs people in through OIDC (Authentik, Keycloak, Authelia and the like), Duook can use the same sign-in. It needs no client of its own, only one more redirect URI on the client Mealie already uses at your provider:</p>
+        <table>
+          <thead><tr><th>For</th><th>Redirect URI to add</th></tr></thead>
+          <tbody>
+            <tr><td>The Android app</td><td><code>duook://login</code></td></tr>
+            <tr><td>The container</td><td><code>https://duook.example.org/login</code> <small>with your own address</small></td></tr>
+          </tbody>
+        </table>
+        <p>Nothing changes in Mealie itself. After that the sign-in screen offers a button with the name of your provider.</p>
+
+        <h2 id="install">On the home screen</h2>
+        <p>The Android app is there once installed. The web app from the container can be installed too and then opens full screen like an app:</p>
+        <ul>
+          <li><strong>Android and desktop Chrome:</strong> Duook offers to install itself, with a card on the overview.</li>
+          <li><strong>iPhone and iPad:</strong> in Safari, tap Share, then “Add to Home Screen”.</li>
+        </ul>
+        <p>A long press on the icon of the installed web app offers “Add item”, which opens the add page of your main list.</p>
+
+        <h2 id="updates">Updates</h2>
+        <ul>
+          <li><strong>Container:</strong> pull the image again and restart. The web app on each device updates itself the next time it is opened with a connection.</li>
+          <li><strong>Android app:</strong> download the newer APK and install it over the old one. Your sign-in and settings stay.</li>
+        </ul>
+
+        <h2 id="trouble">If something is off</h2>
+        <dl>
+          <div><dt>“No Mealie answers at this address”</dt><dd>The app asks <code>/api/app/about</code> at the address you entered. Check that the phone can open that Mealie in its browser, and whether it needs a port.</dd></div>
+          <div><dt>“Mealie can't be reached right now”</dt><dd>With the container, check that <code>MEALIE_URL</code> is reachable from inside the container. A name like <code>mealie</code> only resolves when both are in the same Docker network.</dd></div>
+          <div><dt>The identity provider reports a redirect error</dt><dd>The redirect URI from the table above is missing at your provider, or differs in a slash or in the scheme.</dd></div>
+          <div><dt>Category and icon cannot be changed</dt><dd>Your Mealie account lacks “can organize”. An administrator can grant it in Mealie's user settings.</dd></div>
+          <div><dt>On Android, the bar below the installed web app has the wrong colour</dt><dd>That bar is coloured by the system when the web app is installed. If you fix the appearance to light or dark in Duook, install it afterwards. The Android app does not have this limit.</dd></div>
+        </dl>
+
+        <div class="next">
+          <a class="pill" href="/how-it-works/">How it works</a>
+          <a class="pill quiet" href="/features/">Features</a>
+        </div>
+      </main>
+    </div>
+    <!-- @footer -->
+  </body>
+</html>

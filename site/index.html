@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @head -->
+    <title>Duook, a shopping list for your Mealie</title>
+    <meta name="description" content="Duook is a shopping list for the phone that uses Mealie as its only backend: tiles with icons, one tap to check off, one tap to bring something back." />
+  </head>
+  <body>
+    <!-- @header -->
+    <main class="wrap">
+      <div class="hero">
+        <div>
+          <h1>Your Mealie shopping list, made for the aisle</h1>
+          <p class="lede">Mealie already keeps your shopping lists, foods, units and categories and shares them with your household. Duook adds the part for the aisle: tiles with icons, one tap to check off, one tap to bring something back.</p>
+          <div class="acts">
+            <a class="pill" href="/setup/">Set it up with your Mealie</a>
+            <a class="pill quiet" href="/features/">See what it does</a>
+          </div>
+          <small>Free and open source. Needs Mealie 3.31 or newer.</small>
+        </div>
+        <div class="demo">
+          <div class="phone"><img src="/screenshots/list.jpg" width="1080" height="2340" alt="A shopping list in Duook: tiles for apples, bananas, garlic and more, grouped under their categories" /></div>
+          <a class="pill quiet live" href="https://duook.app/list/weekly">Try it right here</a>
+        </div>
+      </div>
+
+      <section class="why">
+        <h2>Mealie has the lists. It lacks the list for the shop.</h2>
+        <div>
+          <p><strong>Mealie is where a household's food already lives:</strong> recipes, meal plans, and shopping lists that everyone shares. Its own list view does the job at a desk. In a shop, with one hand on the trolley, it asks for more attention than a shopping list should.</p>
+          <p><strong>Duook is only that missing view.</strong> It reads and writes the lists you already have in Mealie, so whatever you add from a recipe there shows up here, and whatever you check off here is checked off for everyone.</p>
+          <p><strong>It has no server and no database of its own.</strong> There is nothing extra to back up, and nothing that can drift apart from Mealie.</p>
+        </div>
+      </section>
+
+      <section class="band">
+        <h2>Made for the aisle</h2>
+        <p>The pictures show an invented household, not anybody's real shopping. It is the same one the demo runs on.</p>
+        <div class="shots">
+          <figure>
+            <div class="phone"><img src="/screenshots/add.jpg" width="1080" height="2340" loading="lazy" alt="The add page with “Milk, 2 l” typed and matching foods shown as tiles" /></div>
+            <figcaption>Type a name and add the details after a comma: <code>Milk, 2 l</code>.</figcaption>
+          </figure>
+          <figure>
+            <div class="phone"><img src="/screenshots/details.jpg" width="1080" height="2340" loading="lazy" alt="The details sheet of an entry with quantity, unit and note" /></div>
+            <figcaption>A long press opens quantity, unit, note, category and icon.</figcaption>
+          </figure>
+          <figure>
+            <div class="phone"><img src="/screenshots/rows.jpg" width="1080" height="2340" loading="lazy" alt="The same list shown as rows instead of tiles" /></div>
+            <figcaption>Rows instead of tiles, if you prefer to read a list.</figcaption>
+          </figure>
+          <figure>
+            <div class="phone"><img src="/screenshots/dark.jpg" width="1080" height="2340" loading="lazy" alt="The list in the dark theme with a blue accent colour" /></div>
+            <figcaption>Dark or light, in six accent colours or one of your own.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band">
+        <h2>What it does</h2>
+        <dl class="points">
+          <div><dt>Check off with one tap</dt><dd>Open entries are grouped and coloured by Mealie's categories. A tap moves one to “Recently used”, where another tap puts it back with its quantity and note.</dd></div>
+          <div><dt>Add without leaving the keyboard</dt><dd>Pick from the matches or press Enter to take what you typed. Quantities, units and a note go after a comma.</dd></div>
+          <div><dt>Foods and free text side by side</dt><dd>A name Mealie knows becomes that food, with its category and icon. Anything else, such as wrapping paper, is added as plain text.</dd></div>
+          <div><dt>Works without a connection</dt><dd>Lists are kept on the device. Changes made offline wait and are sent when Mealie is reachable again.</dd></div>
+          <div><dt>Stays in step</dt><dd>Duook asks Mealie every five seconds whether a list has changed, so two people shopping see each other's taps.</dd></div>
+          <div><dt>Yours to arrange</dt><dd>Colours, tiles or rows, how much tiles stand out, the order of your lists and an icon for each, down to the logo of the shop.</dd></div>
+        </dl>
+        <a class="more" href="/features/">All features in detail</a>
+      </section>
+
+      <section class="band">
+        <h2>Also at the desk</h2>
+        <p>On a wide screen the same app shows the whole week at a glance, and writing the list goes by keyboard: type, Enter, type, Enter.</p>
+        <div class="desk"><img src="/screenshots/wide-list.jpg" width="1920" height="1200" loading="lazy" alt="Duook in a desktop browser: the weekly list with six tiles in a row" /></div>
+      </section>
+
+      <section class="band">
+        <h2>Three ways to use it</h2>
+        <div class="ways">
+          <div class="card">
+            <h3>Look around first</h3>
+            <p>The demo runs entirely in your browser on an invented household. Nothing you do there leaves your device.</p>
+            <a href="https://duook.app">Open the demo</a>
+          </div>
+          <div class="card">
+            <h3>The Android app</h3>
+            <p>Install it, enter the address of your Mealie and sign in. It talks to Mealie directly, so there is nothing to host.</p>
+            <a href="/setup/#android">Set up the app</a>
+          </div>
+          <div class="card">
+            <h3>Next to your Mealie</h3>
+            <p>One small container serves Duook as a web app for every phone and computer in the household, iPhones included.</p>
+            <a href="/setup/#container">Run the container</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!-- @footer -->
+  </body>
+</html>

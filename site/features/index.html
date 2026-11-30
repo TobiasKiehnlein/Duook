@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @head -->
+    <title>Features, Duook</title>
+    <meta name="description" content="Everything Duook does: checking off, adding with quantities and units, foods and free text, working offline, and making the list your own." />
+  </head>
+  <body>
+    <!-- @header -->
+    <div class="doc">
+      <nav class="toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#shopping">Shopping</a>
+        <a href="#adding">Adding entries</a>
+        <a href="#details">Changing details</a>
+        <a href="#lists">Your lists</a>
+        <a href="#offline">Offline and in step</a>
+        <a href="#look">Make it yours</a>
+        <a href="#icons">Icons and categories</a>
+        <a href="#mealie">What stays in Mealie</a>
+      </nav>
+      <main>
+        <h1>Features</h1>
+        <p class="lede">Duook does one thing, the shopping list, and leaves everything else to Mealie. This is all of it.</p>
+
+        <h2 id="shopping">Shopping</h2>
+        <p>A list shows what is still to buy as tiles, each with an icon, its quantity in the corner and its note below the name. Entries are grouped by Mealie's categories, in the order you set for that list in Mealie, and take their colour from the category.</p>
+        <ul>
+          <li><strong>One tap checks an entry off.</strong> It moves to “Recently used” at the end of the list.</li>
+          <li><strong>One tap there puts it back,</strong> with the quantity and note it had. Checking something off by accident costs nothing.</li>
+          <li><strong>“Recently used” folds away</strong> when you only want to see what is left. The menu of the list empties it for good.</li>
+          <li><strong>Tiles or rows.</strong> A button in the header switches between the two, another hides the category headings: the entries then run on as one list, still in the same order and colours.</li>
+        </ul>
+
+        <h2 id="adding">Adding entries</h2>
+        <p>The bar at the bottom of a list opens the add page. Start typing and Duook shows the foods of your Mealie that match, by name, plural or alias. Tap one, or press Enter to take exactly what you typed.</p>
+        <p>Details go after a comma. The matches preview them while you type, so the entry is usually right without opening it again.</p>
+        <table>
+          <thead><tr><th>You type</th><th>You get</th></tr></thead>
+          <tbody>
+            <tr><td><code>Milk, 2 l</code></td><td><span class="qty" style="--h: 255">2 l</span>Milk</td></tr>
+            <tr><td><code>Tomatoes, 500 g ripe</code></td><td><span class="qty">500 g</span>Tomatoes <small>ripe</small></td></tr>
+            <tr><td><code>Eggs, 6</code></td><td><span class="qty" style="--h: 255">6</span>Eggs</td></tr>
+            <tr><td><code>Flour, 1 1/2 kg</code></td><td><span class="qty" style="--h: 100">1.5 kg</span>Flour</td></tr>
+            <tr><td><code>Parmesan, in one piece</code></td><td>Parmesan <small>in one piece</small></td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li><strong>Quantities</strong> may be written as <code>1.5</code>, <code>1,5</code>, <code>1/2</code> or <code>1 1/2</code>.</li>
+          <li><strong>Units</strong> are recognised by name, plural, abbreviation or alias, as your Mealie knows them.</li>
+          <li><strong>A long press on a match</strong> adds it and opens its details in one go.</li>
+          <li><strong>Without typing,</strong> the add page is a catalogue of your foods by category. What is already on the list is marked; tapping it takes it off again.</li>
+          <li><strong>Stay or go back.</strong> By default the page stays open to add more, which suits writing a whole list at the desk. A setting makes it return to the list after each entry, which suits adding one thing on the phone. It is kept per device, so you can have both.</li>
+        </ul>
+
+        <h3>Foods and free text</h3>
+        <p>A name Mealie knows as a food is added as that food and brings its category and icon along. Anything else, a ready meal or wrapping paper, is added as plain text and still takes a quantity, a unit and a note. Both live in the same list. Duook never adds to Mealie's list of foods.</p>
+
+        <h2 id="details">Changing details</h2>
+        <p>A long press on an entry, or a right click with a mouse, opens a sheet with its quantity, unit, note, category and icon. For free text the name can be changed there as well. Drag the sheet down, or press back, to close it.</p>
+        <p>Category and icon of a food are stored with the food in Mealie and therefore apply to everyone and to every list. Changing them needs the “can organize” permission in Mealie; shopping does not.</p>
+
+        <h2 id="lists">Your lists</h2>
+        <p>The overview shows all shopping lists of your household, with the number of open entries and a preview of what is on them.</p>
+        <ul>
+          <li><strong>A main list</strong> leads the overview and can open by itself when you start Duook: the one you choose, or simply the one you used last.</li>
+          <li><strong>The order of the others</strong> is yours: drag them into place in the settings.</li>
+          <li><strong>Large or compact.</strong> Every list, only the main one, or none gets a large card with a preview.</li>
+          <li><strong>Hide a list</strong> on a device where you never need it. It stays untouched in Mealie and for everyone else.</li>
+          <li><strong>An icon for each list:</strong> the logo of the shop it is for, or any icon of the library, such as a hammer for the hardware store. This one is stored with the list in Mealie, so everyone sees it.</li>
+        </ul>
+
+        <h2 id="offline">Offline and in step</h2>
+        <p>Supermarkets are where reception ends. Duook keeps the lists on the device, so they open without a connection. What you change offline waits in a queue and is sent as soon as Mealie can be reached again. Each change is applied on top of what Mealie holds by then, so two people editing the same list do not overwrite each other's work.</p>
+        <p>Mealie has no channel to announce changes. So while Duook is open, it asks every five seconds whether any list has changed and fetches only the one that has. In practice a tap on one phone shows on the other within a few seconds.</p>
+
+        <h2 id="look">Make it yours</h2>
+        <p>Everything here is a setting on the device, not in Mealie. Two people sharing a list can each have it their way.</p>
+        <dl>
+          <div><dt>Accent colour</dt><dd>Six presets or any colour of your own. Backgrounds, surfaces and text all take their hue from it.</dd></div>
+          <div><dt>Light or dark</dt><dd>Like the device, or fixed.</dd></div>
+          <div><dt>How much tiles stand out</dt><dd>Three strengths: the translucent glass of the original design, denser, or fully opaque with a drawn edge. The quantity badges follow, so they stay readable.</dd></div>
+          <div><dt>Tiles or rows, with or without headings</dt><dd>As described under Shopping, from the header of a list or in the settings.</dd></div>
+          <div><dt>Language and numbers</dt><dd>German or English, following the device unless you choose. A comma or a point as the decimal sign.</dd></div>
+        </dl>
+
+        <h2 id="icons">Icons and categories</h2>
+        <p>Duook brings about 1,700 icons, from Fluent Emoji and Iconito, and matches them to an entry by its German or English name. Where none fits, the tile shows the first letter. You can pick another icon in the details of an entry.</p>
+        <p>Categories and their order come from Mealie. Of a category's colour Duook takes only the hue and sets lightness and saturation itself, so tiles stay readable in both themes. Entries without a category, mostly free text, are sorted by a guess from their name.</p>
+
+        <h2 id="mealie">What stays in Mealie</h2>
+        <p>Duook is a view of your shopping lists and nothing more. These things are done in Mealie itself:</p>
+        <ul>
+          <li>creating, renaming and deleting shopping lists;</li>
+          <li>managing foods, units and categories, and the order of categories for a list;</li>
+          <li>putting the ingredients of a recipe on a list. They then appear in Duook like any other entry.</li>
+        </ul>
+
+        <div class="next">
+          <a class="pill" href="/setup/">Set it up with your Mealie</a>
+          <a class="pill quiet" href="https://duook.app">Open the demo</a>
+        </div>
+      </main>
+    </div>
+    <!-- @footer -->
+  </body>
+</html>

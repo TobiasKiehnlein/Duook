@@ -1,5 +1,5 @@
 # When a version tag is pushed: builds the container image and publishes it to the GitHub Container Registry,
-# builds the signed Android app and attaches it to a GitHub release of that tag, and publishes the demo.
+# builds the signed Android app and attaches it to a GitHub release of that tag, and publishes the demo and the website.
 name: release
 on:
   push:
@@ -88,3 +88,22 @@ jobs:
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm build:demo
       - run: pnpm dlx wrangler@4 deploy
+
+  # The website at duook.org (static files on Cloudflare Workers, see site/wrangler.toml), with the same two secrets
+  # as the demo. The token has to cover the zone of that address as well.
+  site:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check for the Cloudflare credentials
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::The repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are missing; see the README, 'Develop'."; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: pnpm build:site
+      - run: pnpm dlx wrangler@4 deploy -c site/wrangler.toml

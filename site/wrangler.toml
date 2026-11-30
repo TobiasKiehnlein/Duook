@@ -1,0 +1,8 @@
+# The website at duook.org (Cloudflare Workers, static files only):   pnpm build:site && pnpm dlx wrangler deploy -c site/wrangler.toml
+name = "duook-site"
+compatibility_date = "2026-06-01"
+routes = [{ pattern = "duook.org", custom_domain = true }]
+
+[assets]
+directory = "../dist-site"
+not_found_handling = "404-page"
