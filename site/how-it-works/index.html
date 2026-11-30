@@ -55,11 +55,11 @@
           <li><strong>Changes not yet sent,</strong> while Mealie cannot be reached.</li>
           <li><strong>The API token</strong> you are signed in with.</li>
         </ul>
-        <p>Signing out removes the token, the copy of the lists and anything still queued from the device.</p>
+        <p>Signing out removes the token, the copy of the lists and anything still queued from the device, and deletes the token in Mealie if Duook had it made.</p>
 
         <h2 id="token">The sign-in token</h2>
         <p>Duook always works with a Mealie API token. If you paste one, that is the one it uses. If you sign in with your user name and password, or through your identity provider, Mealie first issues its usual 48-hour session; Duook trades it for a long-lived API token so nobody has to sign in again every other day. A password travels to Mealie that one time and is kept nowhere.</p>
-        <p>That token appears in your Mealie profile under API tokens, named “Duook” with the date. Deleting it there signs that device out. Signing in again creates a new one, so old ones can be cleared out now and then.</p>
+        <p>That token appears in your Mealie profile under API tokens, named “Duook” with the date. Signing out in Duook deletes it in Mealie again, so signing in and out does not pile tokens up; only without a connection at that moment does it stay behind. Deleting it in Mealie signs that device out. A token you pasted yourself is never deleted by Duook.</p>
 
         <h2 id="offline">Offline changes</h2>
         <p>Every change you make is shown at once and put in a queue. With a connection the queue empties within a moment. Without one it waits, and is sent in order when Mealie answers again.</p>

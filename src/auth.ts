@@ -63,7 +63,17 @@ async function keep(access: string) {
     body: { name: `Duook ${new Date().toISOString().slice(0, 10)}`, integrationId: 'duook' },
     headers: bearer(access),
   });
-  session.set(made.data?.token ?? access);
+  session.set(made.data?.token ?? access, made.data?.id);
+}
+
+/**
+ * Signs this device out. A token Duook had made at sign-in is deleted in Mealie as well, so signing in and out
+ * does not pile them up there. Without a connection it stays behind; a token someone pasted is left alone.
+ */
+export async function signOut() {
+  const id = session.tokenId;
+  if (id) await api.DELETE('/api/users/api-tokens/{token_id}', { params: { path: { token_id: id } } }).catch(() => {});
+  session.clear();
 }
 
 /** Mealie's own sign-in with name and password. The password goes to Mealie once and is kept nowhere; what stays is the token. */

@@ -4,10 +4,10 @@ import { useQueryClient } from '@tanstack/vue-query';
 import { PRESETS } from '../accents';
 import { computed, watchEffect } from 'vue';
 import { forgetLocalData, useLists, useSelf } from '../api/lists';
+import { signOut as leave } from '../auth';
 import { t } from '../i18n';
 import { install } from '../install';
 import { demo } from '../native';
-import { session } from '../session';
 import { inOrder } from '../list-model';
 import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
@@ -28,9 +28,9 @@ function hide(id: string) {
   if (settings.primaryList === id) settings.primaryList = '';
 }
 
-function signOut() {
+async function signOut() {
   forgetLocalData(client);
-  session.clear();
+  await leave(); // also deletes this device's token in Mealie where Duook had it made
 }
 </script>
 

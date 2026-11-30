@@ -77,7 +77,7 @@ Put it behind your reverse proxy with HTTPS on an address of its own. `MEALIE_UR
 - **With your user name and password,** the ones you use for Mealie itself. Duook sends them to Mealie once and does not keep the password.
 - **With a token.** Create an API token in Mealie under Profile, API tokens, and paste it on the sign-in screen.
 
-Either way Duook ends up holding a Mealie API token on the device and stays signed in.
+Either way Duook ends up holding a Mealie API token on the device and stays signed in. A token Duook had made for a sign-in is deleted in Mealie again when you sign out.
 
 Changing a food's category or icon needs the "can organize" permission in Mealie. Shopping does not.
 
