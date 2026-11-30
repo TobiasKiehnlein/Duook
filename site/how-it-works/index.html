@@ -38,7 +38,7 @@
             <tr><td>Entries of a list</td><td>All of them</td><td>Adds, changes, checks off and removes entries, as you do it</td></tr>
             <tr><td>Foods</td><td>All, for the catalogue and for matching what you type</td><td>Only category and icon of a food, when you change them in an entry's details. Foods are never created.</td></tr>
             <tr><td>Units and categories</td><td>All</td><td>Nothing</td></tr>
-            <tr><td>Your user</td><td>Name, household and whether you may organise</td><td>One API token when you sign in through an identity provider</td></tr>
+            <tr><td>Your user</td><td>Name, household and whether you may organise</td><td>One API token when you sign in with a password or through an identity provider</td></tr>
           </tbody>
         </table>
         <p>Recipes, meal plans and everything else in Mealie are not requested at all.</p>
@@ -58,7 +58,7 @@
         <p>Signing out removes the token, the copy of the lists and anything still queued from the device.</p>
 
         <h2 id="token">The sign-in token</h2>
-        <p>Duook always works with a Mealie API token. If you paste one, that is the one it uses. If you sign in through your identity provider, Mealie first issues its usual 48-hour session; Duook trades it for a long-lived API token so nobody has to sign in again every other day.</p>
+        <p>Duook always works with a Mealie API token. If you paste one, that is the one it uses. If you sign in with your user name and password, or through your identity provider, Mealie first issues its usual 48-hour session; Duook trades it for a long-lived API token so nobody has to sign in again every other day. A password travels to Mealie that one time and is kept nowhere.</p>
         <p>That token appears in your Mealie profile under API tokens, named “Duook” with the date. Deleting it there signs that device out. Signing in again creates a new one, so old ones can be cleared out now and then.</p>
 
         <h2 id="offline">Offline changes</h2>

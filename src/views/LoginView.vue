@@ -4,21 +4,24 @@ import { useRouter } from 'vue-router';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { api, reconnect } from '../api/client';
-import { PENDING, finishOidc, signInWithToken, startOidc } from '../auth';
+import { PENDING, finishOidc, signInWithPassword, signInWithToken, startOidc } from '../auth';
 import { t } from '../i18n';
 import { APP_LOGIN, native } from '../native';
 import { session } from '../session';
 import Wordmark from '../components/Wordmark.vue';
 
 const router = useRouter();
-type About = { version: string; enableOidc: boolean; oidcProviderName: string };
+type About = { version: string; enableOidc: boolean; oidcProviderName: string; allowPasswordLogin?: boolean };
 const about = ref<About | null>(null);
 // The app's first step: which Mealie. The web app is served next to its Mealie and never asks.
 const asking = computed(() => native && !session.server);
 const address = ref('');
 const reachable = ref(true);
-const pasting = ref(false);
+// Which way to sign in is on screen: the choice (identity provider first), Mealie's name and password, or a pasted token.
+const way = ref<'choice' | 'password' | 'token'>('choice');
 const token = ref('');
+const username = ref('');
+const password = ref('');
 const busy = ref(false);
 const error = ref('');
 
@@ -30,7 +33,7 @@ async function run(action: () => Promise<void>) {
     await router.replace('/');
   } catch (e) {
     const code = e instanceof Error ? e.message : '';
-    error.value = code === 'token-rejected' ? t('tokenRejected') : code === 'unreachable' ? t('unreachable') : t('signInFailed');
+    error.value = code === 'token-rejected' ? t('tokenRejected') : code === 'login-rejected' ? t('loginRejected') : code === 'locked' ? t('loginLocked') : code === 'unreachable' ? t('unreachable') : t('signInFailed');
   } finally {
     busy.value = false;
   }
@@ -39,7 +42,8 @@ async function run(action: () => Promise<void>) {
 function meet(found: About | null) {
   about.value = found;
   reachable.value = !!found;
-  pasting.value = !!found && !found.enableOidc;
+  // without an identity provider there is nothing to choose from: straight to the password, or to the token where Mealie allows no passwords
+  way.value = !found || found.enableOidc ? 'choice' : found.allowPasswordLogin === false ? 'token' : 'password';
 }
 
 /** Takes what was typed as the address of a Mealie if one answers there. Without a scheme, https is tried before http. */
@@ -106,15 +110,26 @@ onMounted(async () => {
       <p class="note">{{ t('serverLabel') }}. {{ t('serverHelp') }}</p>
       <button class="btn" data-press :disabled="busy || !address.trim()">{{ t('next') }}</button>
     </form>
-    <form v-else-if="pasting" @submit.prevent="run(() => signInWithToken(token))">
+    <form v-else-if="way === 'token'" @submit.prevent="run(() => signInWithToken(token))">
       <input v-model="token" class="field" :placeholder="t('tokenPlaceholder')" :aria-label="t('tokenPlaceholder')" autocomplete="off" autocapitalize="off" spellcheck="false" />
       <p class="note">{{ t('tokenHelp') }}</p>
       <button class="btn" data-press :disabled="busy || !token.trim()">{{ t('signIn') }}</button>
-      <button v-if="about?.enableOidc" type="button" class="ghost" data-press @click="pasting = false">{{ t('back') }}</button>
+      <button v-if="about?.enableOidc || about?.allowPasswordLogin !== false" type="button" class="ghost" data-press @click="way = about?.enableOidc ? 'choice' : 'password'">{{ t('back') }}</button>
+    </form>
+    <form v-else-if="way === 'password'" @submit.prevent="run(() => signInWithPassword(username, password))">
+      <input v-model="username" class="field" :placeholder="t('username')" :aria-label="t('username')" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      <input v-model="password" class="field" type="password" :placeholder="t('password')" :aria-label="t('password')" autocomplete="current-password" />
+      <p class="note">{{ t('passwordHelp') }}</p>
+      <button class="btn" data-press :disabled="busy || !about || !username.trim() || !password">{{ t('signIn') }}</button>
+      <button v-if="about?.enableOidc" type="button" class="ghost" data-press @click="way = 'choice'">{{ t('back') }}</button>
+      <button v-else type="button" class="ghost" data-press @click="way = 'token'">{{ t('pasteToken') }}</button>
     </form>
     <template v-else>
       <button class="btn" data-press :disabled="busy || !about" @click="run(startOidc)">{{ t('signInWith', about?.oidcProviderName ?? 'Mealie') }}</button>
-      <button class="ghost" data-press @click="pasting = true">{{ t('pasteToken') }}</button>
+      <div class="others">
+        <button v-if="about?.allowPasswordLogin !== false" class="ghost" data-press @click="way = 'password'">{{ t('withPassword') }}</button>
+        <button class="ghost" data-press @click="way = 'token'">{{ t('pasteToken') }}</button>
+      </div>
     </template>
 
     <p class="note" :class="{ bad: error || !reachable }" role="status">
@@ -134,6 +149,9 @@ onMounted(async () => {
 form { display: grid; gap: 10px; }
 form .btn { margin-top: 6px; }
 .ghost { margin-top: 6px; }
+/* the quieter ways to sign in, side by side below the main one */
+.others { display: flex; gap: 8px; }
+.others .ghost { flex: 1; width: auto; }
 .login > .note { min-height: 1.2em; margin-top: 8px; }
 /* the way to another Mealie: there, but well behind the ways to sign in */
 .server { align-self: center; min-height: 44px; padding: 0 16px; font-size: .8125rem; font-weight: 600; color: var(--accent-ink); }

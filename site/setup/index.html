@@ -66,7 +66,9 @@
         </ol>
 
         <h2 id="signin">Signing in</h2>
-        <p>There are two ways. Either way Duook ends up holding a Mealie API token on the device and stays signed in.</p>
+        <p>There are three ways. Whichever you take, Duook ends up holding a Mealie API token on the device and stays signed in.</p>
+        <h3>With your user name and password</h3>
+        <p>The same ones you use for Mealie itself. Duook sends them to Mealie once, receives a token in return and keeps only that; the password is not stored. Where Mealie signs people in through an identity provider, this way is offered next to it as “With password”, unless password sign-in is switched off in your Mealie.</p>
         <h3>With a token</h3>
         <p>Works everywhere and needs no preparation. In Mealie, open your profile, go to API tokens and create one. Paste it on Duook's sign-in screen under “Paste a token”.</p>
         <h3>With your identity provider</h3>
@@ -78,7 +80,7 @@
             <tr><td>The container</td><td><code>https://duook.example.org/login</code> <small>with your own address</small></td></tr>
           </tbody>
         </table>
-        <p>Nothing changes in Mealie itself. After that the sign-in screen offers a button with the name of your provider.</p>
+        <p>Nothing changes in Mealie itself. The sign-in screen leads with a button that carries the name of your provider.</p>
 
         <h2 id="install">On the home screen</h2>
         <p>The Android app is there once installed. The web app from the container can be installed too and then opens full screen like an app:</p>

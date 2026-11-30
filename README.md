@@ -74,6 +74,7 @@ Put it behind your reverse proxy with HTTPS on an address of its own. `MEALIE_UR
 ### Sign in
 
 - **With your identity provider (OIDC).** Duook uses Mealie's sign-in for third-party apps, so it needs no client of its own. Add `https://<your duook address>/login` to the redirect URIs of the client Mealie already uses at your provider. Nothing changes in Mealie.
+- **With your user name and password,** the ones you use for Mealie itself. Duook sends them to Mealie once and does not keep the password.
 - **With a token.** Create an API token in Mealie under Profile, API tokens, and paste it on the sign-in screen.
 
 Either way Duook ends up holding a Mealie API token on the device and stays signed in.

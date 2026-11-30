@@ -4,8 +4,9 @@ import { APP_LOGIN, native } from './native';
 import { session } from './session';
 
 // Sign-in uses Mealie's OIDC endpoints for third-party apps: the app runs the PKCE authorization
-// request itself, Mealie exchanges the code. The resulting 48-hour session is traded for a
-// long-lived API token so nobody has to sign in again. Pasting a token is the fallback.
+// request itself, Mealie exchanges the code. Mealie's own name and password work too. Either way the
+// resulting 48-hour session is traded for a long-lived API token so nobody has to sign in again.
+// Pasting a token is the fallback.
 
 export const PENDING = 'duook.oidc';
 
@@ -53,11 +54,27 @@ export async function finishOidc(params: URLSearchParams) {
   const access = (exchange.data as { access_token?: string } | undefined)?.access_token;
   if (!access) throw new Error('oidc-exchange');
 
+  await keep(access);
+}
+
+/** Trades a Mealie session, which lasts 48 hours, for a long-lived API token, so nobody has to sign in again. */
+async function keep(access: string) {
   const made = await api.POST('/api/users/api-tokens', {
     body: { name: `Duook ${new Date().toISOString().slice(0, 10)}`, integrationId: 'duook' },
     headers: bearer(access),
   });
   session.set(made.data?.token ?? access);
+}
+
+/** Mealie's own sign-in with name and password. The password goes to Mealie once and is kept nowhere; what stays is the token. */
+export async function signInWithPassword(username: string, password: string) {
+  const { data, response } = await api.POST('/api/auth/token', {
+    body: { username: username.trim(), password } as never,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, // Mealie takes this one as a form, not as JSON
+  }).catch(() => { throw new Error('unreachable'); });
+  const access = (data as { access_token?: string } | undefined)?.access_token;
+  if (!access) throw new Error(response.status === 401 ? 'login-rejected' : response.status === 423 ? 'locked' : 'unreachable');
+  await keep(access);
 }
 
 export async function signInWithToken(token: string) {
