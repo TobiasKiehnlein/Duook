@@ -91,9 +91,11 @@ On Android the bar below an installed web app is coloured by the system, not by 
 
 The same app can be built as an Android app. It asks for the address of your Mealie as its first step and then talks to Mealie directly, so it needs neither the container above nor any CORS settings in Mealie. Lists, the offline queue and the settings work as in the browser; the app also draws behind Android's status and navigation bars.
 
-Signing in works the same two ways. For the identity provider, add `duook://login` to the redirect URIs of the client Mealie uses, next to (or instead of) the web address.
+Signing in works the same ways. For the identity provider, add `duook://login` to the redirect URIs of the client Mealie uses, next to (or instead of) the web address.
 
-Each release on GitHub carries a signed APK, from the first version tag after the signing key was set up (see Develop). To build and install one yourself you need JDK 21 or newer and the Android SDK:
+Each release on GitHub carries a signed APK, from the first version tag after the signing key was set up (see Develop). An installed app updates itself from there: “Check for updates” in the settings asks GitHub for the latest release, and “Install version …” downloads its APK and hands it to Android's installer. Android asks once whether Duook may install apps, and accepts only an APK signed with the same key as the app that is running.
+
+To build and install one yourself you need JDK 21 or newer and the Android SDK:
 
 ```bash
 pnpm build:app

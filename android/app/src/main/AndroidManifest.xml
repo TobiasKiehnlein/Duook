@@ -49,4 +49,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- the short tick when checking off (navigator.vibrate) -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- "Check for updates" in the settings hands a newer version to Android's installer (UpdaterPlugin) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>

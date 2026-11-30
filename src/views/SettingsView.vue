@@ -2,7 +2,7 @@
 import { goUp } from '../router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { PRESETS } from '../accents';
-import { computed, watchEffect } from 'vue';
+import { computed, reactive, watchEffect } from 'vue';
 import { forgetLocalData, useLists, useSelf } from '../api/lists';
 import { signOut as leave } from '../auth';
 import { t } from '../i18n';
@@ -10,6 +10,7 @@ import { install } from '../install';
 import { demo } from '../native';
 import { inOrder } from '../list-model';
 import { settings } from '../settings';
+import { install as installUpdate, latestRelease, newer, updatable } from '../update';
 import AppHeader from '../components/AppHeader.vue';
 import ListOrder from '../components/ListOrder.vue';
 import UiIcon from '../components/UiIcon.vue';
@@ -26,6 +27,24 @@ function hide(id: string) {
   const hidden = settings.hiddenLists;
   settings.hiddenLists = hidden.includes(id) ? hidden.filter(h => h !== id) : [...hidden, id];
   if (settings.primaryList === id) settings.primaryList = '';
+}
+
+// The Android app updates itself from the releases on GitHub: one tap looks, a second one installs what was found.
+const update = reactive({ status: '' as '' | 'checking' | 'upToDate' | 'updateFailed', found: null as { version: string; url: string } | null, percent: -1, busy: false });
+async function checkUpdates() {
+  Object.assign(update, { status: 'checking', found: null, busy: true });
+  try {
+    const release = await latestRelease();
+    update.found = newer(release.version, version) ? release : null;
+    update.status = update.found ? '' : 'upToDate';
+  } catch { update.status = 'updateFailed'; }
+  update.busy = false;
+}
+async function loadUpdate() {
+  if (!update.found) return;
+  Object.assign(update, { busy: true, percent: 0, status: '' });
+  await installUpdate(update.found.url, percent => { update.percent = percent; }).catch(() => { update.status = 'updateFailed'; });
+  Object.assign(update, { busy: false, percent: -1 });
 }
 
 async function signOut() {
@@ -137,6 +156,10 @@ async function signOut() {
         </div>
       </div>
       <button v-if="install.ready" class="line" data-press @click="install.prompt()"><span>{{ t('installApp') }}</span><UiIcon name="chevron" /></button>
+      <template v-if="updatable">
+        <button class="line" data-press :disabled="update.busy" @click="checkUpdates"><span>{{ t('checkUpdates') }}</span><em>{{ update.status ? t(update.status) : update.found ? update.found.version : '' }}</em></button>
+        <button v-if="update.found" class="line go" data-press :disabled="update.busy" @click="loadUpdate"><span>{{ t('installVersion', update.found.version) }}</span><em v-if="update.busy && update.percent >= 0">{{ update.percent }} %</em><UiIcon v-else name="chevron" /></button>
+      </template>
     </div>
     <p v-if="install.byHand" class="foot">{{ t('installApp') }}: {{ t('installIos') }}</p>
     <p class="foot">Duook {{ version }}</p>
@@ -155,6 +178,8 @@ const version = __APP_VERSION__;
 .line { width: 100%; text-align: left; font: inherit; color: inherit; }
 .line select { appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none; font: inherit; font-size: .9375rem; color: var(--ink2); text-align: right; direction: rtl; }
 .danger { color: var(--danger); font-weight: 500; }
+.go { color: var(--accent-ink); font-weight: 500; }
+.line[disabled] { opacity: .6; }
 .swl { padding: 14px 0 10px; }
 .swl.ruled { border-top: 1px solid var(--hair); }
 .cat { margin-top: 26px; }
