@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { App } from '@capacitor/app';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { install, latestRelease, newer } from '../update';
 
-// The Android app looks for a newer release once when it starts, unless that is switched off in the settings, and asks
+// The Android app looks for a newer release when it starts, unless that is switched off in the settings, and asks
 // before it does anything. It only speaks up when there is one: no connection, no answer and "up to date" all pass in silence.
+// An app that is never closed would never start again, so it also looks when it comes back from the background
+// and the last answer is more than an hour old.
 const current = __APP_VERSION__;
 const found = ref<{ version: string; url: string } | null>(null);
 /** how far the download is; null while nothing is loading */
@@ -24,13 +27,18 @@ async function update() {
 
 // the back button puts the question aside (src/native.ts)
 const onBack = (e: Event) => { if (found.value) { e.preventDefault(); later(); } };
-onMounted(async () => {
-  addEventListener('duook:back', onBack);
-  if (!settings.checkUpdatesAtStart) return;
+let asked = 0;
+async function look() {
+  if (!settings.checkUpdatesAtStart || found.value || Date.now() - asked < 3_600_000) return;
+  asked = Date.now();
   const release = await latestRelease().catch(() => null);
-  if (release && newer(release.version, current) && release.version !== settings.skippedUpdate) found.value = release;
-});
-onBeforeUnmount(() => removeEventListener('duook:back', onBack));
+  // no answer is no check: the next return to the app tries again
+  if (!release) asked = 0;
+  else if (newer(release.version, current) && release.version !== settings.skippedUpdate) found.value = release;
+}
+const resumed = App.addListener('resume', look);
+onMounted(() => { addEventListener('duook:back', onBack); look(); });
+onBeforeUnmount(() => { removeEventListener('duook:back', onBack); resumed.then(listening => listening.remove()); });
 </script>
 
 <template>

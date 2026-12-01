@@ -36,7 +36,7 @@
             <tr><td><strong>Runs on</strong></td><td>Android 8 or newer</td><td>Any phone or computer with a browser, iPhones included</td></tr>
             <tr><td><strong>You host</strong></td><td>Nothing</td><td>One container next to Mealie</td></tr>
             <tr><td><strong>Mealie must be reachable</strong></td><td>From the phone; a home network is enough</td><td>From the container; you reach Duook through your reverse proxy</td></tr>
-            <tr><td><strong>Updates</strong></td><td>The app offers a newer version when it starts</td><td>Pull the newer image</td></tr>
+            <tr><td><strong>Updates</strong></td><td>The app offers a newer version by itself</td><td>Pull the newer image</td></tr>
           </tbody>
         </table>
         <p>Both can be used side by side in one household. They show the same lists.</p>
@@ -93,7 +93,7 @@
         <h2 id="updates">Updates</h2>
         <ul>
           <li><strong>Container:</strong> pull the image again and restart. The web app on each device updates itself the next time it is opened with a connection.</li>
-          <li><strong>Android app:</strong> when the app starts and a newer version is out, it asks whether to update now, later, or not for this version; skipping one version leaves the next one to ask again. “Look for updates at start” in the settings switches that question off. The settings have the same under “Check for updates” and “Install version …”. Duook downloads the version from the releases on GitHub and hands it to Android's installer, which asks you to confirm; the first time, Android also asks whether Duook may install apps. Your sign-in and settings stay. Downloading the newer APK yourself and installing it over the old one works just as well.</li>
+          <li><strong>Android app:</strong> when the app starts, or comes back from the background more than an hour after it last looked, and a newer version is out, it asks whether to update now, later, or not for this version; skipping one version leaves the next one to ask again. “Look for updates automatically” in the settings switches that question off. The settings have the same under “Check for updates” and “Install version …”. Duook downloads the version from the releases on GitHub and hands it to Android's installer, which asks you to confirm; the first time, Android also asks whether Duook may install apps. Your sign-in and settings stay. Downloading the newer APK yourself and installing it over the old one works just as well.</li>
         </ul>
 
         <h2 id="trouble">If something is off</h2>
