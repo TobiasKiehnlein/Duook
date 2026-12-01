@@ -90,6 +90,8 @@ defineExpose({ close });
 }
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes fade { from { opacity: 0; } }
-.grabzone { margin: 0 -20px; padding: 8px 0 6px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
-.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--ink3); margin: 0 auto; }
+/* The handle: taller than it looks, and reaching a little over what follows, so a thumb finds it without aiming. */
+.grabzone { position: relative; margin: 0 -20px; padding: 12px 0 10px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.grabzone::after { content: ""; position: absolute; inset: 0 0 -12px; }
+.grab { width: 44px; height: 5px; border-radius: 3px; background: var(--ink3); margin: 0 auto; }
 </style>
