@@ -2,13 +2,13 @@
 import { computed } from 'vue';
 import { tintOf } from '../list-icons';
 
-// The icon of a shopping list on its tinted field.
-const props = defineProps<{ icon: string }>();
-const tint = computed(() => tintOf(props.icon));
+// The icon of a shopping list on its tinted field. A colour chosen for the list wins over the logo's own.
+const props = defineProps<{ icon: string; color?: string }>();
+const tint = computed(() => (props.color ? 'accent' : tintOf(props.icon)));
 </script>
 
 <template>
-  <i class="licon" :class="typeof tint === 'string' ? tint : undefined" :style="typeof tint === 'number' ? { '--h': tint } : undefined" aria-hidden="true">
+  <i class="licon" :class="typeof tint === 'string' ? tint : undefined" :style="color ? { '--accent': color } : typeof tint === 'number' ? { '--h': tint } : undefined" aria-hidden="true">
     <svg><use :href="`/icons.svg#${icon}`" /></svg>
   </i>
 </template>

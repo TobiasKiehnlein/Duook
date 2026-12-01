@@ -14,6 +14,8 @@ const defaults = {
   keepAwake: false,
   /** the list that leads the overview and opens at start; empty means whichever was used last */
   primaryList: '',
+  /** how far a list's own colour reaches on this device: its icon only, its card on the overview too, or the whole list while it is open */
+  listColors: 'page' as 'icon' | 'card' | 'page',
   /** which lists get a large card on the overview; the others are compact rows */
   bigCards: 'main' as 'all' | 'main' | 'none',
   /** ids of the lists in the order chosen for the overview; lists not named here follow in Mealie's order */

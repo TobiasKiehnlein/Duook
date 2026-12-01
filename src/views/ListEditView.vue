@@ -102,7 +102,7 @@ async function removeList() {
     <div class="card top">
      <div class="who">
       <RouterLink class="choose" data-press :to="{ name: 'listIcon', params: { id } }" :aria-label="t('iconFor', name)">
-        <ListIcon v-if="icon" :icon="icon" />
+        <ListIcon v-if="icon" :icon="icon" :color="color" />
         <i v-else class="none"><UiIcon name="plus" /></i>
       </RouterLink>
       <input class="name" :value="name" :aria-label="t('name')" enterkeyhint="done" autocapitalize="sentences" @change="rename" @keydown.enter="($event.target as HTMLInputElement).blur()" />

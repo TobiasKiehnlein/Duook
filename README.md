@@ -46,7 +46,7 @@ Everything here is a setting on the device, not in Mealie, so two people sharing
 - **How much tiles stand out:** the translucent glass of the original design, denser, or fully opaque.
 - **With or without category headings.** Without them a list is one run of entries in the same order and colours.
 - **The overview:** which list leads and opens at start, the order of the others, which lists get a large card, and which lists this device leaves out altogether. An eye in the overview's header shows the hidden ones again for a moment, and the page of a list hides it or brings it back.
-- **A colour for each list,** chosen on the list's page. Like the icon it is kept with the list in Mealie, so everyone sees it: the list opens in its colour instead of the device's accent, and its card on the overview is tinted with it.
+- **A colour for each list,** chosen on the list's page. Like the icon it is kept with the list in Mealie, so everyone sees it. How far it reaches is each device's choice: the list's icon only, its card on the overview as well, or the whole list, which then opens in its colour instead of the device's accent.
 - **An icon for each list:** the logo of the shop it is for, or any icon of the library, such as a hammer for the hardware store. Unlike the rest, this is kept with the list in Mealie, so everyone using the list sees it.
 - **The screen stays on** while a list is open, if you switch that on, so the phone does not lock between two shelves.
 - **German or English,** following the device unless you choose otherwise, and a comma or a point as the decimal sign.

@@ -23,7 +23,7 @@ const all = computed(() => inOrder(lists.data.value ?? [], settings.listOrder).f
 const ordered = computed(() => mainFirst(all.value, mainList()));
 const big = computed(() => ordered.value.slice(0, settings.bigCards === 'all' ? ordered.value.length : settings.bigCards === 'main' ? 1 : 0));
 const rows = computed(() => ordered.value.slice(big.value.length));
-const indent = computed(() => rows.value.some(l => iconOf(l)));
+const indent = computed(() => rows.value.some(l => iconOf(l) || colorOf(l)));
 // The lists this device leaves out can be looked at all the same: an eye in the header shows them below the others,
 // stepped back. From there a list opens as usual, and a long press leads to the page that brings it back.
 const away = computed(() => inOrder(lists.data.value ?? [], settings.listOrder).filter(l => settings.hiddenLists.includes(l.id)));
@@ -78,7 +78,7 @@ function startOver() {
     <template v-if="showHidden && away.length">
       <h2 class="cat">{{ t('hiddenLists') }}</h2>
       <div class="card away">
-        <ListCard v-for="l in away" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :color="colorOf(l)" :indent="away.some(a => iconOf(a))" />
+        <ListCard v-for="l in away" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :color="colorOf(l)" :indent="away.some(a => iconOf(a) || colorOf(a))" />
       </div>
     </template>
 
