@@ -73,11 +73,12 @@ defineExpose({ close });
 </template>
 
 <style scoped>
-.veil { position: fixed; inset: 0; z-index: 20; background: var(--dim); animation: fade .25s ease-out; }
+/* a finger on the veil or at the end of the sheet's own scrolling must not move the page behind (see html:has(.veil) in base.css) */
+.veil { position: fixed; inset: 0; z-index: 20; background: var(--dim); animation: fade .25s ease-out; touch-action: none; }
 .sheet {
   /* part of the sheet lies below the screen edge, so pulling it up or springing back past its place shows no lower edge */
   --under: 30dvh;
-  position: fixed; z-index: 21; left: 0; right: 0; bottom: calc(-1 * var(--under)); max-width: 480px; max-height: calc(88dvh + var(--under)); overflow-y: auto; margin: 0 auto;
+  position: fixed; z-index: 21; left: 0; right: 0; bottom: calc(-1 * var(--under)); max-width: 480px; max-height: calc(88dvh + var(--under)); overflow-y: auto; overscroll-behavior: contain; margin: 0 auto;
   padding: 0 20px calc(22px + var(--under) + env(safe-area-inset-bottom)); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sheet);
   border-top: 1px solid var(--tile-brd); box-shadow: var(--shadow-pop); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
   animation: rise .34s cubic-bezier(.2, .9, .25, 1);

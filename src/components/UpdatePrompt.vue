@@ -59,7 +59,7 @@ onBeforeUnmount(() => { removeEventListener('duook:back', onBack); resumed.then(
 
 <style scoped>
 /* above everything else, an entry's sheet included */
-.veil { position: fixed; inset: 0; z-index: 30; background: var(--dim); animation: fade .25s ease-out; }
+.veil { position: fixed; inset: 0; z-index: 30; background: var(--dim); animation: fade .25s ease-out; touch-action: none; }
 .sheet {
   position: fixed; z-index: 31; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto;
   padding: 26px 20px calc(10px + env(safe-area-inset-bottom)); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sheet);

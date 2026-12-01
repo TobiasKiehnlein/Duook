@@ -17,6 +17,8 @@ html {
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden; /* on the root this applies to the window: it never scrolls sideways and shows no bar for it */
 }
+/* While a sheet is open (its veil dims the page) the page behind it stays where it is: only the sheet moves. */
+html:has(.veil) { overflow: hidden; }
 /* a page sliding in from the right must not widen the page, not even for a moment */
 body { overflow-x: clip; min-height: 100dvh; font-size: 1.0625rem; line-height: 1.3; overscroll-behavior-y: none; }
 button, input { font: inherit; color: inherit; }
