@@ -80,7 +80,7 @@ Eine eigene kleine Bibliothek im Repository (`src/icons/`):
 
 Der Prototyp in `design/prototype/` ist die verbindliche Referenz für Aussehen und Bewegung. Im Einzelnen:
 
-- Durchscheinende Glasflächen mit starker Unschärfe dahinter: Kacheln, Karten, Eingabeleiste, Blätter. Die Kopfzeile blendet nach unten weich aus.
+- Durchscheinende Glasflächen mit starker Unschärfe dahinter: Kacheln, Karten, Eingabeleiste, Blätter. Die Kopfzeile blendet nach unten weich aus; die Überblendung endet dort, wo der Inhalt einer Seite beginnt, damit in Ruhe nichts darunter liegt.
 - Kacheln sind quadratisch, drei pro Reihe auch auf 360 Punkte breiten Handys. Das Icon sitzt auf einem getönten Feld in der Kategoriefarbe.
 - Auf einer Kachel teilen sich Name und Notiz drei Zeilen: Ein einzeiliger Name lässt der Notiz zwei, ein zweizeiliger eine.
 - Die Menge steht als Marke auf der oberen rechten Ecke der Kachel. Lange Einheiten werden gekürzt: Mealies Abkürzung, sonst der erste Buchstabe.
