@@ -6,8 +6,22 @@
 // - `done`: the disc carries its tick.
 // - `open`: the disc is only an outline of dashes going slowly round: nothing has been put in it yet.
 // - `intro`: it draws itself once when it appears: ring, disc, then the tick if `done`.
+// - `burst`: as the tick lands, small rings and dots fly off the disc, and a moment later a few off the ring:
+//   fireworks in the mark's own shapes, for the moment a list is finished.
 // Colours and size come from --mark-ring, --mark-disc, --mark-tick and --mark (its height; it is twice as wide).
-withDefaults(defineProps<{ progress?: number; busy?: boolean; done?: boolean; open?: boolean; intro?: boolean; held?: boolean }>(), { progress: 1 });
+withDefaults(defineProps<{ progress?: number; busy?: boolean; done?: boolean; open?: boolean; intro?: boolean; burst?: boolean; held?: boolean }>(), { progress: 1 });
+
+// The sparks: where each starts (the disc's centre or the ring's), where it flies to, its size, shape, colour and
+// the moment it leaves. Fixed, not random, so the burst looks the same, and well spread, every time.
+const COLOURS = ['var(--mark-disc, var(--accent-ui))', 'var(--mark-ring, var(--ink))', 'oklch(from var(--accent) .72 .15 calc(h + 150))', 'oklch(from var(--accent) .8 .13 calc(h + 55))'];
+const spark = (from: number, degrees: number, far: number, i: number, at: number) => ({
+  from, x: Math.cos(degrees * Math.PI / 180) * far, y: Math.sin(degrees * Math.PI / 180) * far,
+  r: 1.5 + (i % 3) * .55, hollow: i % 3 === 1, colour: COLOURS[i % COLOURS.length]!, at,
+});
+const SPARKS = [
+  ...[8, 40, 79, 112, 150, 187, 221, 262, 297, 334].map((degrees, i) => spark(42, degrees, 21 + (i * 7) % 13, i, 780 + (i % 4) * 30)),
+  ...[205, 248, 118, 162, 300].map((degrees, i) => spark(14, degrees, 16 + (i * 5) % 9, i + 2, 960 + i * 28)),
+];
 /** `round`: the two are back in their places after a round, the moment to stop without a jump */
 defineEmits<{ round: [] }>();
 </script>
@@ -19,6 +33,9 @@ defineEmits<{ round: [] }>();
     <!-- the ring once more, above the disc: shown for the half of the round in which it passes in front -->
     <circle class="ring over" cx="14" cy="14" r="8.75" />
     <path class="tick" d="M37.3 14.5l3.3 3.2 6.1-6.5" pathLength="1" />
+    <g v-if="burst" class="sparks">
+      <circle v-for="(s, i) in SPARKS" :key="i" :class="{ hollow: s.hollow }" :cx="s.from" cy="14" :r="s.r" :style="{ '--x': `${s.x.toFixed(1)}px`, '--y': `${s.y.toFixed(1)}px`, '--c': s.colour, '--at': `${s.at}ms` }" />
+    </g>
   </svg>
 </template>
 
@@ -62,6 +79,14 @@ defineEmits<{ round: [] }>();
 @keyframes round { from { stroke-dashoffset: 1; } }
 @keyframes grow { from { scale: 0; } }
 @keyframes write { from { stroke-dashoffset: 1; } }
+/* the sparks fly out fast and slow down, small at first and full size where they fade */
+.sparks circle { opacity: 0; fill: var(--c); transform-box: fill-box; transform-origin: center; animation: fly .95s cubic-bezier(.12, .75, .3, 1) var(--at) both; }
+.sparks .hollow { fill: none; stroke: var(--c); stroke-width: 1.3; }
+@keyframes fly {
+  0% { opacity: 0; translate: 0 0; scale: .3; }
+  10%, 62% { opacity: 1; }
+  100% { opacity: 0; translate: var(--x) calc(var(--y) + 3px); scale: 1; }
+}
 /* open: eight dashes where the disc will be, wandering round once in a while */
 .open .disc { fill: none; stroke: var(--ink3); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 4.3 4.339; animation: wander 14s linear infinite; }
 .open.intro .disc { animation: grow .5s cubic-bezier(.3, 1.5, .5, 1) .28s both, wander 14s linear infinite; }

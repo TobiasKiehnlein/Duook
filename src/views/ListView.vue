@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { goUp, router } from '../router';
 import { useAwake } from '../awake';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, ref, watch, watchEffect } from 'vue';
 import { unsynced, useLists, useListWrites, useLiveList } from '../api/lists';
 import { flip, ms, wait } from '../flip';
 import { useLongPress } from '../long-press';
@@ -26,6 +26,13 @@ const groups = computed(() => (list.value ? groupOpen(list.value, format.value) 
 const done = computed(() => (list.value ? recent(list.value, format.value) : []));
 const open = computed(() => groups.value.reduce((n, g) => n + g.entries.length, 0));
 const showAll = ref(false);
+// The last open entry was just checked off, here and now: that moment gets its fireworks. Opening a list that is
+// already finished does not.
+const finished = ref(false);
+watch(open, (now, before) => {
+  finished.value = before > 0 && now === 0 && done.value.length > 0;
+  if (finished.value) navigator.vibrate?.([8, 70, 14]);
+});
 // "3 offen, 2 nicht synchronisiert": the only sign of being offline, nothing is blocked
 const sub = computed(() => {
   if (!list.value) return '';
@@ -143,7 +150,7 @@ async function toggleView() {
   <main v-if="list" ref="box" class="page docked" @click="tap" v-on="press.on">
     <InstallCard style="margin: 10px 0 0" />
     <template v-for="group in shown" :key="group.key">
-      <h2 v-if="settings.categoryHeadings && (group.name || groups.length > 1)" class="cat" :style="{ '--h': group.hue ?? 0 }">
+      <h2 v-if="settings.categoryHeadings && (group.name || groups.length > 1)" class="cat" :data-glide="`cat ${group.key}`" :style="{ '--h': group.hue ?? 0 }">
         <i v-if="group.hue !== null" />{{ group.name || t('other') }}
       </h2>
       <div v-else style="height: 8px" />
@@ -154,14 +161,14 @@ async function toggleView() {
 
     <!-- Nothing open. Everything bought: the app's mark draws itself and gets its tick, once, as the last entry goes.
          A list that never had anything on it: the mark with its disc still open, in the middle of the empty page. -->
-    <div v-if="!open" class="lead" :class="{ bare: !done.length }">
-      <DuookMark class="cheer" intro :done="!!done.length" :open="!done.length" />
+    <div v-if="!open" class="lead" data-glide="lead" :class="{ bare: !done.length }">
+      <DuookMark class="cheer" intro :done="!!done.length" :open="!done.length" :burst="finished" />
       <h2>{{ done.length ? t('allDone') : t('emptyList') }}</h2>
       <p>{{ done.length ? t('allDoneHint') : t('emptyListHint') }}</p>
     </div>
 
     <template v-if="done.length">
-      <h2 class="past">
+      <h2 class="past" data-glide="past">
         <button data-press :aria-expanded="settings.recentOpen" @click.stop="settings.recentOpen = !settings.recentOpen">
           <span>{{ t('recentlyUsed') }}</span>
           <em :key="done.length">{{ done.length }}</em>
