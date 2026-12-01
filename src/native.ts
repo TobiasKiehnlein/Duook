@@ -14,8 +14,11 @@ export const APP_LOGIN = 'duook://login';
 // then one step back in the app, and from the first page out of the app.
 if (native) {
   document.documentElement.dataset.native = ''; // for the few styles that differ in the app
-  App.addListener('backButton', ({ canGoBack }) => {
+  App.addListener('backButton', () => {
     if (!dispatchEvent(new Event('duook:back', { cancelable: true }))) return;
-    if (canGoBack) history.back(); else App.minimizeApp();
+    // Whether there is a step back is asked of the app's own history, where the router notes in every entry what
+    // lies before it. Android's answer leaves out the pages the app opened by itself: started straight into a
+    // list, it saw nothing behind it and closed the app instead of going to the overview.
+    if (history.state?.back != null) history.back(); else App.minimizeApp();
   });
 }
