@@ -75,13 +75,15 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* The page behind the mark, blurred and a little paler, fading out downwards. Its strength is fixed and only its
-   opacity follows the pull: a blur that changes with every frame would stutter. */
+/* The page behind the mark, blurred and a little paler, over most of the screen and thinning out downwards in many
+   small steps, so no edge shows where it ends. Its strength is fixed and only its opacity follows the pull: a blur
+   that changes with every frame would stutter. */
 .haze {
-  position: fixed; z-index: 8; left: 0; right: 0; top: 0; height: calc(270px + env(safe-area-inset-top)); pointer-events: none;
-  background: linear-gradient(color-mix(in oklch, var(--app-base) 62%, transparent) 30%, transparent);
+  position: fixed; z-index: 8; left: 0; right: 0; top: 0; height: min(72dvh, 560px); pointer-events: none;
+  --fade: linear-gradient(#000 22%, rgb(0 0 0 / .86) 36%, rgb(0 0 0 / .62) 50%, rgb(0 0 0 / .36) 64%, rgb(0 0 0 / .15) 78%, rgb(0 0 0 / .04) 90%, transparent);
+  background: linear-gradient(color-mix(in oklch, var(--app-base) 62%, transparent) 16%, transparent 85%);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  -webkit-mask-image: linear-gradient(#000 52%, transparent); mask-image: linear-gradient(#000 52%, transparent);
+  -webkit-mask-image: var(--fade); mask-image: var(--fade);
   transition: opacity .3s;
 }
 .haze.held { transition: none; }
