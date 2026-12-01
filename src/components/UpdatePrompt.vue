@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { App } from '@capacitor/app';
 import { t } from '../i18n';
-import { lockPage, unlockPage } from '../scroll-lock';
 import { settings } from '../settings';
 import { install, latestRelease, newer } from '../update';
 
@@ -15,8 +14,6 @@ const found = ref<{ version: string; url: string } | null>(null);
 /** how far the download is; null while nothing is loading */
 const percent = ref<number | null>(null);
 const failed = ref(false);
-// the page behind the question does not scroll
-watch(found, (now, before) => { if (now && !before) lockPage(); else if (!now && before) unlockPage(); });
 
 const later = () => { if (percent.value === null) found.value = null; };
 // turned down for this version only: the next release asks again
@@ -46,8 +43,9 @@ onBeforeUnmount(() => { removeEventListener('duook:back', onBack); resumed.then(
 
 <template>
   <template v-if="found">
-    <div class="veil" @click="later" />
-    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="update-title">
+    <!-- the page behind does not move: scrolling gestures end here (see BottomSheet.vue) -->
+    <div class="veil" @click="later" @touchmove.prevent @wheel.prevent />
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="update-title" @touchmove.prevent @wheel.prevent>
       <h2 id="update-title">{{ t('updateTitle', found.version) }}</h2>
       <p>{{ t('updateText', current) }}</p>
       <button class="btn" data-press :disabled="percent !== null" @click="update">{{ percent === null ? t('updateNow') : t('updateLoading', percent) }}</button>
@@ -62,7 +60,7 @@ onBeforeUnmount(() => { removeEventListener('duook:back', onBack); resumed.then(
 
 <style scoped>
 /* above everything else, an entry's sheet included */
-.veil { position: fixed; inset: 0; z-index: 30; background: var(--dim); animation: fade .25s ease-out; touch-action: none; }
+.veil { position: fixed; inset: 0; z-index: 30; background: var(--dim); animation: fade .25s ease-out; }
 .sheet {
   position: fixed; z-index: 31; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto;
   padding: 26px 20px calc(10px + env(safe-area-inset-bottom)); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sheet);

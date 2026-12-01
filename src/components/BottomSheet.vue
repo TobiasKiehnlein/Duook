@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { ms } from '../flip';
-import { lockPage, unlockPage } from '../scroll-lock';
 
 // A sheet that rises from the lower edge over the dimmed page. A tap beside it, Escape and "back" close it, and so
 // does dragging it down by its top or by anything inside that carries data-grab.
@@ -58,28 +57,33 @@ if (watcher) watcher.onclose = () => close();
 const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !watcher) close(); };
 // in the Android app the back button arrives as an event of its own (src/native.ts)
 const onBack = (e: Event) => { e.preventDefault(); close(); };
-onMounted(() => { addEventListener('keydown', onKey); addEventListener('duook:back', onBack); lockPage(); });
-onBeforeUnmount(() => { removeEventListener('keydown', onKey); removeEventListener('duook:back', onBack); watcher?.destroy(); unlockPage(); });
+onMounted(() => { addEventListener('keydown', onKey); addEventListener('duook:back', onBack); });
+onBeforeUnmount(() => { removeEventListener('keydown', onKey); removeEventListener('duook:back', onBack); watcher?.destroy(); });
+
+// The page behind stays where it is: only the sheet moves. Nothing is locked for that, because whatever was (the
+// root's overflow, touch-action on the veil) left Chrome unable to scroll the page once the sheet was gone. The
+// gestures that would move the page are just not let through: all of them on the veil, and on the sheet those it
+// cannot use itself. A sheet long enough to scroll keeps them and ends its scrolling at its own edge (CSS).
+const still = (event: Event) => { if (event.cancelable && sheet.value && sheet.value.scrollHeight <= sheet.value.clientHeight) event.preventDefault(); };
 
 /** Closes the sheet with its animation; resolves when it is gone. */
 defineExpose({ close });
 </script>
 
 <template>
-  <div ref="veil" class="veil" @click="close()" />
-  <section ref="sheet" class="sheet" v-bind="$attrs" role="dialog" aria-modal="true" :aria-label="label" @pointerdown="grabDown" @pointermove="grabMove" @pointerup="grabUp" @pointercancel="grabUp">
+  <div ref="veil" class="veil" @click="close()" @touchmove.prevent @wheel.prevent />
+  <section ref="sheet" class="sheet" v-bind="$attrs" role="dialog" aria-modal="true" :aria-label="label" @pointerdown="grabDown" @pointermove="grabMove" @pointerup="grabUp" @pointercancel="grabUp" @touchmove="still" @wheel="still">
     <div class="grabzone"><div class="grab" /></div>
     <slot />
   </section>
 </template>
 
 <style scoped>
-/* a finger on the veil or at the end of the sheet's own scrolling must not move the page behind (see scroll-lock.ts) */
-.veil { position: fixed; inset: 0; z-index: 20; background: var(--dim); animation: fade .25s ease-out; touch-action: none; }
+.veil { position: fixed; inset: 0; z-index: 20; background: var(--dim); animation: fade .25s ease-out; }
 .sheet {
   /* part of the sheet lies below the screen edge, so pulling it up or springing back past its place shows no lower edge */
   --under: 30dvh;
-  position: fixed; z-index: 21; left: 0; right: 0; bottom: calc(-1 * var(--under)); max-width: 480px; max-height: calc(88dvh + var(--under)); overflow-y: auto; overscroll-behavior: contain; margin: 0 auto;
+  position: fixed; z-index: 21; left: 0; right: 0; bottom: calc(-1 * var(--under)); max-width: 480px; max-height: calc(88dvh + var(--under)); overflow-y: auto; overscroll-behavior: contain; /* a long sheet's scrolling ends at its own edge */ margin: 0 auto;
   padding: 0 20px calc(22px + var(--under) + env(safe-area-inset-bottom)); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sheet);
   border-top: 1px solid var(--tile-brd); box-shadow: var(--shadow-pop); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
   animation: rise .34s cubic-bezier(.2, .9, .25, 1);
