@@ -2,19 +2,22 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQueryClient } from '@tanstack/vue-query';
-import { changeList, orderLabels, useLists, useLiveList } from '../api/lists';
+import { changeList, deleteList, orderLabels, useLists, useLiveList } from '../api/lists';
 import { hueOfLabel } from '../categories';
 import { t } from '../i18n';
 import { iconOf } from '../list-icons';
 import { inOrder, mainFirst } from '../list-model';
+import { goUp } from '../router';
 import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
+import BottomSheet from '../components/BottomSheet.vue';
 import ListIcon from '../components/ListIcon.vue';
 import ListOrder from '../components/ListOrder.vue';
 import UiIcon from '../components/UiIcon.vue';
 
 // What can be set about a list, behind a long press on the overview and in the list's menu: its name, its icon and
-// the order of its categories (kept in Mealie, for everyone), and its place on this device's overview.
+// the order of its categories (kept in Mealie, for everyone), and its place on this device's overview. At the end
+// the list can be deleted.
 const props = defineProps<{ id: string }>();
 const router = useRouter();
 const client = useQueryClient();
@@ -60,6 +63,22 @@ async function arrange(ids: string[]) {
   orderFailed.value = false;
   if (list.value) await orderLabels(client, list.value, ids).catch(() => { orderFailed.value = true; });
 }
+
+// --- deleting: in Mealie and for everyone, so a sheet asks first. Afterwards the device forgets the list and the
+// page leaves for the overview, past the list's own page if it was opened from there.
+const asking = ref(false), deleting = ref(false), deleteFailed = ref(false), sheet = ref<{ close(): Promise<void> }>();
+async function removeList() {
+  deleting.value = true; deleteFailed.value = false;
+  try {
+    await deleteList(client, props.id);
+  } catch { deleteFailed.value = true; deleting.value = false; return; }
+  const gone = (id: string) => id !== props.id;
+  Object.assign(settings, { listOrder: settings.listOrder.filter(gone), hiddenLists: settings.hiddenLists.filter(gone) });
+  if (!gone(settings.primaryList)) settings.primaryList = '';
+  if (!gone(settings.lastList)) settings.lastList = '';
+  const viaList = history.state?.back === router.resolve({ name: 'list', params: { id: props.id } }).fullPath;
+  if (viaList && history.state.position >= 2) router.go(-2); else goUp({ name: 'lists' });
+}
 </script>
 
 <template>
@@ -101,7 +120,17 @@ async function arrange(ids: string[]) {
     <p class="hint">{{ t(categories.length || !list ? 'orderCategoriesHelp' : 'noCategories') }}</p>
     <p v-if="orderFailed" class="note bad" role="alert">{{ t('orderNotSaved') }}</p>
     <ListOrder v-if="categories.length" plain :lists="categories" @order="arrange" />
+
+    <button class="ghost delete" data-press @click="asking = true; deleteFailed = false">{{ t('deleteList') }}</button>
   </main>
+
+  <BottomSheet v-if="asking" ref="sheet" :label="t('deleteList')" @close="asking = false">
+    <h2 class="ask">{{ t('deleteListAsk', name) }}</h2>
+    <p class="what">{{ t('deleteListText') }}</p>
+    <button class="btn danger" data-press :disabled="deleting" @click="removeList">{{ t('deleteNow') }}</button>
+    <p v-if="deleteFailed" class="note bad" role="alert">{{ t('listNotDeleted') }}</p>
+    <button class="ghost" data-press :disabled="deleting" @click="sheet?.close()">{{ t('keepList') }}</button>
+  </BottomSheet>
 </template>
 
 <style scoped>
@@ -122,6 +151,10 @@ async function arrange(ids: string[]) {
 .step svg { width: 20px; height: 20px; }
 .step .up { transform: rotate(180deg); }
 .step em { min-width: 3.2em; text-align: center; }
+.delete { margin-top: 18px; color: var(--danger); }
+.ask { font-size: 1.375rem; font-weight: 600; padding: 0 2px; text-wrap: balance; }
+.what { color: var(--ink2); margin: 6px 2px 22px; }
+.btn.danger { background: var(--danger); color: var(--solid); }
 /* a chosen main list's place is not to be had */
 .fixed > span, .fixed em { color: var(--ink3); }
 </style>

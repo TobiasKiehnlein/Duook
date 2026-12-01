@@ -231,6 +231,24 @@ export async function changeList(client: QueryClient, listId: string, patch: { n
   await Promise.all([client.invalidateQueries({ queryKey: ['lists'] }), client.invalidateQueries({ queryKey: listKey(listId) })]);
 }
 
+/** Makes a new list in Mealie, for everyone in the household, and answers with its id. Needs a connection. */
+export async function createList(client: QueryClient, name: string) {
+  const { data } = await reach(api.POST('/api/households/shopping/lists', { body: { name } as never }));
+  if (!data) throw new Error('refused');
+  await client.invalidateQueries({ queryKey: ['lists'] });
+  return data.id;
+}
+
+/** Deletes a list in Mealie with everything on it, for everyone. Cannot be undone. Needs a connection. */
+export async function deleteList(client: QueryClient, listId: string) {
+  const { response } = await reach(api.DELETE('/api/households/shopping/lists/{item_id}', { params: { path: { item_id: listId } } }));
+  if (!response.ok) throw new Error('refused');
+  // what was still waiting to be sent has nowhere to go
+  queue.value = queue.value.filter(op => op.listId !== listId);
+  client.removeQueries({ queryKey: listKey(listId) });
+  await client.invalidateQueries({ queryKey: ['lists'] });
+}
+
 /**
  * Puts a list's categories in a new order. Mealie keeps that order with the list, so it is the same for everyone;
  * the entries are not touched. Shown at once and taken back if Mealie does not accept it. Needs a connection.

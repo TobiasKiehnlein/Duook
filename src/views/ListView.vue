@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { goUp } from '../router';
+import { goUp, router } from '../router';
 import { computed, ref, watchEffect } from 'vue';
-import { unsynced, useListWrites, useLiveList } from '../api/lists';
+import { unsynced, useLists, useListWrites, useLiveList } from '../api/lists';
 import { flip, ms, wait } from '../flip';
 import { useLongPress } from '../long-press';
 import { decimal, language, t } from '../i18n';
@@ -37,6 +37,15 @@ const view = computed(() => settings.view);
 const Entry = computed(() => (view.value === 'grid' ? ItemTile : ItemRow));
 
 watchEffect(() => { if (list.value) settings.lastList = props.id; });
+// A list that is gone from Mealie, deleted here or by somebody else, has no page: back to the overview.
+// The device forgets it, or every start would lead here again.
+const lists = useLists();
+watchEffect(() => {
+  if (!lists.data.value || lists.data.value.some(l => l.id === props.id)) return;
+  if (settings.lastList === props.id) settings.lastList = '';
+  if (settings.primaryList === props.id) settings.primaryList = '';
+  router.replace({ name: 'lists' });
+});
 
 const box = ref<HTMLElement>();
 /** The entry in motion and the look it has while moving: 'stamped', then 'was-open' or 'was-quiet'. */

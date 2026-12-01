@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useLists } from '../api/lists';
+import { useQueryClient } from '@tanstack/vue-query';
+import { createList, useLists } from '../api/lists';
 import { iconOf } from '../list-icons';
 import { inOrder, mainFirst } from '../list-model';
 import { useLongPress } from '../long-press';
@@ -34,6 +35,22 @@ const press = useLongPress(id => {
 });
 const held = (event: Event) => { if (press.swallow()) event.preventDefault(); };
 
+// A new list: the button turns into a field for its name. Mealie makes the list, so it needs a connection;
+// once it is there it opens, ready for its first entry.
+const client = useQueryClient();
+const naming = ref(false), name = ref(''), creating = ref(false), failed = ref(false), field = ref<HTMLInputElement>();
+async function startNaming() { naming.value = true; failed.value = false; await nextTick(); field.value?.focus(); }
+async function create() {
+  const wanted = name.value.trim();
+  if (!wanted || creating.value) return;
+  creating.value = true; failed.value = false;
+  try {
+    const id = await createList(client, wanted);
+    router.push({ name: 'list', params: { id } });
+  } catch { failed.value = true; }
+  creating.value = false;
+}
+
 /** The demo: back to the household as it was invented. The settings stay. */
 function startOver() {
   for (const key of ['duook.demo', 'duook.cache', 'duook.queue']) localStorage.removeItem(key);
@@ -53,6 +70,13 @@ function startOver() {
     </div>
     <p v-if="lists.isSuccess.value && !all.length" class="note">{{ t(lists.data.value?.length ? 'allHidden' : 'noLists') }}</p>
 
+    <form v-if="naming" class="new" @submit.prevent="create">
+      <input ref="field" v-model="name" class="field" :placeholder="t('listName')" :aria-label="t('listName')" enterkeyhint="done" autocapitalize="sentences" @keydown.esc="naming = false" @blur="name.trim() || creating || (naming = false)" />
+      <button class="btn" data-press :disabled="!name.trim() || creating">{{ t('createList') }}</button>
+    </form>
+    <button v-else-if="lists.isSuccess.value" class="ghost add" data-press @click="startNaming"><UiIcon name="plus" />{{ t('newList') }}</button>
+    <p v-if="failed" class="note bad" role="alert">{{ t('listNotCreated') }}</p>
+
     <section v-if="demo" class="card about">
       <strong>{{ t('demoTitle') }}</strong>
       <p>{{ t('demoText') }}</p>
@@ -67,6 +91,12 @@ function startOver() {
 
 <style scoped>
 .note { margin: 28px 20px; text-wrap: balance; }
+.note.bad { margin: 10px 20px; }
+.add { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 6px 0; }
+.add svg { width: 18px; height: 18px; }
+.new { display: flex; gap: 10px; margin: 10px 0; }
+.new .field { flex: 1; min-width: 0; }
+.new .btn { width: auto; min-height: 56px; }
 .about { padding: 18px 18px 8px; }
 .about strong { display: block; font-weight: 600; }
 .about p { font-size: .9375rem; color: var(--ink2); margin-top: 4px; }

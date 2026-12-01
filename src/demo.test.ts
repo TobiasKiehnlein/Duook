@@ -41,3 +41,16 @@ test('the invented household takes a new name and another order of categories, a
   expect(ordered.labelSettings.map(s => s.labelId)).toEqual(turned.map(s => s.labelId));
   expect(ordered).toMatchObject({ name: 'DIY', listItems: before.listItems });
 });
+
+test('the invented household takes a new list with the categories in place, and lets it go again', () => {
+  type Whole = { id: string; name: string; listItems: unknown[]; labelSettings: unknown[] };
+  const names = () => (answer('/api/households/shopping/lists') as { items: { name: string }[] }).items.map(l => l.name);
+  const before = names();
+  const made = answer('/api/households/shopping/lists', 'POST', { name: 'Drugstore' }) as Whole;
+  expect(made).toMatchObject({ name: 'Drugstore', listItems: [] });
+  expect(made.labelSettings.length).toBeGreaterThan(0);
+  expect(names()).toEqual([...before, 'Drugstore']);
+  expect(answer(`/api/households/shopping/lists/${made.id}`, 'DELETE')).toBeTruthy();
+  expect(names()).toEqual(before);
+  expect(answer(`/api/households/shopping/lists/${made.id}`)).toBeUndefined();
+});

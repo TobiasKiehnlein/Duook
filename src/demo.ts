@@ -123,7 +123,13 @@ export function answer(path: string, method = 'GET', body?: Row, german = false)
       const place = new Map((body as unknown as Row[]).map(s => [s.id, s.position]));
       list.labelSettings = list.labelSettings.map((s: Row) => ({ ...s, position: place.get(s.id) ?? s.position })).sort((x: Row, y: Row) => x.position - y.position);
       result = whole(list);
-    } else if (kind === 'lists' && list) { list.name = body?.name ?? list.name; list.extras = body?.extras ?? {}; list.updatedAt = now; result = whole(list); }
+    } else if (kind === 'lists' && !id && method === 'POST') {
+      const made: Row = { id: crypto.randomUUID(), name: body?.name ?? '', groupId: 'home', householdId: 'home', userId: 'alex', extras: {}, createdAt: now, updatedAt: now, recipeReferences: [], listItems: [] };
+      made.labelSettings = Object.values(labels).map((label, position) => ({ id: `${made.id}-${label.id}`, shoppingListId: made.id, labelId: label.id, position, label }));
+      lists.push(made);
+      result = whole(made);
+    } else if (kind === 'lists' && list && method === 'DELETE') { lists.splice(lists.indexOf(list), 1); result = whole(list); }
+    else if (kind === 'lists' && list) { list.name = body?.name ?? list.name; list.extras = body?.extras ?? {}; list.updatedAt = now; result = whole(list); }
     if (result) store?.setItem(KEPT, JSON.stringify({ german: all.german, lists, foods }));
     return result;
   }
