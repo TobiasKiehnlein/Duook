@@ -12,6 +12,7 @@ import AppHeader from '../components/AppHeader.vue';
 import InstallCard from '../components/InstallCard.vue';
 import ItemRow from '../components/ItemRow.vue';
 import ItemSheet from '../components/ItemSheet.vue';
+import PullRefresh from '../components/PullRefresh.vue';
 import ItemTile from '../components/ItemTile.vue';
 import UiIcon from '../components/UiIcon.vue';
 
@@ -137,6 +138,7 @@ async function toggleView() {
     </div>
   </template>
 
+  <PullRefresh />
   <main v-if="list" ref="box" class="page docked" @click="tap" v-on="press.on">
     <InstallCard style="margin: 10px 0 0" />
     <template v-for="group in shown" :key="group.key">

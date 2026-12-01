@@ -173,6 +173,12 @@ async function flush(client: QueryClient) {
   if (Number.isFinite(due)) later = window.setTimeout(() => flush(client), due - Date.now() + 20);
 }
 
+/** Fetches everything that is shown anew and sends what is waiting: for pulling a page down (PullRefresh.vue). */
+export async function refreshNow(client: QueryClient) {
+  flush(client);
+  await client.invalidateQueries().catch(() => {});
+}
+
 // --- taking a removal back -------------------------------------------------------------------
 // A deleted entry is gone from the screen at once but stays in Mealie for a few seconds: until then "undo" only
 // has to drop the waiting removal. The offer disappears a little before the removal is sent.

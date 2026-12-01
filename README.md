@@ -29,7 +29,7 @@ The pictures show an invented household, not anybody's real shopping.
 
 **Works without a connection.** The lists are kept on the device. Changes made offline wait in a queue and are sent when Mealie is reachable again, each applied on top of what Mealie has by then.
 
-**Stays in step.** Mealie has no push channel, so Duook asks every five seconds whether a list has changed and fetches it only if it has.
+**Stays in step.** Mealie has no push channel, so Duook asks every five seconds whether a list has changed and fetches it only if it has. Pulling the overview or a list down at its top fetches everything at once.
 
 <p align="center">
   <img src="public/screenshots/lists.jpg" width="24%" alt="The overview of all lists">

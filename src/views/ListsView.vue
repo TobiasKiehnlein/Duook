@@ -12,6 +12,7 @@ import { t } from '../i18n';
 import AppHeader from '../components/AppHeader.vue';
 import InstallCard from '../components/InstallCard.vue';
 import ListCard from '../components/ListCard.vue';
+import PullRefresh from '../components/PullRefresh.vue';
 import UiIcon from '../components/UiIcon.vue';
 
 const router = useRouter();
@@ -67,6 +68,7 @@ function startOver() {
     <button v-if="away.length" class="ib" data-press :aria-label="t('showHidden')" :aria-pressed="showHidden" @click="showHidden = !showHidden"><UiIcon :name="showHidden ? 'eye' : 'eyeOff'" /></button>
     <RouterLink class="ib" data-press :to="{ name: 'settings' }" :aria-label="t('settings')"><UiIcon name="gear" :weight="1.9" /></RouterLink>
   </AppHeader>
+  <PullRefresh />
   <main class="page" v-on="press.on" @click.capture="held">
     <div style="height: 10px" />
     <ListCard v-for="l in big" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :color="colorOf(l)" lead />
