@@ -156,7 +156,9 @@ async function move(event: Event) {
         <UiIcon name="chevron" />
       </label>
       <button class="line danger" data-press @click="remove"><span>{{ t('removeFromList') }}</span></button>
-      <p v-if="recipe" class="from">{{ t('fromRecipe', recipe.name) }}<template v-if="recipe.scale !== 1">, {{ t('times', formatNumber(recipe.scale, decimal)) }}</template></p>
+      <!-- what kind of entry this is: it decides whose category and icon the lines above change -->
+      <p class="from">{{ t(item.food ? 'kindFood' : 'kindText') }}</p>
+      <p v-if="recipe" class="from also">{{ t('fromRecipe', recipe.name) }}<template v-if="recipe.scale !== 1">, {{ t('times', formatNumber(recipe.scale, decimal)) }}</template></p>
     </template>
 
     <template v-else>
@@ -205,6 +207,7 @@ async function move(event: Event) {
 .line select { text-align: right; color: var(--ink2); font-size: .9375rem; direction: rtl; }
 .danger { color: var(--danger); font-weight: 500; }
 .from { font-size: .8125rem; color: var(--ink2); padding: 12px 2px 4px; }
+.from.also { padding-top: 0; }
 .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 14px; }
 .opt { min-height: 52px; border-radius: var(--r-m); background: var(--field); font-size: .9375rem; font-weight: 500; }
 .pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
