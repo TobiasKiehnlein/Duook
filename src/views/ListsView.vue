@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 import { useLists } from '../api/lists';
 import { iconOf } from '../list-icons';
 import { inOrder, mainFirst } from '../list-model';
@@ -10,9 +11,9 @@ import { t } from '../i18n';
 import AppHeader from '../components/AppHeader.vue';
 import InstallCard from '../components/InstallCard.vue';
 import ListCard from '../components/ListCard.vue';
-import ListSheet from '../components/ListSheet.vue';
 import UiIcon from '../components/UiIcon.vue';
 
+const router = useRouter();
 const lists = useLists();
 // lists hidden in the settings are left out on this device
 const all = computed(() => inOrder(lists.data.value ?? [], settings.listOrder).filter(l => !settings.hiddenLists.includes(l.id)));
@@ -23,9 +24,14 @@ const big = computed(() => ordered.value.slice(0, settings.bigCards === 'all' ? 
 const rows = computed(() => ordered.value.slice(big.value.length));
 const indent = computed(() => rows.value.some(l => iconOf(l)));
 
-// A long press on a list (or a right click) opens what can be set about it; the tap that ends it does not open the list.
-const editing = ref<string | null>(null);
-const press = useLongPress(id => { editing.value = id; });
+// A long press on a list (or a right click) opens the page for what can be set about it; the tap that ends it does not open the list.
+const press = useLongPress(id => {
+  router.push({ name: 'listEdit', params: { id } });
+  // the page changes under the finger: whatever lifting it would click on the new page is not meant
+  const eat = (event: Event) => { event.preventDefault(); event.stopPropagation(); };
+  addEventListener('click', eat, { capture: true, once: true });
+  addEventListener('pointerdown', () => removeEventListener('click', eat, true), { capture: true, once: true });
+});
 const held = (event: Event) => { if (press.swallow()) event.preventDefault(); };
 
 /** The demo: back to the household as it was invented. The settings stay. */
@@ -57,7 +63,6 @@ function startOver() {
     </section>
     <InstallCard />
   </main>
-  <ListSheet v-if="editing" :id="editing" @close="editing = null" />
 </template>
 
 <style scoped>

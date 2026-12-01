@@ -26,7 +26,8 @@ export function useLongPress(open: (id: string) => void) {
         event.preventDefault();
         stop();
         const id = idOf(event);
-        if (id) open(id);
+        // on a touch screen the menu event follows a press that has already opened
+        if (id && !held) open(id);
       },
     },
   };

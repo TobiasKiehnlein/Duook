@@ -30,7 +30,7 @@ const icons = computed(() => {
   return !q && own && (keys as string[]).includes(own) ? [own, ...found.filter(k => k !== own)] : found;
 });
 
-/** Back to where this page was opened from: the list's menu or the settings. */
+/** Back to where this page was opened from: the list's page or the settings. */
 const leave = () => (history.state?.back ? router.back() : router.replace({ name: 'list', params: { id: props.id } }));
 // The icon is saved with the list in Mealie, so it needs a connection.
 const saving = ref(false), failed = ref(false);

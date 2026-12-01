@@ -12,7 +12,6 @@ import InstallCard from '../components/InstallCard.vue';
 import ItemRow from '../components/ItemRow.vue';
 import ItemSheet from '../components/ItemSheet.vue';
 import ItemTile from '../components/ItemTile.vue';
-import ListSheet from '../components/ListSheet.vue';
 import UiIcon from '../components/UiIcon.vue';
 
 const props = defineProps<{ id: string }>();
@@ -86,7 +85,7 @@ async function tap(event: MouseEvent) {
 }
 
 // The menu behind the three dots: what concerns only this list.
-const menu = ref(false), editing = ref(false);
+const menu = ref(false);
 function clearDone() {
   for (const item of list.value?.listItems.filter(i => i.checked) ?? []) remove(item);
   menu.value = false;
@@ -123,7 +122,7 @@ async function toggleView() {
     <div class="menu-veil" @click="menu = false" />
     <div class="pop" role="menu">
       <button class="line" role="menuitem" data-press :disabled="!done.length" @click="clearDone"><span>{{ t('clearDone') }}</span></button>
-      <button class="line" role="menuitem" data-press @click="menu = false; editing = true"><span>{{ t('editList') }}</span></button>
+      <RouterLink class="line" role="menuitem" data-press :to="{ name: 'listEdit', params: { id } }"><span>{{ t('editList') }}</span></RouterLink>
     </div>
   </template>
 
@@ -167,7 +166,6 @@ async function toggleView() {
   </main>
 
   <ItemSheet v-if="detail && list" :item="detail" :list="list" @close="detailId = null" />
-  <ListSheet v-if="editing" :id="id" @close="editing = false" />
 
   <div class="dock-fade" />
   <RouterLink class="dock" data-press :to="{ name: 'add', params: { id } }">
