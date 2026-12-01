@@ -182,7 +182,9 @@ export async function refreshNow(client: QueryClient) {
 // --- taking a removal back -------------------------------------------------------------------
 // A deleted entry is gone from the screen at once but stays in Mealie for a few seconds: until then "undo" only
 // has to drop the waiting removal. The offer disappears a little before the removal is sent.
-const HOLD = 6000, OFFER = 5000;
+const HOLD = 6000;
+/** how long the offer to take a removal back stays (ms) */
+export const OFFER = 5000;
 /** What was just deleted and can still be brought back: one entry by name, or several by their number. */
 export const undoable = ref<{ ids: string[]; name: string } | null>(null);
 let offered = 0;

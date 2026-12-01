@@ -11,13 +11,14 @@ import { settings } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
 import InstallCard from '../components/InstallCard.vue';
 import ItemRow from '../components/ItemRow.vue';
+import DuookMark from '../components/DuookMark.vue';
 import ItemSheet from '../components/ItemSheet.vue';
 import PullRefresh from '../components/PullRefresh.vue';
 import ItemTile from '../components/ItemTile.vue';
 import UiIcon from '../components/UiIcon.vue';
 
 const props = defineProps<{ id: string }>();
-const { list } = useLiveList(() => props.id);
+const { list, query } = useLiveList(() => props.id);
 const { setChecked, remove } = useListWrites(() => props.id);
 
 const format = computed(() => ({ decimal: decimal.value, language: language.value }));
@@ -127,16 +128,16 @@ async function toggleView() {
     <button class="ib" data-press :aria-label="view === 'grid' ? t('showAsRows') : t('showAsTiles')" @click="toggleView">
       <UiIcon :name="view === 'grid' ? 'rows' : 'grid'" />
     </button>
-    <button class="ib" data-press :aria-label="t('menu')" :aria-expanded="menu" @click="menu = !menu"><UiIcon name="dots" /></button>
+    <button class="ib dots" data-press :aria-label="t('menu')" :aria-expanded="menu" @click="menu = !menu"><UiIcon name="dots" /></button>
   </AppHeader>
 
-  <template v-if="menu">
-    <div class="menu-veil" @click="menu = false" />
-    <div class="pop" role="menu">
+  <div v-if="menu" class="menu-veil" @click="menu = false" />
+  <Transition name="pop">
+    <div v-if="menu" class="pop" role="menu">
       <button class="line" role="menuitem" data-press :disabled="!done.length" @click="clearDone"><span>{{ t('clearDone') }}</span></button>
       <RouterLink class="line" role="menuitem" data-press :to="{ name: 'listEdit', params: { id } }"><span>{{ t('editList') }}</span></RouterLink>
     </div>
-  </template>
+  </Transition>
 
   <PullRefresh />
   <main v-if="list" ref="box" class="page docked" @click="tap" v-on="press.on">
@@ -152,6 +153,8 @@ async function toggleView() {
     </template>
 
     <div v-if="!open" class="lead">
+      <!-- everything bought: the app's mark draws itself and gets its tick, once, as the last entry goes -->
+      <DuookMark v-if="done.length" class="cheer" intro done />
       <h2>{{ done.length ? t('allDone') : t('emptyList') }}</h2>
       <p v-if="done.length">{{ t('allDoneHint') }}</p>
     </div>
@@ -177,6 +180,9 @@ async function toggleView() {
       </div>
     </template>
   </main>
+  <!-- the very first time a list is fetched there is nothing to show yet -->
+  <main v-else-if="query.isLoading.value" class="page"><div class="waiting"><DuookMark busy /></div></main>
+
 
   <ItemSheet v-if="detail && list" :item="detail" :list="list" @close="detailId = null" />
 
@@ -188,6 +194,7 @@ async function toggleView() {
 </template>
 
 <style scoped>
+.cheer { --mark: 40px; display: block; margin: 8px 0 14px; }
 /* a switch in the header that is off */
 .ib.off { color: var(--ink3); opacity: .6; }
 .ib { transition: color .3s, opacity .3s; }
@@ -195,9 +202,22 @@ async function toggleView() {
 .pop {
   position: fixed; z-index: 15; top: calc(66px + env(safe-area-inset-top)); right: max(14px, calc((100vw - 720px) / 2 + 14px)); width: 252px; padding: 6px 18px;
   border-radius: var(--r-m); background: var(--sheet); border: 1px solid var(--tile-brd); box-shadow: var(--shadow-pop);
-  -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); animation: drop .2s cubic-bezier(.2, .9, .25, 1);
+  -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
+  /* it grows out of the three dots above its right corner */
+  transform-origin: calc(100% - 24px) -18px;
 }
-@keyframes drop { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+.pop-enter-active { transition: transform .36s cubic-bezier(.3, 1.4, .5, 1), opacity .16s; }
+.pop-leave-active { transition: transform .16s cubic-bezier(.4, 0, 1, 1), opacity .16s; }
+.pop-enter-from { opacity: 0; transform: scale(.45); }
+.pop-leave-to { opacity: 0; transform: scale(.8); }
+/* its lines follow one after the other */
+.pop-enter-active .line { animation: line .3s cubic-bezier(.2, .9, .25, 1) both; }
+.pop-enter-active .line:nth-child(2) { animation-delay: .06s; }
+@keyframes line { from { opacity: 0; transform: translateY(-8px); } }
+/* the dots lie down while the menu is open */
+.dots :deep(svg) { transition: transform .36s cubic-bezier(.3, 1.4, .5, 1); }
+.dots[aria-expanded="true"] :deep(svg) { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .pop-enter-active, .pop-leave-active, .dots :deep(svg) { transition: none; } .pop-enter-active .line { animation: none; } }
 .pop p { font-size: .8125rem; color: var(--ink2); border-top: 1px solid var(--hair); padding: 14px 0 2px; }
 .pop .line { width: 100%; text-align: left; font: inherit; color: inherit; text-decoration: none; }
 .pop p + .line { border-top: 0; }

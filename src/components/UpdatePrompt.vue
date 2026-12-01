@@ -4,6 +4,7 @@ import { App } from '@capacitor/app';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { install, latestRelease, newer } from '../update';
+import DuookMark from './DuookMark.vue';
 
 // The Android app looks for a newer release when it starts, unless that is switched off in the settings, and asks
 // before it does anything. It only speaks up when there is one: no connection, no answer and "up to date" all pass in silence.
@@ -48,7 +49,11 @@ onBeforeUnmount(() => { removeEventListener('duook:back', onBack); resumed.then(
     <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="update-title" @touchmove.prevent @wheel.prevent>
       <h2 id="update-title">{{ t('updateTitle', found.version) }}</h2>
       <p>{{ t('updateText', current) }}</p>
-      <button class="btn" data-press :disabled="percent !== null" @click="update">{{ percent === null ? t('updateNow') : t('updateLoading', percent) }}</button>
+      <button class="btn" :class="{ loading: percent !== null }" data-press :disabled="percent !== null" @click="update">
+        <template v-if="percent === null">{{ t('updateNow') }}</template>
+        <!-- the app's mark fills as the download comes in: the ring is drawn, the disc grows; before the first byte the two circle -->
+        <template v-else><DuookMark :progress="percent ? percent / 100 : 1" :busy="!percent" />{{ t('updateLoading', percent) }}</template>
+      </button>
       <p v-if="failed" class="note bad">{{ t('updateLoadFailed') }}</p>
       <div class="rest">
         <button class="skip" data-press :disabled="percent !== null" @click="skip">{{ t('skipVersion') }}</button>
@@ -69,6 +74,7 @@ onBeforeUnmount(() => { removeEventListener('duook:back', onBack); resumed.then(
 }
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes fade { from { opacity: 0; } }
+.btn.loading { display: flex; justify-content: center; align-items: center; gap: 14px; opacity: 1; --mark: 20px; --mark-ring: var(--on-accent); --mark-disc: var(--on-accent); font-family: var(--num); }
 h2 { font-size: 1.375rem; font-weight: 600; padding: 0 2px; }
 h2 + p { color: var(--ink2); margin: 6px 2px 22px; }
 .note { margin-top: 10px; }

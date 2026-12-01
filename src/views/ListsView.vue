@@ -10,6 +10,7 @@ import { mainList, settings } from '../settings';
 import { demo } from '../native';
 import { t } from '../i18n';
 import AppHeader from '../components/AppHeader.vue';
+import DuookMark from '../components/DuookMark.vue';
 import InstallCard from '../components/InstallCard.vue';
 import ListCard from '../components/ListCard.vue';
 import PullRefresh from '../components/PullRefresh.vue';
@@ -75,6 +76,7 @@ function startOver() {
     <div v-if="rows.length" class="card">
       <ListCard v-for="l in rows" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :color="colorOf(l)" :indent="indent" />
     </div>
+    <div v-if="lists.isLoading.value" class="waiting"><DuookMark busy /></div>
     <p v-if="lists.isSuccess.value && !all.length" class="note">{{ t(lists.data.value?.length ? 'allHidden' : 'noLists') }}</p>
 
     <template v-if="showHidden && away.length">

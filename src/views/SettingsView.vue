@@ -13,6 +13,7 @@ import { inOrder } from '../list-model';
 import { settings, toggleHidden } from '../settings';
 import { install as installUpdate, latestRelease, newer, updatable } from '../update';
 import AppHeader from '../components/AppHeader.vue';
+import DuookMark from '../components/DuookMark.vue';
 import ListOrder from '../components/ListOrder.vue';
 import UiIcon from '../components/UiIcon.vue';
 
@@ -170,7 +171,7 @@ async function signOut() {
           <input v-model="settings.checkUpdatesAtStart" type="checkbox" class="tgl" role="switch" />
         </label>
         <button class="line" data-press :disabled="update.busy" @click="checkUpdates"><span>{{ t('checkUpdates') }}</span><em>{{ update.status ? t(update.status) : update.found ? update.found.version : '' }}</em></button>
-        <button v-if="update.found" class="line go" data-press :disabled="update.busy" @click="loadUpdate"><span>{{ t('installVersion', update.found.version) }}</span><em v-if="update.busy && update.percent >= 0">{{ update.percent }} %</em><UiIcon v-else name="chevron" /></button>
+        <button v-if="update.found" class="line go" data-press :disabled="update.busy" @click="loadUpdate"><span>{{ t('installVersion', update.found.version) }}</span><template v-if="update.busy"><DuookMark class="dl" :progress="update.percent > 0 ? update.percent / 100 : 1" :busy="update.percent <= 0" /><em v-if="update.percent >= 0">{{ update.percent }} %</em></template><UiIcon v-else name="chevron" /></button>
       </template>
     </div>
     <p v-if="install.byHand" class="foot">{{ t('installApp') }}: {{ t('installIos') }}</p>
@@ -191,6 +192,8 @@ const version = __APP_VERSION__;
 .line select { appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none; font: inherit; font-size: .9375rem; color: var(--ink2); text-align: right; direction: rtl; }
 .danger { color: var(--danger); font-weight: 500; }
 .go { color: var(--accent-ink); font-weight: 500; }
+.dl { --mark: 16px; }
+.line.go[disabled] { opacity: 1; }
 .line[disabled] { opacity: .6; }
 .swl { padding: 14px 0 10px; }
 .swl.ruled { border-top: 1px solid var(--hair); }
