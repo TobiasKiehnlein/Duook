@@ -119,14 +119,17 @@ function tap(event: MouseEvent) {
 // Keep the input bar above the on-screen keyboard where the browser does not resize the page itself (iOS).
 const viewport = window.visualViewport;
 const lift = () => document.documentElement.style.setProperty('--kb', `${Math.max(0, innerHeight - (viewport?.height ?? innerHeight) - (viewport?.offsetTop ?? 0))}px`);
-onMounted(() => { viewport?.addEventListener('resize', lift); viewport?.addEventListener('scroll', lift); if (!props.category) input.value?.focus(); });
-onBeforeUnmount(() => { viewport?.removeEventListener('resize', lift); viewport?.removeEventListener('scroll', lift); document.documentElement.style.removeProperty('--kb'); });
+// The arrow in the header, and Escape on a keyboard: one step up. An open sheet takes Escape for itself.
+const up = () => goUp({ name: props.category ? 'add' : 'list', params: { id: props.id } });
+const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !detail.value) up(); };
+onMounted(() => { viewport?.addEventListener('resize', lift); viewport?.addEventListener('scroll', lift); addEventListener('keydown', onKey); if (!props.category) input.value?.focus(); });
+onBeforeUnmount(() => { viewport?.removeEventListener('resize', lift); viewport?.removeEventListener('scroll', lift); removeEventListener('keydown', onKey); document.documentElement.style.removeProperty('--kb'); });
 </script>
 
 <template>
   <AppHeader :title="category ? group?.name || t('other') : t('add')" :sub="category ? t('itemCount', group?.foods.length ?? 0) : list?.name ?? ''">
     <template #start>
-      <button class="ib" data-press :aria-label="t('back')" @click="goUp({ name: category ? 'add' : 'list', params: { id } })"><UiIcon name="back" /></button>
+      <button class="ib" data-press :aria-label="t('back')" @click="up"><UiIcon name="back" /></button>
     </template>
   </AppHeader>
 
