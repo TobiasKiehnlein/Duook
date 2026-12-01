@@ -203,9 +203,5 @@ const version = __APP_VERSION__;
 .seg { display: flex; padding: 4px; border-radius: var(--r-c); background: var(--field); font-family: var(--num); font-size: .9375rem; font-weight: 600; }
 .seg button { min-width: 52px; min-height: 36px; padding: 0 10px; border-radius: 12px; color: var(--ink2); }
 .seg button.is { background: var(--solid); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 14, 50, .18); }
-.tgl { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 52px; height: 32px; border-radius: 999px; background: var(--field); cursor: pointer; transition: background-color .28s; }
-.tgl::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .28); transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
-.tgl:checked { background: var(--accent-ui); }
-.tgl:checked::after { transform: translateX(20px); }
 .foot { text-align: center; font-size: .8125rem; color: var(--ink2); padding-top: 8px; }
 </style>

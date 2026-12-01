@@ -25,7 +25,7 @@ The pictures show an invented household, not anybody's real shopping.
 
 **Change details in place.** A long press (or a right click) opens a sheet for quantity, unit, note, category and icon. Drag it down to close it.
 
-**Lists to your liking.** A long press on a list, or “Edit list” in its menu, opens its name, its icon, its place on the overview and the order of its categories, so a list can follow the way through its shop. Name, icon and category order are kept in Mealie and apply to everyone.
+**Lists to your liking.** A long press on a list, or “Edit list” in its menu, opens its name, its icon, whether it is the main list, its place on the overview and the order of its categories, so a list can follow the way through its shop. Name, icon and category order are kept in Mealie and apply to everyone.
 
 **Works without a connection.** The lists are kept on the device. Changes made offline wait in a queue and are sent when Mealie is reachable again, each applied on top of what Mealie has by then.
 

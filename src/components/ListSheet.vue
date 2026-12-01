@@ -5,7 +5,7 @@ import { changeList, useLists } from '../api/lists';
 import { t } from '../i18n';
 import { iconOf } from '../list-icons';
 import { inOrder, mainFirst } from '../list-model';
-import { mainList, settings } from '../settings';
+import { settings } from '../settings';
 import BottomSheet from './BottomSheet.vue';
 import ListIcon from './ListIcon.vue';
 import UiIcon from './UiIcon.vue';
@@ -30,13 +30,18 @@ async function rename(event: Event) {
   await changeList(client, props.id, { name }).catch(() => { failed.value = true; field.value = old; });
 }
 
-// --- place on the overview, as this device shows it: the main list leads, the others follow in the order kept in the settings
+// --- main list and place on the overview, both kept on this device. A list chosen as the main one leads and cannot
+// be moved; the others follow in the order of the settings. Without a chosen one the list used last leads the overview,
+// which is every list while its own sheet is open, so that does not hold anything in place here.
+const main = computed({ get: () => settings.primaryList === props.id, set: on => { settings.primaryList = on ? props.id : ''; } });
 const order = computed(() => inOrder(lists.data.value ?? [], settings.listOrder));
-const shown = computed(() => mainFirst(order.value.filter(l => !settings.hiddenLists.includes(l.id)), mainList()).map(l => l.id));
+const shown = computed(() => mainFirst(order.value.filter(l => !settings.hiddenLists.includes(l.id)), settings.primaryList).map(l => l.id));
 const place = computed(() => shown.value.indexOf(props.id));
+/** the highest place a list can be moved to: the one below a chosen main list */
+const top = computed(() => (shown.value[0] === settings.primaryList ? 1 : 0));
 function move(by: -1 | 1) {
   const other = shown.value[place.value + by], ids = order.value.map(l => l.id);
-  if (!other || place.value + by < 1) return;
+  if (!other || main.value || place.value + by < top.value) return;
   // the list changes places with its visible neighbour; hidden lists stay where they are
   const [a, b] = [ids.indexOf(props.id), ids.indexOf(other)];
   [ids[a], ids[b]] = [ids[b]!, ids[a]!];
@@ -56,14 +61,20 @@ function move(by: -1 | 1) {
     </div>
     <p v-if="failed" class="note bad" role="alert">{{ t('nameNotSaved') }}</p>
 
-    <div v-if="place >= 0" class="line">
-      <span>{{ t('placeOnOverview') }}<small v-if="!place">{{ t('mainListLeads') }}</small></span>
-      <div v-if="place" class="step">
-        <button data-press :disabled="place === 1" :aria-label="t('moveUp')" @click="move(-1)"><UiIcon name="down" class="up" /></button>
-        <em>{{ t('placeOf', place + 1, shown.length) }}</em>
-        <button data-press :disabled="place === shown.length - 1" :aria-label="t('moveDown')" @click="move(1)"><UiIcon name="down" /></button>
+    <template v-if="place >= 0">
+      <label class="line">
+        <span>{{ t('mainList') }}<small>{{ t('mainListLeads') }}</small></span>
+        <input v-model="main" type="checkbox" class="tgl" role="switch" />
+      </label>
+      <div class="line" :class="{ fixed: main }">
+        <span>{{ t('placeOnOverview') }}</span>
+        <div class="step">
+          <button data-press :disabled="main || place <= top" :aria-label="t('moveUp')" @click="move(-1)"><UiIcon name="down" class="up" /></button>
+          <em>{{ t('placeOf', place + 1, shown.length) }}</em>
+          <button data-press :disabled="main || place === shown.length - 1" :aria-label="t('moveDown')" @click="move(1)"><UiIcon name="down" /></button>
+        </div>
       </div>
-    </div>
+    </template>
     <RouterLink class="line" data-press :to="{ name: 'listCategories', params: { id } }"><span>{{ t('orderCategories') }}</span><UiIcon name="chevron" /></RouterLink>
   </BottomSheet>
 </template>
@@ -85,4 +96,6 @@ function move(by: -1 | 1) {
 .step svg { width: 20px; height: 20px; }
 .step .up { transform: rotate(180deg); }
 .step em { min-width: 4.2em; text-align: center; }
+/* the main list's place is not to be had */
+.fixed > span, .fixed em { color: var(--ink3); }
 </style>
