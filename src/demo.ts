@@ -119,7 +119,11 @@ export function answer(path: string, method = 'GET', body?: Row, german = false)
       }
       if (result) list.updatedAt = now;
     } else if (kind === 'foods' && id && foods[id]) result = food(foods[id] = { ...foods[id], ...body, id });
-    else if (kind === 'lists' && list) { list.extras = body?.extras ?? {}; list.updatedAt = now; result = whole(list); }
+    else if (kind === 'lists' && list && path.endsWith('/label-settings')) {
+      const place = new Map((body as unknown as Row[]).map(s => [s.id, s.position]));
+      list.labelSettings = list.labelSettings.map((s: Row) => ({ ...s, position: place.get(s.id) ?? s.position })).sort((x: Row, y: Row) => x.position - y.position);
+      result = whole(list);
+    } else if (kind === 'lists' && list) { list.name = body?.name ?? list.name; list.extras = body?.extras ?? {}; list.updatedAt = now; result = whole(list); }
     if (result) store?.setItem(KEPT, JSON.stringify({ german: all.german, lists, foods }));
     return result;
   }

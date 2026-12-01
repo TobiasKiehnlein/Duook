@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQueryClient } from '@tanstack/vue-query';
-import { setListIcon, useLists } from '../api/lists';
+import { changeList, useLists } from '../api/lists';
 import { t } from '../i18n';
 import keys from '../icons/keys.json';
 import { BRANDS, iconOf } from '../list-icons';
@@ -39,7 +39,7 @@ async function pick(icon: string | null) {
   saving.value = true;
   failed.value = false;
   try {
-    await setListIcon(client, props.id, icon);
+    await changeList(client, props.id, { icon });
     leave();
   } catch {
     failed.value = true;

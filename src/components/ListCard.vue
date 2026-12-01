@@ -17,7 +17,7 @@ const words = computed(() => entries.value.map(e => e.name).join(', '));
 </script>
 
 <template>
-  <RouterLink v-if="lead" class="card lcard" data-press :to="{ name: 'list', params: { id } }">
+  <RouterLink v-if="lead" class="card lcard" data-press :data-id="id" draggable="false" :to="{ name: 'list', params: { id } }">
     <h3><ListIcon v-if="icon" :icon="icon" /><span>{{ name }}</span><b v-if="entries.length" class="count">{{ entries.length }}</b></h3>
     <div v-if="icons.length" class="minis">
       <i v-for="e in icons" :key="e.id" :style="{ '--h': e.hue ?? 0 }" :class="{ plain: e.hue === null }"><ItemIcon :icon="e.icon" :letter="e.letter" /></i>
@@ -25,7 +25,7 @@ const words = computed(() => entries.value.map(e => e.name).join(', '));
     </div>
     <p v-else class="words">{{ words || t('nothingOpen') }}</p>
   </RouterLink>
-  <RouterLink v-else class="line" data-press :to="{ name: 'list', params: { id } }">
+  <RouterLink v-else class="line" data-press :data-id="id" draggable="false" :to="{ name: 'list', params: { id } }">
     <ListIcon v-if="icon" :icon="icon" />
     <i v-else-if="indent" class="gap" />
     <div class="lt"><b>{{ name }}</b><small class="cut">{{ words || t('nothingOpen') }}</small></div>
@@ -35,7 +35,8 @@ const words = computed(() => entries.value.map(e => e.name).join(', '));
 </template>
 
 <style scoped>
-a { color: inherit; text-decoration: none; }
+/* a long press opens the list's settings (ListsView), not the browser's preview of the link */
+a { color: inherit; text-decoration: none; -webkit-touch-callout: none; }
 .lcard { display: block; padding: 18px; }
 h3 { --size: 34px; display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 500; margin-bottom: 10px; }
 h3 span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

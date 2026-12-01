@@ -213,20 +213,35 @@ export async function updateFood(food: Food, patch: { labelId?: string | null; i
 }
 
 /**
- * Sets or removes a list's icon. It lives in the list's `extras` in Mealie, and Mealie can only replace a list
- * as a whole, entries included: sending a list back without its entries would empty it. So the list is fetched
- * and written back at once with nothing changed but the icon. An entry somebody else adds in the fraction of a
+ * Changes a list's name or icon. The icon lives in the list's `extras` in Mealie, and Mealie can only replace a
+ * list as a whole, entries included: sending a list back without its entries would empty it. So the list is fetched
+ * and written back at once with nothing else changed. An entry somebody else adds in the fraction of a
  * second between the two would be lost; that is accepted for something done once per list. It needs a
  * connection, and it waits until this device has nothing left to send for the list.
  */
-export async function setListIcon(client: QueryClient, listId: string, icon: string | null) {
+export async function changeList(client: QueryClient, listId: string, patch: { name?: string; icon?: string | null }) {
   if (queue.value.some(op => op.listId === listId)) throw new Offline();
   const path = { item_id: listId };
   const { data: list } = await reach(api.GET('/api/households/shopping/lists/{item_id}', { params: { path } }));
   if (!list) throw new Error('refused');
   const extras = { ...(list.extras as Record<string, unknown> | null) };
-  if (icon) extras.duook_icon = icon; else delete extras.duook_icon;
-  const { response } = await reach(api.PUT('/api/households/shopping/lists/{item_id}', { params: { path }, body: { ...list, extras } as never }));
+  if (patch.icon !== undefined) { if (patch.icon) extras.duook_icon = patch.icon; else delete extras.duook_icon; }
+  const { response } = await reach(api.PUT('/api/households/shopping/lists/{item_id}', { params: { path }, body: { ...list, name: patch.name ?? list.name, extras } as never }));
   if (!response.ok) throw new Error('refused');
   await Promise.all([client.invalidateQueries({ queryKey: ['lists'] }), client.invalidateQueries({ queryKey: listKey(listId) })]);
+}
+
+/**
+ * Puts a list's categories in a new order. Mealie keeps that order with the list, so it is the same for everyone;
+ * the entries are not touched. Shown at once and taken back if Mealie does not accept it. Needs a connection.
+ */
+export async function orderLabels(client: QueryClient, list: List, labelIds: string[]) {
+  const settings = labelIds.map((id, position) => ({ ...list.labelSettings.find(s => s.labelId === id)!, position }));
+  client.setQueryData<List>(listKey(list.id), old => old && { ...old, labelSettings: settings });
+  const body = settings.map(({ id, shoppingListId, labelId, position }) => ({ id, shoppingListId, labelId, position }));
+  const ok = await api.PUT('/api/households/shopping/lists/{item_id}/label-settings', { params: { path: { item_id: list.id } }, body })
+    .then(({ response }) => response.ok, () => false);
+  if (ok) return;
+  await client.invalidateQueries({ queryKey: listKey(list.id) });
+  throw new Error('refused');
 }

@@ -181,3 +181,9 @@ export function inOrder<T extends { id: string }>(lists: T[], order: string[]): 
   const place = new Map(order.map((id, index) => [id, index]));
   return [...lists].sort((a, b) => (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity) || lists.indexOf(a) - lists.indexOf(b));
 }
+
+/** The overview's order: the main list leads, whatever its place among the others; without one, the first list does. */
+export function mainFirst<T extends { id: string }>(lists: T[], main: string): T[] {
+  const first = lists.find(l => l.id === main) ?? lists[0];
+  return first ? [first, ...lists.filter(l => l !== first)] : [];
+}

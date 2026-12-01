@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { hueOfHex, hueOfLabel } from './categories';
-import { badge, groupOpen, inOrder, isChecklist, joinText, recent, searchFoods, splitText, toEntry, type Item, type List } from './list-model';
+import { badge, groupOpen, inOrder, isChecklist, joinText, mainFirst, recent, searchFoods, splitText, toEntry, type Item, type List } from './list-model';
 
 const f = { decimal: ',', language: 'de' } as const;
 const item = (over: Partial<Item>): Item => ({ id: crypto.randomUUID(), quantity: 0, checked: false, note: '', display: '', ...over } as Item);
@@ -102,4 +102,11 @@ test('lists follow the chosen order; unknown ids are ignored and new lists come 
   const lists = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
   expect(inOrder(lists, []).map(l => l.id)).toEqual(['a', 'b', 'c', 'd']);
   expect(inOrder(lists, ['c', 'gone', 'a']).map(l => l.id)).toEqual(['c', 'a', 'b', 'd']);
+});
+
+test('the main list leads the overview; the others keep their order', () => {
+  const lists = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  expect(mainFirst(lists, 'c').map(l => l.id)).toEqual(['c', 'a', 'b']);
+  expect(mainFirst(lists, 'gone').map(l => l.id)).toEqual(['a', 'b', 'c']);
+  expect(mainFirst([], 'a')).toEqual([]);
 });

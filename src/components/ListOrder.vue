@@ -9,26 +9,44 @@ import UiIcon from './UiIcon.vue';
 // The lists in the order chosen for the overview. A row is moved by dragging its handle, or with the
 // arrow keys while the handle has the focus. The field at the start of a row is the list's icon; it leads to choosing one.
 // The eye leaves a list out of the overview on this device.
-const props = defineProps<{ lists: { id: string; name?: string | null; extras?: Record<string, unknown> | null }[]; hidden: string[] }>();
+// `plain` leaves icon and eye away and shows a dot in each row's colour: the categories of a list are arranged with it.
+const props = defineProps<{ lists: { id: string; name?: string | null; extras?: Record<string, unknown> | null; hue?: number }[]; hidden?: string[]; plain?: boolean }>();
 const emit = defineEmits<{ order: [ids: string[]]; hide: [id: string] }>();
 
 const box = ref<HTMLElement>();
 /** The row being dragged: where it started, where it would land, and how far the finger has moved. */
-const drag = ref<{ from: number; to: number; dy: number; height: number; start: number } | null>(null);
+const drag = ref<{ from: number; to: number; dy: number; height: number; start: number; y: number } | null>(null);
+let held = false;
 
 function down(event: PointerEvent, index: number) {
   const handle = event.currentTarget as HTMLElement;
   handle.setPointerCapture(event.pointerId);
-  drag.value = { from: index, to: index, dy: 0, height: handle.closest<HTMLElement>('[data-id]')!.offsetHeight, start: event.clientY };
+  // `start` is a place on the page, not on the screen, so the row stays under the finger while the page scrolls
+  drag.value = { from: index, to: index, dy: 0, height: handle.closest<HTMLElement>('[data-id]')!.offsetHeight, start: event.clientY + scrollY, y: event.clientY };
+  held = true;
+  requestAnimationFrame(glide);
+}
+function follow() {
+  const d = drag.value!;
+  d.dy = Math.min((props.lists.length - 1 - d.from) * d.height, Math.max(-d.from * d.height, d.y + scrollY - d.start));
+  d.to = d.from + Math.round(d.dy / d.height);
 }
 function move(event: PointerEvent) {
+  if (!drag.value || !held) return;
+  drag.value.y = event.clientY;
+  follow();
+}
+/** More rows than fit the screen: held near its upper or lower edge, the page scrolls along, faster the closer to the edge. */
+function glide() {
   const d = drag.value;
-  if (!d) return;
-  d.dy = Math.min((props.lists.length - 1 - d.from) * d.height, Math.max(-d.from * d.height, event.clientY - d.start));
-  d.to = d.from + Math.round(d.dy / d.height);
+  if (!d || !held) return;
+  const top = 120, bottom = innerHeight - 80, past = d.y < top ? d.y - top : d.y > bottom ? d.y - bottom : 0;
+  if (past) { scrollBy(0, past / 5); follow(); }
+  requestAnimationFrame(glide);
 }
 function up() {
   const d = drag.value;
+  held = false;
   if (d) place(d.from, d.to);
 }
 /** Where a row sits while another one is dragged past it. */
@@ -61,14 +79,15 @@ async function key(event: KeyboardEvent, index: number) {
 
 <template>
   <div ref="box" class="order" :class="{ dragging: drag }">
-    <div v-for="(l, index) in lists" :key="l.id" class="line" :class="{ held: drag?.from === index, off: hidden.includes(l.id) }" :data-id="l.id" :style="{ transform: shift(index) }">
-      <RouterLink class="choose" data-press :to="{ name: 'listIcon', params: { id: l.id } }" :aria-label="t('iconFor', l.name ?? '')">
+    <div v-for="(l, index) in lists" :key="l.id" class="line" :class="{ held: drag?.from === index, off: hidden?.includes(l.id) }" :data-id="l.id" :style="{ transform: shift(index) }">
+      <i v-if="plain" class="dot" :style="{ '--h': l.hue ?? 0 }" />
+      <RouterLink v-else class="choose" data-press :to="{ name: 'listIcon', params: { id: l.id } }" :aria-label="t('iconFor', l.name ?? '')">
         <ListIcon v-if="iconOf(l)" :icon="iconOf(l)!" />
         <i v-else class="none"><UiIcon name="plus" /></i>
       </RouterLink>
       <span>{{ l.name }}</span>
-      <button class="eye" data-press :aria-label="t(hidden.includes(l.id) ? 'showList' : 'hideList', l.name ?? '')" :aria-pressed="hidden.includes(l.id)" @click="emit('hide', l.id)">
-        <UiIcon :name="hidden.includes(l.id) ? 'eyeOff' : 'eye'" />
+      <button v-if="!plain" class="eye" data-press :aria-label="t(hidden?.includes(l.id) ? 'showList' : 'hideList', l.name ?? '')" :aria-pressed="hidden?.includes(l.id)" @click="emit('hide', l.id)">
+        <UiIcon :name="hidden?.includes(l.id) ? 'eyeOff' : 'eye'" />
       </button>
       <button class="grip" :aria-label="t('moveList', l.name ?? '')" @pointerdown="down($event, index)" @pointermove="move" @pointerup="up" @pointercancel="up" @keydown="key($event, index)">
         <UiIcon name="grip" />

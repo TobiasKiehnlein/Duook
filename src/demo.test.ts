@@ -30,3 +30,14 @@ test('a household made while the app speaks German is in German, with the same i
   // made once, it keeps its language whatever later calls say
   expect((fresh.answer('/api/users/self', 'GET', undefined, false) as { fullName: string }).fullName).toBe('Alex Beispiel');
 });
+
+test('the invented household takes a new name and another order of categories, and keeps the entries', () => {
+  type Whole = { name: string; listItems: unknown[]; labelSettings: { id: string; labelId: string; position: number }[] };
+  const before = answer('/api/households/shopping/lists/hardware') as Whole;
+  const renamed = answer('/api/households/shopping/lists/hardware', 'PUT', { ...before, name: 'DIY' }) as Whole;
+  expect(renamed).toMatchObject({ name: 'DIY', listItems: before.listItems });
+  const turned = [...before.labelSettings].reverse().map((s, position) => ({ ...s, position }));
+  const ordered = answer('/api/households/shopping/lists/hardware/label-settings', 'PUT', turned as never) as Whole;
+  expect(ordered.labelSettings.map(s => s.labelId)).toEqual(turned.map(s => s.labelId));
+  expect(ordered).toMatchObject({ name: 'DIY', listItems: before.listItems });
+});
