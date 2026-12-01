@@ -2,6 +2,7 @@ import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query';
 import { api } from './client';
 import type { components } from './schema';
+import { scoped } from '../accounts';
 import { forgetTexts, learn } from '../known-texts';
 import { joinText, splitText, type Item, type List } from '../list-model';
 import type { ParsedEntry } from '../parse-entry';
@@ -83,7 +84,7 @@ export const useLabels = () => useQuery({
 
 // --- writing ---------------------------------------------------------------------------------
 
-const QUEUE = 'duook.queue';
+const QUEUE = scoped('duook.queue');
 /** Changes not yet confirmed by Mealie; see src/queue.ts. Survives restarts. */
 const queue = ref<Op[]>(JSON.parse(localStorage.getItem(QUEUE) ?? '[]'));
 watch(queue, value => localStorage.setItem(QUEUE, JSON.stringify(value)));
@@ -97,7 +98,7 @@ export const unsynced = (listId: string) => (stalled.value ? queue.value.filter(
 export function forgetLocalData(client: QueryClient) {
   queue.value = [];
   client.clear();
-  localStorage.removeItem('duook.cache');
+  localStorage.removeItem(scoped('duook.cache'));
   forgetTexts();
 }
 

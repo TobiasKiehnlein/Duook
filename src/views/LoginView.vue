@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
+import { accounts, current, removeAccount } from '../accounts';
 import { api, reconnect } from '../api/client';
 import { PENDING, finishOidc, signInWithPassword, signInWithToken, startOidc } from '../auth';
 import { t } from '../i18n';
@@ -15,7 +16,12 @@ type About = { version: string; enableOidc: boolean; oidcProviderName: string; a
 const about = ref<About | null>(null);
 // The app's first step: which Mealie. The web app is served next to its Mealie and never asks.
 const asking = computed(() => native && !session.server);
-const address = ref('');
+// Adding a further account leads here with a signed-in one left behind: that one can be gone back to, which drops
+// the account being added. In the app its Mealie is the likely one for the new account too, so its address is offered.
+// (an account that has a name was signed in once; in development the first one's token is not stored at all)
+const other = accounts.find(a => a.id !== current.id && (a.token || a.name));
+function backToOther() { removeAccount(current.id); location.assign('/'); }
+const address = ref(other?.server.replace(/^https?:\/\//, '') ?? '');
 const reachable = ref(true);
 // Which way to sign in is on screen: the choice (identity provider first), Mealie's name and password, or a pasted token.
 const way = ref<'choice' | 'password' | 'token'>('choice');
@@ -30,7 +36,9 @@ async function run(action: () => Promise<void>) {
   error.value = '';
   try {
     await action();
-    await router.replace('/');
+    // signed in: start the app anew, so that everything that runs from its start (keeping in step with Mealie, the
+    // account's own data) begins with this sign-in
+    if (session.ready) location.replace('/'); else await router.replace('/');
   } catch (e) {
     const code = e instanceof Error ? e.message : '';
     error.value = code === 'token-rejected' ? t('tokenRejected') : code === 'login-rejected' ? t('loginRejected') : code === 'locked' ? t('loginLocked') : code === 'unreachable' ? t('unreachable') : t('signInFailed');
@@ -136,6 +144,7 @@ onMounted(async () => {
       {{ error || (asking ? '' : reachable ? (about ? (native ? t('connectedTo', session.server.replace(/^https?:\/\//, ''), about.version) : t('connected', about.version)) : '') : t('unreachable')) }}
     </p>
     <button v-if="native && !asking" class="server" data-press @click="forget">{{ t('changeServer') }}</button>
+    <button v-if="other" class="server" data-press @click="backToOther">{{ t('backToAccount', other.name || t('account')) }}</button>
   </main>
 </template>
 

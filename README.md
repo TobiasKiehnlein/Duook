@@ -83,6 +83,8 @@ Put it behind your reverse proxy with HTTPS on an address of its own. `MEALIE_UR
 
 Either way Duook ends up holding a Mealie API token on the device and stays signed in. A token Duook had made for a sign-in is deleted in Mealie again when you sign out.
 
+**Several accounts.** “Add an account” in the settings signs a further account in without signing the first one out, and the settings switch between them. In the web app all accounts are on the Mealie it is served with; the Android app asks for an address with each, so they may be on different Mealies. The device keeps each account's lists, waiting changes, main list and order apart; colours, layout and language stay the device's own. Signing out removes the account in use and goes on with another.
+
 Changing a food's category or icon needs the "can organize" permission in Mealie. Shopping does not.
 
 ### Install it on the phone

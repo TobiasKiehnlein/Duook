@@ -5,6 +5,7 @@ import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persist
 import './styles/base.css';
 import './install'; // listens from the first moment: the browser makes its install offer only once
 import App from './App.vue';
+import { scoped } from './accounts';
 import { router } from './router';
 import { initPress } from './press';
 import { initTheme } from './theme';
@@ -12,7 +13,7 @@ import { initTheme } from './theme';
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 // What was last fetched from Mealie is kept on the device, so the lists open without a connection.
 const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: WEEK, retry: 1 } } });
-persistQueryClient({ queryClient, persister: createSyncStoragePersister({ storage: localStorage, key: 'duook.cache' }), maxAge: WEEK, buster: '1' });
+persistQueryClient({ queryClient, persister: createSyncStoragePersister({ storage: localStorage, key: scoped('duook.cache') }), maxAge: WEEK, buster: '1' });
 
 initTheme();
 initPress();

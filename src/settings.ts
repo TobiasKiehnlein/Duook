@@ -1,4 +1,5 @@
 import { reactive, watch } from 'vue';
+import { current, scoped } from './accounts';
 
 const KEY = 'duook.settings';
 
@@ -39,8 +40,19 @@ const defaults = {
   view: 'grid' as 'grid' | 'rows',
 };
 
+/**
+ * The settings that name lists and so belong to an account, not to the device: with another account in use they are
+ * that account's own. The first account's are kept with the device's settings, as before there were several accounts.
+ */
+const OF_ACCOUNT = ['primaryList', 'lastList', 'listOrder', 'hiddenLists'] as const;
+const OWN = current.id ? scoped(KEY) : null;
+
 /** Per-device preferences. Nothing here is shared with Mealie. */
 const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+if (OWN) {
+  for (const key of OF_ACCOUNT) delete stored[key];
+  Object.assign(stored, JSON.parse(localStorage.getItem(OWN) ?? '{}'));
+}
 // The view used to be remembered per list; a device that still has that keeps what its last list showed.
 if (!stored.view && stored.views) stored.view = stored.views[stored.lastList] ?? 'grid';
 delete stored.views;
@@ -51,7 +63,14 @@ delete stored.raisedTiles;
 for (const key of ['fontName', 'fontNote', 'fontBadge']) delete stored[key];
 export const settings = reactive<typeof defaults>({ ...defaults, ...stored });
 
-watch(settings, value => localStorage.setItem(KEY, JSON.stringify(value)), { deep: true });
+watch(settings, value => {
+  if (!OWN) return localStorage.setItem(KEY, JSON.stringify(value));
+  // the device's part goes where it always went, leaving the first account's lists there untouched; this account's part goes to its own place
+  const kept = JSON.parse(localStorage.getItem(KEY) ?? '{}'), mine: Record<string, unknown> = {}, device: Record<string, unknown> = { ...value };
+  for (const key of OF_ACCOUNT) { mine[key] = value[key]; if (key in kept) device[key] = kept[key]; else delete device[key]; }
+  localStorage.setItem(KEY, JSON.stringify(device));
+  localStorage.setItem(OWN, JSON.stringify(mine));
+}, { deep: true });
 
 /** Leaves a list out of this device's overview, or brings it back. A hidden list cannot be the main list. */
 export function toggleHidden(id: string) {

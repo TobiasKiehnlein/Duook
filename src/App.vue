@@ -4,7 +4,8 @@ import AppBackground from './components/AppBackground.vue';
 import UndoToast from './components/UndoToast.vue';
 import UpdatePrompt from './components/UpdatePrompt.vue';
 import { watchEffect } from 'vue';
-import { useLists, useSync } from './api/lists';
+import { accounts, current, save } from './accounts';
+import { useLists, useSelf, useSync } from './api/lists';
 import { colorOf } from './list-icons';
 import { pageAccent } from './theme';
 import { session } from './session';
@@ -16,6 +17,14 @@ if (session.token) {
   useSync();
   // a list with a colour of its own shows everything in it while one of its pages is open, if the device wants that
   const lists = useLists();
+  // who this account is, kept for the list of accounts in the settings, where the others are not asked
+  const self = useSelf();
+  watchEffect(() => {
+    const me = self.data.value, name = me?.fullName || me?.username;
+    if (!name || (current.name === name && current.household === me?.household)) return;
+    Object.assign(accounts.find(a => a.id === current.id)!, { name, household: me?.household || undefined });
+    save();
+  });
   watchEffect(() => { pageAccent.value = (settings.listColors === 'page' && colorOf(lists.data.value?.find(l => l.id === route.params.id))) || null; });
 }
 </script>

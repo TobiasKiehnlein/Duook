@@ -1,3 +1,4 @@
+import { scoped } from './accounts';
 import { normalize } from './icons/names';
 import { splitText, type Item } from './list-model';
 
@@ -6,7 +7,7 @@ import { splitText, type Item } from './list-model';
 // list it loads and whoever chose them, and a new entry of that name starts with them again. Since every device
 // sees the same entries, they all come to know the same without anything further being written to Mealie.
 // ponytail: the 500 names seen last, in localStorage; a place in Mealie if one device must know what it never saw.
-const KEY = 'duook.texts', LIMIT = 500;
+const KEY = scoped('duook.texts'), LIMIT = 500;
 const store = typeof localStorage === 'undefined' ? null : localStorage;
 
 export interface KnownText { name?: string; labelId?: string; icon?: string; at: string }

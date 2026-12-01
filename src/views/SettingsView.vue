@@ -2,13 +2,14 @@
 import { goUp } from '../router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { PRESETS } from '../accents';
+import { accounts, addAccount, current, removeAccount, use } from '../accounts';
 import { canStayAwake } from '../awake';
 import { computed, reactive, watchEffect } from 'vue';
 import { forgetLocalData, useLists, useSelf } from '../api/lists';
 import { signOut as leave } from '../auth';
 import { t } from '../i18n';
 import { install } from '../install';
-import { demo } from '../native';
+import { demo, native } from '../native';
 import { inOrder } from '../list-model';
 import { settings, toggleHidden } from '../settings';
 import { install as installUpdate, latestRelease, newer, updatable } from '../update';
@@ -43,9 +44,20 @@ async function loadUpdate() {
   Object.assign(update, { busy: false, percent: -1 });
 }
 
+// --- accounts: the one in use, the others to change to, one more to add. Changing reloads the app, so that
+// everything it shows and keeps is the other account's.
+const others = computed(() => accounts.filter(a => a.id !== current.id));
+const host = (server: string) => server.replace(/^https?:\/\//, '');
+/** In the app the accounts may be on different Mealies; then each says which one is its own. */
+const manyServers = computed(() => native && new Set(accounts.map(a => a.server)).size > 1);
+function switchTo(id: string) { use(id); location.assign('/'); }
+function add() { addAccount(); location.assign('/login'); }
+
+/** Signs the account in use out. With others left, the device forgets this one and goes on with another. */
 async function signOut() {
   forgetLocalData(client);
   await leave(); // also deletes this device's token in Mealie where Duook had it made
+  if (accounts.length > 1) { removeAccount(current.id); location.assign('/'); }
 }
 </script>
 
@@ -57,12 +69,20 @@ async function signOut() {
   </AppHeader>
 
   <main class="page">
-    <h2 class="cat">{{ t('sectionAccount') }}</h2>
+    <h2 class="cat">{{ t(others.length ? 'sectionAccounts' : 'sectionAccount') }}</h2>
     <div class="card">
       <div class="me">
         <div class="av">{{ (self.data.value?.fullName || self.data.value?.username || '?').charAt(0).toUpperCase() }}</div>
-        <div><strong>{{ self.data.value?.fullName || self.data.value?.username }}</strong><span>{{ self.data.value?.household }}</span></div>
+        <div><strong>{{ self.data.value?.fullName || self.data.value?.username }}</strong><span>{{ self.data.value?.household }}<template v-if="manyServers">, {{ host(current.server) }}</template></span></div>
+        <!-- with several accounts, the one in use carries the app's disc with its tick -->
+        <svg v-if="others.length" class="now" viewBox="0 0 24 24" role="img" :aria-label="t('accountInUse')"><circle cx="12" cy="12" r="12" /><path d="M6.9 12.5l3.6 3.5 6.6-7.1" /></svg>
       </div>
+      <button v-for="a in others" :key="a.id" class="me other" data-press :aria-label="t('switchAccount', a.name || t('account'))" @click="switchTo(a.id)">
+        <div class="av">{{ (a.name || '?').charAt(0).toUpperCase() }}</div>
+        <div><strong>{{ a.name || t('account') }}</strong><span>{{ a.household }}<template v-if="manyServers">{{ a.household ? ', ' : '' }}{{ host(a.server) }}</template></span></div>
+        <UiIcon name="chevron" />
+      </button>
+      <button v-if="!demo" class="line" data-press @click="add"><span>{{ t('addAccount') }}</span><UiIcon name="plus" /></button>
       <button v-if="!demo" class="line danger" data-press @click="signOut"><span>{{ t('signOut') }}</span></button>
     </div>
 
@@ -186,7 +206,15 @@ const version = __APP_VERSION__;
 <style scoped>
 .me { display: flex; align-items: center; gap: 14px; min-height: 76px; }
 .av { width: 48px; height: 48px; border-radius: 50%; background: var(--field); display: grid; place-items: center; font-size: 1.25rem; font-weight: 600; }
+.me > div:nth-child(2) { flex: 1; min-width: 0; }
 .me strong { display: block; font-weight: 500; }
+/* another account: a row to tap, under a hairline like the lines that follow */
+.me.other { width: 100%; text-align: left; font: inherit; color: inherit; border-top: 1px solid var(--hair); }
+.me.other > svg { flex: none; width: 16px; height: 16px; color: var(--ink3); }
+.me.other .av { color: var(--ink2); }
+.now { flex: none; width: 24px; height: 24px; }
+.now circle { fill: var(--accent-ui); }
+.now path { fill: none; stroke: var(--on-accent); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .me span { font-size: .8125rem; color: var(--ink2); }
 .line { width: 100%; text-align: left; font: inherit; color: inherit; }
 .line select { appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none; font: inherit; font-size: .9375rem; color: var(--ink2); text-align: right; direction: rtl; }
