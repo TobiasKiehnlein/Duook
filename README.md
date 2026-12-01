@@ -44,6 +44,8 @@ Everything here is a setting on the device, not in Mealie, so two people sharing
 - **Accent colour, light or dark.** Six accents or any colour of your own. Backgrounds, surfaces and text all take their hue from the accent.
 - **Tiles or rows,** switched from the header of a list or in the settings.
 - **How much tiles stand out:** the translucent glass of the original design, denser, or fully opaque.
+- **With or without the shapes in the background,** the ring and the disc, for those they distract.
+- **Icons on a coloured field or on their own:** without the field the icon is drawn larger and keeps its category's colour.
 - **With or without category headings.** Without them a list is one run of entries in the same order and colours.
 - **The overview:** which list leads and opens at start, the order of the others, which lists get a large card, and which lists this device leaves out altogether. An eye in the overview's header shows the hidden ones again for a moment, and the page of a list hides it or brings it back.
 - **A colour for each list,** chosen on the list's page. Like the icon it is kept with the list in Mealie, so everyone sees it. How far it reaches is each device's choice: the list's icon only, its card on the overview as well, or the whole list, which then opens in its colour instead of the device's accent.

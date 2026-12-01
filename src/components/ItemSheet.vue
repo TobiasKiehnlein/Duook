@@ -186,6 +186,7 @@ async function move(event: Event) {
 .who { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; min-height: 52px; }
 .who .ico { flex: none; width: 52px; height: 52px; border-radius: 18px; }
 .who .ico :deep(svg) { width: 32px; height: 32px; }
+:root[data-bare-icons] .who .ico :deep(svg) { width: 46px; height: 46px; }
 .who .name { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-c); background: var(--field); outline: none; font-size: 1.25rem; font-weight: 600; cursor: text; user-select: text; -webkit-user-select: text; touch-action: auto; }
 .who .name:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .who strong { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

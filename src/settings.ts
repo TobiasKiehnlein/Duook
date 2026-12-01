@@ -27,6 +27,10 @@ const defaults = {
   tiles: 'glass' as 'glass' | 'raised' | 'solid',
   /** "recently used" below a list is unfolded; folded away it stays out of sight while shopping */
   recentOpen: true,
+  /** the ring and the disc in the page's background; without them the background is plain, for those they distract */
+  backgroundShapes: true,
+  /** icons stand on a field in their category's colour; without it they are drawn larger, filling the field's place */
+  iconFields: true,
   /** a list shows its categories as headings; without them it is one run of entries in the same order and colours */
   categoryHeadings: true,
   /** the invitation to install the app was put aside on this device */

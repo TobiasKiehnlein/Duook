@@ -50,6 +50,9 @@ h3 span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-ove
 .minis i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r-s); background: oklch(var(--chip-l) var(--chip-c) var(--h)); color: oklch(var(--ico-l) var(--ico-c) var(--h)); }
 .minis i.plain { background: var(--field); color: var(--ink2); }
 .minis svg { width: 19px; height: 19px; fill: currentColor; }
+:root[data-bare-icons] .minis i { background: none; }
+:root[data-bare-icons] .minis svg { width: 26px; height: 26px; }
+:root[data-bare-icons] .swatch { background: radial-gradient(circle, oklch(from var(--accent) var(--dot-l) .15 h) 0 26%, transparent 28%); }
 .minis span { margin-left: 3px; white-space: nowrap; font-size: .9375rem; color: var(--ink2); }
 .words { font-size: .9375rem; color: var(--ink2); line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gap { flex: none; width: 38px; }

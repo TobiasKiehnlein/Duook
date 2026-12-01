@@ -161,3 +161,10 @@ a.line { color: inherit; text-decoration: none; }
    so an answer that comes at once is not preceded by a flicker. */
 .waiting { display: grid; place-items: center; min-height: 46dvh; --mark: 34px; animation: appear .4s .35s both; }
 @keyframes appear { from { opacity: 0; } }
+
+/* A setting takes the coloured field behind the icons away. The icon is then drawn larger, into the place the field
+   had, so tiles and rows keep their measure; it keeps its category's colour. */
+:root[data-bare-icons] .ico { background: none !important; font-size: 1.75rem; }
+:root[data-bare-icons] .ico svg { width: 38px; height: 38px; }
+:root[data-bare-icons] .ico.sm { font-size: 1.375rem; }
+:root[data-bare-icons] .ico.sm svg { width: 32px; height: 32px; }

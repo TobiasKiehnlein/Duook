@@ -22,6 +22,8 @@ onBeforeUnmount(() => removeEventListener('scroll', onScroll));
   -webkit-mask-image: linear-gradient(transparent 48px, #000 150px, #000 calc(100% - 110px), transparent calc(100% - 10px));
   mask-image: linear-gradient(transparent 48px, #000 150px, #000 calc(100% - 110px), transparent calc(100% - 10px));
 }
+/* a setting takes the shapes away for those they distract: the background keeps its colours and is otherwise plain */
+:root[data-plain-bg] .bg i { display: none; }
 /* The Android app draws behind the system's bars: there the background simply runs to the edges. */
 :root[data-native] .bg { -webkit-mask-image: none; mask-image: none; }
 i { position: absolute; border-radius: 50%; filter: blur(1.5px); will-change: transform; }

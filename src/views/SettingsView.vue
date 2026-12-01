@@ -123,6 +123,14 @@ async function signOut() {
         <input v-model="settings.categoryHeadings" type="checkbox" class="tgl" role="switch" />
       </label>
       <label class="line">
+        <span>{{ t('iconFields') }}</span>
+        <input v-model="settings.iconFields" type="checkbox" class="tgl" role="switch" />
+      </label>
+      <label class="line">
+        <span>{{ t('backgroundShapes') }}</span>
+        <input v-model="settings.backgroundShapes" type="checkbox" class="tgl" role="switch" />
+      </label>
+      <label class="line">
         <span>{{ t('listColors') }}</span>
         <select v-model="settings.listColors">
           <option value="icon">{{ t('colorsIcon') }}</option>

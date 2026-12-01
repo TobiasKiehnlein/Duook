@@ -43,6 +43,8 @@ export function initTheme() {
     // the app draws behind Android's bars; their icons have to be readable on its background
     if (native) SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
     root.dataset.tiles = settings.tiles;
+    root.toggleAttribute('data-plain-bg', !settings.backgroundShapes);
+    root.toggleAttribute('data-bare-icons', !settings.iconFields);
     root.style.setProperty('--accent', accent);
     root.style.setProperty('--accent-ui', ui);
     root.style.setProperty('--on-accent', on);
