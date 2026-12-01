@@ -6,7 +6,11 @@ import type { Item } from './list-model';
 export type Op =
   | { kind: 'patch'; listId: string; itemId: string; patch: Partial<Item> }
   | { kind: 'add'; listId: string; itemId: string; item: Item }
-  | { kind: 'remove'; listId: string; itemId: string };
+  /** `hold`: not to be sent before this moment (ms), so that the removal can still be taken back */
+  | { kind: 'remove'; listId: string; itemId: string; hold?: number };
+
+/** A removal that is still waiting to be taken back. It is shown as done, but Mealie has not heard of it. */
+export const held = (op: Op, now = Date.now()) => op.kind === 'remove' && (op.hold ?? 0) > now;
 
 /** Thrown by a Remote when Mealie cannot be reached; the change then stays queued. */
 export class Offline extends Error {}

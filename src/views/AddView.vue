@@ -8,7 +8,7 @@ import { settings } from '../settings';
 import { useLongPress } from '../long-press';
 import { decimal, language, t } from '../i18n';
 import { lookup, normalize } from '../icons/names';
-import { recall } from '../known-texts';
+import { recall, suggest } from '../known-texts';
 import { badge, catalog, foodFace, namesOf, searchFoods, splitText, type Face, type Item } from '../list-model';
 import { parseEntry } from '../parse-entry';
 import AppHeader from '../components/AppHeader.vue';
@@ -56,7 +56,15 @@ const results = computed<Tile[]>(() => {
     hue: known?.label ? hueOfLabel(known.label) : guess ? CATEGORIES[guess.category].hue : null,
     qty, note, fresh: true,
   };
-  return [typed, ...matches.filter(f => f !== exact).map(f => ({ ...foodFace(f), qty, note }))];
+  // things that are not foods but were on a list before, with the category and icon they had
+  const texts = suggest(name).filter(s => !matches.some(f => namesOf(f).some(n => normalize(n) === normalize(s.name)))).map<Tile>(s => {
+    const was = remembered(s.name), guessed = lookup(s.name);
+    return {
+      id: `text:${s.name}`, name: s.name, icon: [was?.icon ?? guessed?.icon].find(icon => icon !== 'letter'), letter: s.name.charAt(0).toUpperCase(),
+      hue: was?.label ? hueOfLabel(was.label) : guessed ? CATEGORIES[guessed.category].hue : null, qty, note,
+    };
+  });
+  return [typed, ...texts, ...matches.filter(f => f !== exact).map(f => ({ ...foodFace(f), qty, note }))];
 });
 
 const groups = computed(() => catalog(foods.data.value ?? [], language.value));
@@ -73,7 +81,7 @@ async function pick(face: Tile, el?: Element | null) {
   el?.animate([{ transform: 'scale(1)' }, { transform: 'scale(.93)', offset: .4 }, { transform: 'scale(1)' }], { duration: ms(280), easing: 'cubic-bezier(.3,1.4,.5,1)' });
   navigator.vibrate?.(6);
   const existing = openOf(face);
-  if (existing) return writes.remove(existing); // tapping something that is on the list takes it off again
+  if (existing) return writes.remove(existing, false); // tapping something that is on the list takes it off again; another tap is its undo
   add(face);
   if (settings.closeAfterAdd) { await wait(170); return leave(); } // long enough to see the tile answer the tap
   if (!props.category) { text.value = ''; await nextTick(); input.value?.focus(); }

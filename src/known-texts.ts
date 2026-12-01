@@ -9,7 +9,7 @@ import { splitText, type Item } from './list-model';
 const KEY = 'duook.texts', LIMIT = 500;
 const store = typeof localStorage === 'undefined' ? null : localStorage;
 
-export interface KnownText { labelId?: string; icon?: string; at: string }
+export interface KnownText { name?: string; labelId?: string; icon?: string; at: string }
 let known: Record<string, KnownText> = {};
 try { known = JSON.parse(store?.getItem(KEY) ?? '{}'); } catch { /* start over */ }
 
@@ -25,11 +25,11 @@ export function learn(items: Item[], own = false) {
     const key = keyOf(item);
     if (!key) continue;
     const labelId = item.labelId ?? undefined, icon = (item.extras as Record<string, string> | null | undefined)?.duook_icon || undefined;
-    const at = item.updatedAt ?? '', old = known[key];
+    const at = item.updatedAt ?? '', old = known[key], name = splitText(item.note ?? '').name;
     if (!labelId && !icon) { if (own && old) { delete known[key]; changed = true; } continue; }
-    if (old && (old.at > at || (old.labelId === labelId && old.icon === icon))) continue;
+    if (old && (old.at > at || (old.labelId === labelId && old.icon === icon && old.name === name))) continue;
     delete known[key]; // set anew, the name moves to the end: the names at the front are the ones not seen for longest
-    known[key] = { labelId, icon, at };
+    known[key] = { name, labelId, icon, at };
     changed = true;
   }
   if (!changed) return;
@@ -40,6 +40,18 @@ export function learn(items: Item[], own = false) {
 
 /** What is remembered for a text entry of this name. */
 export const recall = (name: string): KnownText | undefined => known[normalize(name)];
+
+/**
+ * Remembered names to offer while one of them is being typed: those that begin with the text, or have a word that
+ * does, the ones seen last first. The name as typed is left out, it is on offer anyway.
+ */
+export function suggest(text: string, limit = 3): Required<Pick<KnownText, 'name'>>[] {
+  const typed = normalize(text);
+  if (!typed) return [];
+  return Object.entries(known).reverse()
+    .filter(([key, text]) => text.name && key !== typed && ` ${key}`.includes(` ${typed}`))
+    .slice(0, limit).map(([, text]) => ({ name: text.name! }));
+}
 
 /** Signing out: nothing of the account stays on the device. */
 export function forgetTexts() { known = {}; store?.removeItem(KEY); }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
-import { updateFood, useLabels, useListWrites, useSelf, useUnits, type Food } from '../api/lists';
+import { updateFood, useLabels, useLists, useListWrites, useSelf, useUnits, type Food } from '../api/lists';
 import { decimal, language, t } from '../i18n';
 import keys from '../icons/keys.json';
 import { learn } from '../known-texts';
@@ -99,6 +99,15 @@ async function remove() {
   await close();
   writes.remove(item);
 }
+
+// --- the list the entry is on: choosing another one moves it there
+const lists = useLists();
+async function move(event: Event) {
+  const item = props.item, to = (event.target as HTMLSelectElement).value;
+  if (to === props.list.id) return;
+  await close();
+  writes.move(item, to);
+}
 </script>
 
 <template>
@@ -139,6 +148,13 @@ async function remove() {
         <UiIcon name="chevron" />
       </label>
       <button v-if="editable" class="line" data-press @click="picking = true"><span>{{ t('icon') }}</span><UiIcon name="chevron" /></button>
+      <label v-if="(lists.data.value?.length ?? 0) > 1" class="line">
+        <span>{{ t('moveToList') }}</span>
+        <select :value="list.id" @change="move">
+          <option v-for="l in lists.data.value" :key="l.id" :value="l.id">{{ l.name }}</option>
+        </select>
+        <UiIcon name="chevron" />
+      </label>
       <button class="line danger" data-press @click="remove"><span>{{ t('removeFromList') }}</span></button>
       <p v-if="recipe" class="from">{{ t('fromRecipe', recipe.name) }}<template v-if="recipe.scale !== 1">, {{ t('times', formatNumber(recipe.scale, decimal)) }}</template></p>
     </template>

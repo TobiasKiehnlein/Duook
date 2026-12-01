@@ -10,6 +10,8 @@ const defaults = {
   openLastList: true,
   /** adding an entry returns to the list (handy for one thing on the phone) instead of staying to add more */
   closeAfterAdd: false,
+  /** the screen stays on while a list is open */
+  keepAwake: false,
   /** the list that leads the overview and opens at start; empty means whichever was used last */
   primaryList: '',
   /** which lists get a large card on the overview; the others are compact rows */

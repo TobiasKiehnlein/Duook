@@ -21,9 +21,9 @@ The pictures show an invented household, not anybody's real shopping.
 
 **Add without leaving the keyboard.** Type a name and pick from the matches, or press Enter to take what you typed. A comma adds the details: `Milk, 2 l` or `Tomatoes, 500 g ripe`. Quantities may be written as `1.5`, `1,5`, `1/2` or `1 1/2`, and units are recognised by name, plural, abbreviation or alias as Mealie knows them. A long press on a match adds it and opens its details in one go. Without typing, the add page is a catalogue of Mealie's foods by category.
 
-**Foods and free text side by side.** A name Mealie knows as a food is added as that food, with its category and icon. Anything else, such as a ready meal or wrapping paper, is added as plain text and still takes a quantity, a unit and a note. Duook never adds to Mealie's list of foods. The category and icon you give such a text entry are remembered by its name on the device, so the next entry of that name has them again, also after the first one was deleted; each device picks this up from the entries it sees, whoever set them.
+**Foods and free text side by side.** A name Mealie knows as a food is added as that food, with its category and icon. Anything else, such as a ready meal or wrapping paper, is added as plain text and still takes a quantity, a unit and a note. Duook never adds to Mealie's list of foods. The category and icon you give such a text entry are remembered by its name on the device, so the next entry of that name has them again, also after the first one was deleted, and the name is offered while you type it; each device picks this up from the entries it sees, whoever set them.
 
-**Change details in place.** A long press (or a right click) opens a sheet for quantity, unit, note, category and icon. Drag it down to close it.
+**Change details in place.** A long press (or a right click) opens a sheet for quantity, unit, note, category and icon, and for moving the entry to another list. Drag it down to close it. Deleting an entry, or emptying “Recently used”, offers “Undo” for a few seconds; Mealie only hears of the deletion after that.
 
 **Lists to your liking.** A long press on a list, or “Edit list” in its menu, opens a page for its name, its icon, whether it is the main list, its place on the overview and the order of its categories, so a list can follow the way through its shop. Name, icon and category order are kept in Mealie and apply to everyone. “New list” on the overview makes a list in Mealie, and the page of a list ends with deleting it, which asks first: the list goes with everything on it, for everyone.
 
@@ -47,6 +47,7 @@ Everything here is a setting on the device, not in Mealie, so two people sharing
 - **With or without category headings.** Without them a list is one run of entries in the same order and colours.
 - **The overview:** which list leads and opens at start, the order of the others, which lists get a large card, and which lists this device leaves out altogether.
 - **An icon for each list:** the logo of the shop it is for, or any icon of the library, such as a hammer for the hardware store. Unlike the rest, this is kept with the list in Mealie, so everyone using the list sees it.
+- **The screen stays on** while a list is open, if you switch that on, so the phone does not lock between two shelves.
 - **German or English,** following the device unless you choose otherwise, and a comma or a point as the decimal sign.
 
 ### Icons and categories

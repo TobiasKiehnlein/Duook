@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { forgetTexts, learn, recall } from './known-texts';
+import { forgetTexts, learn, recall, suggest } from './known-texts';
 import type { Item } from './list-model';
 
 const text = (note: string, more: Partial<Item> = {}) => ({ note, foodId: null, labelId: null, extras: {}, updatedAt: '2026-01-01T10:00:00', ...more }) as unknown as Item;
@@ -25,4 +25,12 @@ test('taking both away by hand makes the device forget the name', () => {
   learn([text('Napkins', { labelId: 'household' })]);
   learn([text('Napkins', { updatedAt: '2026-03-01T10:00:00' })], true);
   expect(recall('Napkins')).toBeUndefined();
+});
+
+test('remembered names are offered while typing: by the start of any word, the newest first, never the typed one itself', () => {
+  forgetTexts();
+  learn([text('Wrapping paper', { labelId: 'a' }), text('Paper towels', { labelId: 'a' }), text('Sandpaper', { labelId: 'a' }), text('Pa', { labelId: 'a' })]);
+  expect(suggest('pa').map(s => s.name)).toEqual(['Paper towels', 'Wrapping paper']);
+  expect(suggest('paper towels')).toEqual([]);
+  expect(suggest('')).toEqual([]);
 });

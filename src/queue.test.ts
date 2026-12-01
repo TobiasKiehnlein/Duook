@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { enqueue, Offline, overlay, play, type Op, type Remote } from './queue';
+import { enqueue, held, Offline, overlay, play, type Op, type Remote } from './queue';
 import type { Item } from './list-model';
 
 const item = (id: string, over: Partial<Item> = {}): Item => ({ id, shoppingListId: 'L', checked: false, quantity: 0, note: '', ...over } as Item);
@@ -61,4 +61,12 @@ test('the screen shows the list with queued changes on top', () => {
     { kind: 'add', listId: 'other', itemId: 'nail', item: item('nail', { shoppingListId: 'other' }) },
   ];
   expect(overlay(list, q).listItems).toEqual([item('milk', { checked: true }), item('bread')]);
+});
+
+test('a removal that can still be taken back is shown as done but not due yet', () => {
+  const waiting: Op = { kind: 'remove', listId: 'l', itemId: 'a', hold: 2000 };
+  expect(held(waiting, 1000)).toBe(true);
+  expect(held(waiting, 2000)).toBe(false);
+  expect(held({ kind: 'remove', listId: 'l', itemId: 'a' }, 1000)).toBe(false);
+  expect(overlay({ id: 'l', listItems: [item('a'), item('b')] }, [waiting]).listItems.map(i => i.id)).toEqual(['b']);
 });

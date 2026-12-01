@@ -2,6 +2,7 @@
 import { goUp } from '../router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { PRESETS } from '../accents';
+import { canStayAwake } from '../awake';
 import { computed, reactive, watchEffect } from 'vue';
 import { forgetLocalData, useLists, useSelf } from '../api/lists';
 import { signOut as leave } from '../auth';
@@ -135,6 +136,10 @@ async function signOut() {
       <label class="line">
         <span>{{ t('closeAfterAdd') }}</span>
         <input v-model="settings.closeAfterAdd" type="checkbox" class="tgl" role="switch" />
+      </label>
+      <label v-if="canStayAwake" class="line">
+        <span>{{ t('keepAwake') }}</span>
+        <input v-model="settings.keepAwake" type="checkbox" class="tgl" role="switch" />
       </label>
       <template v-if="ordered.length > 1">
         <p class="swl ruled">{{ t('listOrder') }}</p>

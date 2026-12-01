@@ -3,9 +3,9 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query'
 import { api } from './client';
 import type { components } from './schema';
 import { forgetTexts, learn } from '../known-texts';
-import { joinText, type Item, type List } from '../list-model';
+import { joinText, splitText, type Item, type List } from '../list-model';
 import type { ParsedEntry } from '../parse-entry';
-import { enqueue, Offline, overlay, play, type Op, type Remote } from '../queue';
+import { enqueue, held, Offline, overlay, play, type Op, type Remote } from '../queue';
 
 export type Food = components['schemas']['IngredientFoodOut-Output'];
 export type Unit = components['schemas']['IngredientUnitOut-Output'];
@@ -150,14 +150,13 @@ const remote: Remote = {
   },
 };
 
-let flushing = false;
-/** Send queued changes in order. Stops at the first one that finds no connection. */
+let flushing = false, later = 0;
+/** Send queued changes in order. Stops at the first one that finds no connection. Removals that can still be taken back wait their turn. */
 async function flush(client: QueryClient) {
   if (flushing) return;
   flushing = true;
   try {
-    while (queue.value.length) {
-      const op = queue.value[0]!;
+    for (let op; (op = queue.value.find(o => !held(o)));) {
       stalled.value = (await play(op, remote)) === 'retry';
       if (stalled.value) break;
       // fetch Mealie's answer before dropping the local stand-in, so the screen never flickers back
@@ -168,6 +167,33 @@ async function flush(client: QueryClient) {
   } finally {
     flushing = false;
   }
+  // come back when the first waiting removal is due
+  const due = Math.min(...queue.value.map(op => (held(op) ? (op as { hold: number }).hold : Infinity)));
+  clearTimeout(later);
+  if (Number.isFinite(due)) later = window.setTimeout(() => flush(client), due - Date.now() + 20);
+}
+
+// --- taking a removal back -------------------------------------------------------------------
+// A deleted entry is gone from the screen at once but stays in Mealie for a few seconds: until then "undo" only
+// has to drop the waiting removal. The offer disappears a little before the removal is sent.
+const HOLD = 6000, OFFER = 5000;
+/** What was just deleted and can still be brought back: one entry by name, or several by their number. */
+export const undoable = ref<{ ids: string[]; name: string } | null>(null);
+let offered = 0;
+function offer(items: Item[]) {
+  undoable.value = { ids: items.map(i => i.id), name: items.length === 1 ? items[0]!.food?.name ?? splitText(items[0]!.note ?? '').name : '' };
+  clearTimeout(offered);
+  offered = window.setTimeout(() => { undoable.value = null; }, OFFER);
+}
+export function undo() {
+  const ids = undoable.value?.ids ?? [];
+  queue.value = queue.value.filter(op => !(op.kind === 'remove' && ids.includes(op.itemId)));
+  undoable.value = null;
+}
+/** Whatever is added or moved goes after the removals before it: they are no longer held back, or taken back. */
+function settle() {
+  undoable.value = null;
+  queue.value = queue.value.map(op => (held(op) ? { ...op, hold: undefined } : op));
 }
 
 const now = () => new Date().toISOString();
@@ -197,10 +223,30 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
         note: food ? entry.note : joinText(entry.name, entry.note), display: '', extras: known?.icon ? { duook_icon: known.icon } : {},
         recipeReferences: [], createdAt: now(), updatedAt: now(),
       } as unknown as Item;
+      settle();
       push({ kind: 'add', listId: item.shoppingListId, itemId: item.id, item });
       return item.id;
     },
-    remove: (item: Item) => push({ kind: 'remove', listId: item.shoppingListId, itemId: item.id }),
+    /**
+     * Remove one entry or several. With `undo` Mealie hears of it a few seconds later, and until then it can be taken
+     * back; an entry Mealie has not got yet simply never gets there.
+     */
+    remove(what: Item | Item[], undo = true) {
+      const items = [what].flat(), hold = undo ? Date.now() + HOLD : undefined;
+      const sent = items.filter(i => !queue.value.some(op => op.kind === 'add' && op.itemId === i.id));
+      for (const item of items) push({ kind: 'remove', listId: item.shoppingListId, itemId: item.id, hold });
+      if (undo && sent.length) offer(sent);
+    },
+    /**
+     * Moves an entry to another list. Mealie has no such step, so the entry is added there as it is and removed here;
+     * its link to a recipe stays behind.
+     */
+    move(item: Item, to: string) {
+      settle();
+      const id = crypto.randomUUID();
+      push({ kind: 'add', listId: to, itemId: id, item: { ...item, id, shoppingListId: to, recipeReferences: [], createdAt: now(), updatedAt: now() } as Item });
+      push({ kind: 'remove', listId: item.shoppingListId, itemId: item.id });
+    },
   };
 }
 
@@ -226,7 +272,7 @@ export async function updateFood(food: Food, patch: { labelId?: string | null; i
  * connection, and it waits until this device has nothing left to send for the list.
  */
 export async function changeList(client: QueryClient, listId: string, patch: { name?: string; icon?: string | null }) {
-  if (queue.value.some(op => op.listId === listId)) throw new Offline();
+  if (queue.value.some(op => op.listId === listId && !held(op))) throw new Offline();
   const path = { item_id: listId };
   const { data: list } = await reach(api.GET('/api/households/shopping/lists/{item_id}', { params: { path } }));
   if (!list) throw new Error('refused');

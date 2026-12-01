@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { goUp, router } from '../router';
+import { useAwake } from '../awake';
 import { computed, ref, watchEffect } from 'vue';
 import { unsynced, useLists, useListWrites, useLiveList } from '../api/lists';
 import { flip, ms, wait } from '../flip';
@@ -37,6 +38,7 @@ const view = computed(() => settings.view);
 const Entry = computed(() => (view.value === 'grid' ? ItemTile : ItemRow));
 
 watchEffect(() => { if (list.value) settings.lastList = props.id; });
+useAwake();
 // A list that is gone from Mealie, deleted here or by somebody else, has no page: back to the overview.
 // The device forgets it, or every start would lead here again.
 const lists = useLists();
@@ -96,7 +98,7 @@ async function tap(event: MouseEvent) {
 // The menu behind the three dots: what concerns only this list.
 const menu = ref(false);
 function clearDone() {
-  for (const item of list.value?.listItems.filter(i => i.checked) ?? []) remove(item);
+  remove(list.value?.listItems.filter(i => i.checked) ?? []);
   menu.value = false;
 }
 
