@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { ms } from '../flip';
+import { lockPage, unlockPage } from '../scroll-lock';
 
 // A sheet that rises from the lower edge over the dimmed page. A tap beside it, Escape and "back" close it, and so
 // does dragging it down by its top or by anything inside that carries data-grab.
@@ -57,8 +58,8 @@ if (watcher) watcher.onclose = () => close();
 const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !watcher) close(); };
 // in the Android app the back button arrives as an event of its own (src/native.ts)
 const onBack = (e: Event) => { e.preventDefault(); close(); };
-onMounted(() => { addEventListener('keydown', onKey); addEventListener('duook:back', onBack); });
-onBeforeUnmount(() => { removeEventListener('keydown', onKey); removeEventListener('duook:back', onBack); watcher?.destroy(); });
+onMounted(() => { addEventListener('keydown', onKey); addEventListener('duook:back', onBack); lockPage(); });
+onBeforeUnmount(() => { removeEventListener('keydown', onKey); removeEventListener('duook:back', onBack); watcher?.destroy(); unlockPage(); });
 
 /** Closes the sheet with its animation; resolves when it is gone. */
 defineExpose({ close });
@@ -73,7 +74,7 @@ defineExpose({ close });
 </template>
 
 <style scoped>
-/* a finger on the veil or at the end of the sheet's own scrolling must not move the page behind (see html:has(.veil) in base.css) */
+/* a finger on the veil or at the end of the sheet's own scrolling must not move the page behind (see scroll-lock.ts) */
 .veil { position: fixed; inset: 0; z-index: 20; background: var(--dim); animation: fade .25s ease-out; touch-action: none; }
 .sheet {
   /* part of the sheet lies below the screen edge, so pulling it up or springing back past its place shows no lower edge */

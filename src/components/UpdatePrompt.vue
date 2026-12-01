@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { App } from '@capacitor/app';
 import { t } from '../i18n';
+import { lockPage, unlockPage } from '../scroll-lock';
 import { settings } from '../settings';
 import { install, latestRelease, newer } from '../update';
 
@@ -14,6 +15,8 @@ const found = ref<{ version: string; url: string } | null>(null);
 /** how far the download is; null while nothing is loading */
 const percent = ref<number | null>(null);
 const failed = ref(false);
+// the page behind the question does not scroll
+watch(found, (now, before) => { if (now && !before) lockPage(); else if (!now && before) unlockPage(); });
 
 const later = () => { if (percent.value === null) found.value = null; };
 // turned down for this version only: the next release asks again
