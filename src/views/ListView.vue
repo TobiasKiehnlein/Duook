@@ -152,11 +152,12 @@ async function toggleView() {
       </div>
     </template>
 
-    <div v-if="!open" class="lead">
-      <!-- everything bought: the app's mark draws itself and gets its tick, once, as the last entry goes -->
-      <DuookMark v-if="done.length" class="cheer" intro done />
+    <!-- Nothing open. Everything bought: the app's mark draws itself and gets its tick, once, as the last entry goes.
+         A list that never had anything on it: the mark with its disc still open, in the middle of the empty page. -->
+    <div v-if="!open" class="lead" :class="{ bare: !done.length }">
+      <DuookMark class="cheer" intro :done="!!done.length" :open="!done.length" />
       <h2>{{ done.length ? t('allDone') : t('emptyList') }}</h2>
-      <p v-if="done.length">{{ t('allDoneHint') }}</p>
+      <p>{{ done.length ? t('allDoneHint') : t('emptyListHint') }}</p>
     </div>
 
     <template v-if="done.length">
@@ -195,6 +196,10 @@ async function toggleView() {
 
 <style scoped>
 .cheer { --mark: 40px; display: block; margin: 8px 0 14px; }
+.lead p { max-width: 30em; text-wrap: balance; }
+/* an empty list has the page to itself: its few words stand in the middle of it */
+.bare { min-height: 54dvh; display: grid; place-content: center; justify-items: center; text-align: center; padding: 0 24px; }
+.bare .cheer { --mark: 52px; margin-bottom: 22px; }
 /* a switch in the header that is off */
 .ib.off { color: var(--ink3); opacity: .6; }
 .ib { transition: color .3s, opacity .3s; }

@@ -4,15 +4,16 @@
 // - `progress` (0 to 1): how much of it is there. The ring is drawn that far round, the disc has grown that far.
 // - `busy`: the two circle each other, seen from the side: one passes in front, larger, the other behind, smaller.
 // - `done`: the disc carries its tick.
+// - `open`: the disc is only an outline of dashes going slowly round: nothing has been put in it yet.
 // - `intro`: it draws itself once when it appears: ring, disc, then the tick if `done`.
 // Colours and size come from --mark-ring, --mark-disc, --mark-tick and --mark (its height; it is twice as wide).
-withDefaults(defineProps<{ progress?: number; busy?: boolean; done?: boolean; intro?: boolean; held?: boolean }>(), { progress: 1 });
+withDefaults(defineProps<{ progress?: number; busy?: boolean; done?: boolean; open?: boolean; intro?: boolean; held?: boolean }>(), { progress: 1 });
 /** `round`: the two are back in their places after a round, the moment to stop without a jump */
 defineEmits<{ round: [] }>();
 </script>
 
 <template>
-  <svg class="mark" :class="{ busy, done, intro, held }" :style="{ '--p': Math.max(0, Math.min(1, progress)) }" viewBox="0 0 56 28" aria-hidden="true">
+  <svg class="mark" :class="{ busy, done, open, intro, held }" :style="{ '--p': Math.max(0, Math.min(1, progress)) }" viewBox="0 0 56 28" aria-hidden="true">
     <circle class="ring" cx="14" cy="14" r="8.75" pathLength="1" />
     <circle class="disc" cx="42" cy="14" r="11" @animationiteration.self="$emit('round')" />
     <!-- the ring once more, above the disc: shown for the half of the round in which it passes in front -->
@@ -61,5 +62,9 @@ defineEmits<{ round: [] }>();
 @keyframes round { from { stroke-dashoffset: 1; } }
 @keyframes grow { from { scale: 0; } }
 @keyframes write { from { stroke-dashoffset: 1; } }
+/* open: eight dashes where the disc will be, wandering round once in a while */
+.open .disc { fill: none; stroke: var(--ink3); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 4.3 4.339; animation: wander 14s linear infinite; }
+.open.intro .disc { animation: grow .5s cubic-bezier(.3, 1.5, .5, 1) .28s both, wander 14s linear infinite; }
+@keyframes wander { to { stroke-dashoffset: -69.115; } }
 @media (prefers-reduced-motion: reduce) { .mark * { animation: none !important; } }
 </style>
