@@ -34,7 +34,7 @@
         <table>
           <thead><tr><th>Thing</th><th>Reads</th><th>Writes</th></tr></thead>
           <tbody>
-            <tr><td>Shopping lists</td><td>All lists of your household</td><td>A list's name, its icon and the order of its categories, when you change them. A new list when you create one, and a list is deleted when you delete it and confirm.</td></tr>
+            <tr><td>Shopping lists</td><td>All lists of your household</td><td>A list's name, its icon, its colour and the order of its categories, when you change them. A new list when you create one, and a list is deleted when you delete it and confirm.</td></tr>
             <tr><td>Entries of a list</td><td>All of them</td><td>Adds, changes, checks off and removes entries, as you do it; a removal a few seconds later, so it can be undone. Moving an entry adds it to the other list and removes it here.</td></tr>
             <tr><td>Foods</td><td>All, for the catalogue and for matching what you type</td><td>Only category and icon of a food, when you change them in an entry's details. Foods are never created.</td></tr>
             <tr><td>Units and categories</td><td>All</td><td>Nothing</td></tr>
@@ -44,7 +44,7 @@
         <p>Recipes, meal plans and everything else in Mealie are not requested at all.</p>
         <h3>How the extras are stored</h3>
         <ul>
-          <li><strong>Icons you pick</strong> go into the <code>extras</code> of the food or the list in Mealie, under the key <code>duook_icon</code>. Mealie keeps such extras for integrations and ignores them itself.</li>
+          <li><strong>Icons you pick</strong> go into the <code>extras</code> of the food or the list in Mealie, under the key <code>duook_icon</code>; a list's colour goes there as <code>duook_color</code>. Mealie keeps such extras for integrations and ignores them itself.</li>
           <li><strong>Free text</strong> goes into the entry's note, as Mealie's own list does it. A note of its own follows after a comma: <code>Wrapping paper, red</code>. The entry therefore reads sensibly in Mealie too.</li>
         </ul>
 

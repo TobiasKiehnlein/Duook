@@ -5,7 +5,8 @@ import { useQueryClient } from '@tanstack/vue-query';
 import { changeList, deleteList, orderLabels, useLists, useLiveList } from '../api/lists';
 import { hueOfLabel } from '../categories';
 import { t } from '../i18n';
-import { iconOf } from '../list-icons';
+import { PRESETS } from '../accents';
+import { colorOf, iconOf } from '../list-icons';
 import { inOrder, mainFirst } from '../list-model';
 import { goUp } from '../router';
 import { settings, toggleHidden } from '../settings';
@@ -25,6 +26,7 @@ const lists = useLists();
 const { list } = useLiveList(() => props.id);
 const name = computed(() => lists.data.value?.find(l => l.id === props.id)?.name ?? '');
 const icon = computed(() => iconOf(lists.data.value?.find(l => l.id === props.id)));
+const color = computed(() => colorOf(lists.data.value?.find(l => l.id === props.id)));
 
 /** Back to where this page was opened from: the overview or the list. */
 const leave = () => (history.state?.back ? router.back() : router.replace({ name: 'list', params: { id: props.id } }));
@@ -36,6 +38,14 @@ async function rename(event: Event) {
   nameFailed.value = false;
   if (!wanted || wanted === old) { field.value = old; return; }
   await changeList(client, props.id, { name: wanted }).catch(() => { nameFailed.value = true; field.value = old; });
+}
+
+// --- colour: kept with the list in Mealie like its icon, so everyone sees the list in it. Without one each device
+// shows the list in its own accent.
+const colorFailed = ref(false);
+async function paint(to: string | null) {
+  colorFailed.value = false;
+  if ((to ?? undefined)?.toLowerCase() !== color.value?.toLowerCase()) await changeList(client, props.id, { color: to }).catch(() => { colorFailed.value = true; });
 }
 
 // --- main list and place on the overview, both kept on this device. A list chosen as the main one leads and cannot
@@ -89,14 +99,26 @@ async function removeList() {
   </AppHeader>
 
   <main class="page">
-    <div class="card who">
+    <div class="card top">
+     <div class="who">
       <RouterLink class="choose" data-press :to="{ name: 'listIcon', params: { id } }" :aria-label="t('iconFor', name)">
         <ListIcon v-if="icon" :icon="icon" />
         <i v-else class="none"><UiIcon name="plus" /></i>
       </RouterLink>
       <input class="name" :value="name" :aria-label="t('name')" enterkeyhint="done" autocapitalize="sentences" @change="rename" @keydown.enter="($event.target as HTMLInputElement).blur()" />
+     </div>
+      <p class="swl">{{ t('listColor') }}</p>
+      <div class="sws">
+        <button class="sw unset" data-press :aria-label="t('noListColor')" :aria-pressed="!color" @click="paint(null)" />
+        <button v-for="[label, preset] in PRESETS" :key="preset" class="sw" data-press :style="{ background: preset }" :aria-label="label" :aria-pressed="color?.toLowerCase() === preset.toLowerCase()" @click="paint(preset)" />
+        <label class="sw own" data-press :aria-label="t('ownColor')" :style="color && !PRESETS.some(([, preset]) => preset.toLowerCase() === color!.toLowerCase()) ? { background: color, color: '#fff', outline: '2.5px solid var(--ink)', outlineOffset: '3px' } : undefined">
+          <UiIcon name="plus" />
+          <input type="color" :value="color ?? settings.accent" @change="paint(($event.target as HTMLInputElement).value)" />
+        </label>
+      </div>
     </div>
     <p v-if="nameFailed" class="note bad" role="alert">{{ t('nameNotSaved') }}</p>
+    <p v-if="colorFailed" class="note bad" role="alert">{{ t('colorNotSaved') }}</p>
 
     <h2 class="cat">{{ t('onThisDevice') }}</h2>
     <div class="card">
@@ -139,7 +161,12 @@ async function removeList() {
 
 <style scoped>
 /* the list itself leads the page: its icon, which opens the choice of another, and its name to type over */
-.who { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding-top: 14px; padding-bottom: 14px; }
+.top { margin-top: 10px; padding-top: 14px; }
+.who { display: flex; align-items: center; gap: 14px; }
+.swl { padding: 14px 0 10px; font-size: .8125rem; color: var(--ink2); }
+.sws { grid-template-columns: repeat(8, 1fr); }
+/* no colour of its own: every device shows the list in its own accent */
+.sw.unset { border: 1.5px dashed var(--ink3); background: linear-gradient(135deg, transparent 46%, var(--ink3) 46% 54%, transparent 54%); }
 .choose { --size: 52px; flex: none; display: grid; place-items: center; color: var(--ink3); }
 .choose .none { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 30%; border: 1.5px dashed var(--ink3); }
 .choose .none svg { width: 18px; height: 18px; }

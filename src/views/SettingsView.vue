@@ -193,12 +193,6 @@ const version = __APP_VERSION__;
 /* a setting with three worded choices: the label on its own line, the choices across the full width */
 .line.stack { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 0; }
 .line.stack .seg button { flex: 1; }
-.sws { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding-bottom: 14px; }
-.sw { width: 100%; max-width: 40px; aspect-ratio: 1; justify-self: center; border-radius: 50%; }
-.sw[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 3px; }
-.sw.own { position: relative; display: grid; place-items: center; background: var(--field); color: var(--ink2); }
-.sw.own svg { width: 18px; height: 18px; }
-.sw.own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .seg { display: flex; padding: 4px; border-radius: var(--r-c); background: var(--field); font-family: var(--num); font-size: .9375rem; font-weight: 600; }
 .seg button { min-width: 52px; min-height: 36px; padding: 0 10px; border-radius: 12px; color: var(--ink2); }
 .seg button.is { background: var(--solid); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 14, 50, .18); }

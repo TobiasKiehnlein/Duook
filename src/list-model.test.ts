@@ -110,3 +110,11 @@ test('the main list leads the overview; the others keep their order', () => {
   expect(mainFirst(lists, 'gone').map(l => l.id)).toEqual(['a', 'b', 'c']);
   expect(mainFirst([], 'a')).toEqual([]);
 });
+
+test('the colour of a list is read from its extras, and only a full hex colour counts', async () => {
+  const { colorOf } = await import('./list-icons');
+  expect(colorOf({ extras: { duook_color: '#6A4CF0', duook_icon: 'hammer' } })).toBe('#6A4CF0');
+  expect(colorOf({ extras: { duook_color: 'violet' } })).toBeUndefined();
+  expect(colorOf({ extras: null })).toBeUndefined();
+  expect(colorOf(undefined)).toBeUndefined();
+});

@@ -265,19 +265,20 @@ export async function updateFood(food: Food, patch: { labelId?: string | null; i
 }
 
 /**
- * Changes a list's name or icon. The icon lives in the list's `extras` in Mealie, and Mealie can only replace a
+ * Changes a list's name, icon or colour. Icon and colour live in the list's `extras` in Mealie, and Mealie can only replace a
  * list as a whole, entries included: sending a list back without its entries would empty it. So the list is fetched
  * and written back at once with nothing else changed. An entry somebody else adds in the fraction of a
  * second between the two would be lost; that is accepted for something done once per list. It needs a
  * connection, and it waits until this device has nothing left to send for the list.
  */
-export async function changeList(client: QueryClient, listId: string, patch: { name?: string; icon?: string | null }) {
+export async function changeList(client: QueryClient, listId: string, patch: { name?: string; icon?: string | null; color?: string | null }) {
   if (queue.value.some(op => op.listId === listId && !held(op))) throw new Offline();
   const path = { item_id: listId };
   const { data: list } = await reach(api.GET('/api/households/shopping/lists/{item_id}', { params: { path } }));
   if (!list) throw new Error('refused');
   const extras = { ...(list.extras as Record<string, unknown> | null) };
   if (patch.icon !== undefined) { if (patch.icon) extras.duook_icon = patch.icon; else delete extras.duook_icon; }
+  if (patch.color !== undefined) { if (patch.color) extras.duook_color = patch.color; else delete extras.duook_color; }
   const { response } = await reach(api.PUT('/api/households/shopping/lists/{item_id}', { params: { path }, body: { ...list, name: patch.name ?? list.name, extras } as never }));
   if (!response.ok) throw new Error('refused');
   await Promise.all([client.invalidateQueries({ queryKey: ['lists'] }), client.invalidateQueries({ queryKey: listKey(listId) })]);

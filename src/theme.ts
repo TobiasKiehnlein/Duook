@@ -1,4 +1,4 @@
-import { watchEffect } from 'vue';
+import { ref, watchEffect } from 'vue';
 import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { native } from './native';
 import { manifestFor } from './accents';
@@ -13,6 +13,9 @@ const contrast = (a: number[], b: number[]) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (hi + .05) / (lo + .05);
 };
+
+/** The colour of the list that is open, if it has one (set in App.vue): it stands in for the device's accent there. */
+export const pageAccent = ref<string | null>(null);
 
 /** Colours CSS cannot derive on its own: the accent as shown on buttons, and readable text on it. */
 export function accentColors(accent: string, dark: boolean) {
@@ -34,12 +37,13 @@ export function initTheme() {
   const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const apply = () => {
     const dark = settings.appearance === 'dark' || (settings.appearance === 'system' && system.matches);
-    const { ui, on } = accentColors(settings.accent, dark);
+    const accent = pageAccent.value ?? settings.accent;
+    const { ui, on } = accentColors(accent, dark);
     root.dataset.theme = dark ? 'dark' : 'light';
     // the app draws behind Android's bars; their icons have to be readable on its background
     if (native) SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
     root.dataset.tiles = settings.tiles;
-    root.style.setProperty('--accent', settings.accent);
+    root.style.setProperty('--accent', accent);
     root.style.setProperty('--accent-ui', ui);
     root.style.setProperty('--on-accent', on);
     // the bar below an installed app takes its colour from the manifest: link the one that fits the appearance

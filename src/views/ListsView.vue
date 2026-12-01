@@ -3,7 +3,7 @@ import { computed, nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { createList, useLists } from '../api/lists';
-import { iconOf } from '../list-icons';
+import { colorOf, iconOf } from '../list-icons';
 import { inOrder, mainFirst } from '../list-model';
 import { useLongPress } from '../long-press';
 import { mainList, settings } from '../settings';
@@ -69,16 +69,16 @@ function startOver() {
   </AppHeader>
   <main class="page" v-on="press.on" @click.capture="held">
     <div style="height: 10px" />
-    <ListCard v-for="l in big" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" lead />
+    <ListCard v-for="l in big" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :color="colorOf(l)" lead />
     <div v-if="rows.length" class="card">
-      <ListCard v-for="l in rows" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :indent="indent" />
+      <ListCard v-for="l in rows" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :color="colorOf(l)" :indent="indent" />
     </div>
     <p v-if="lists.isSuccess.value && !all.length" class="note">{{ t(lists.data.value?.length ? 'allHidden' : 'noLists') }}</p>
 
     <template v-if="showHidden && away.length">
       <h2 class="cat">{{ t('hiddenLists') }}</h2>
       <div class="card away">
-        <ListCard v-for="l in away" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :indent="away.some(a => iconOf(a))" />
+        <ListCard v-for="l in away" :id="l.id" :key="l.id" :name="l.name ?? ''" :icon="iconOf(l)" :color="colorOf(l)" :indent="away.some(a => iconOf(a))" />
       </div>
     </template>
 
