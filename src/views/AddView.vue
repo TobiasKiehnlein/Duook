@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { goUp, router } from '../router';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-import { useFoods, useListWrites, useLiveList, useUnits, type Food } from '../api/lists';
-import { CATEGORIES } from '../categories';
+import { useFoods, useLabels, useListWrites, useLiveList, useUnits, type Food } from '../api/lists';
+import { CATEGORIES, hueOfLabel } from '../categories';
 import { ms, wait } from '../flip';
 import { settings } from '../settings';
 import { useLongPress } from '../long-press';
 import { decimal, language, t } from '../i18n';
 import { lookup, normalize } from '../icons/names';
+import { recall } from '../known-texts';
 import { badge, catalog, foodFace, namesOf, searchFoods, splitText, type Face, type Item } from '../list-model';
 import { parseEntry } from '../parse-entry';
 import AppHeader from '../components/AppHeader.vue';
@@ -18,7 +19,7 @@ import UiIcon from '../components/UiIcon.vue';
 const props = defineProps<{ id: string; category?: string }>();
 const { list } = useLiveList(() => props.id);
 const writes = useListWrites(() => props.id);
-const foods = useFoods(), units = useUnits();
+const foods = useFoods(), units = useUnits(), labels = useLabels();
 
 const text = ref('');
 const input = ref<HTMLInputElement>();
@@ -30,6 +31,12 @@ const openOf = (face: Tile) =>
 
 interface Tile extends Face { food?: Food; fresh?: boolean }
 
+/** What this device remembers for a text entry of this name: the category, if Mealie still has it, and the icon. */
+function remembered(name: string) {
+  const known = recall(name);
+  return known && { label: (labels.data.value?.find(l => l.id === known.labelId) ?? null) as Item['label'], icon: known.icon };
+}
+
 /**
  * While typing: the first tile is always exactly what was typed. If Mealie knows a food of that name it is
  * that food, otherwise free text; nothing is ever added to Mealie's foods from here.
@@ -39,13 +46,14 @@ const results = computed<Tile[]>(() => {
   if (!name) return [];
   const matches = searchFoods(foods.data.value ?? [], name);
   const exact = matches.find(f => namesOf(f).some(n => normalize(n) === normalize(name)));
-  const guess = lookup(name);
+  const guess = lookup(name), known = exact ? undefined : remembered(name);
   // every tile previews what a tap on it adds: the typed quantity and note go with whichever one is picked
   const unit = units.data.value?.find(u => u.id === parsed.value.unitId) ?? null;
   const qty = badge({ quantity: parsed.value.quantity, unit } as unknown as Item, decimal.value);
   const note = parsed.value.note;
   const typed: Tile = exact ? { ...foodFace(exact), qty, note } : {
-    id: 'new', name, icon: guess?.icon, letter: name.charAt(0).toUpperCase(), hue: guess ? CATEGORIES[guess.category].hue : null,
+    id: 'new', name, icon: [known?.icon ?? guess?.icon].find(icon => icon !== 'letter'), letter: name.charAt(0).toUpperCase(),
+    hue: known?.label ? hueOfLabel(known.label) : guess ? CATEGORIES[guess.category].hue : null,
     qty, note, fresh: true,
   };
   return [typed, ...matches.filter(f => f !== exact).map(f => ({ ...foodFace(f), qty, note }))];
@@ -58,7 +66,7 @@ const tiles = computed<Tile[]>(() => (props.category ? group.value?.foods ?? [] 
 /** Puts a tile on the list with what was typed for it, and says which entry that became. */
 function add(face: Tile) {
   const entry = props.category ? { name: face.name, quantity: 0, unitId: null, note: '' } : { ...parsed.value, name: face.fresh ? parsed.value.name : face.name };
-  return writes.add(entry, face.food, units.data.value?.find(u => u.id === entry.unitId));
+  return writes.add(entry, face.food, units.data.value?.find(u => u.id === entry.unitId), face.food ? undefined : remembered(entry.name));
 }
 
 async function pick(face: Tile, el?: Element | null) {

@@ -21,7 +21,7 @@ The pictures show an invented household, not anybody's real shopping.
 
 **Add without leaving the keyboard.** Type a name and pick from the matches, or press Enter to take what you typed. A comma adds the details: `Milk, 2 l` or `Tomatoes, 500 g ripe`. Quantities may be written as `1.5`, `1,5`, `1/2` or `1 1/2`, and units are recognised by name, plural, abbreviation or alias as Mealie knows them. A long press on a match adds it and opens its details in one go. Without typing, the add page is a catalogue of Mealie's foods by category.
 
-**Foods and free text side by side.** A name Mealie knows as a food is added as that food, with its category and icon. Anything else, such as a ready meal or wrapping paper, is added as plain text and still takes a quantity, a unit and a note. Duook never adds to Mealie's list of foods.
+**Foods and free text side by side.** A name Mealie knows as a food is added as that food, with its category and icon. Anything else, such as a ready meal or wrapping paper, is added as plain text and still takes a quantity, a unit and a note. Duook never adds to Mealie's list of foods. The category and icon you give such a text entry are remembered by its name on the device, so the next entry of that name has them again, also after the first one was deleted; each device picks this up from the entries it sees, whoever set them.
 
 **Change details in place.** A long press (or a right click) opens a sheet for quantity, unit, note, category and icon. Drag it down to close it.
 

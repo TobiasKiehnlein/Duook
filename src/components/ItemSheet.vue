@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/vue-query';
 import { updateFood, useLabels, useListWrites, useSelf, useUnits, type Food } from '../api/lists';
 import { decimal, language, t } from '../i18n';
 import keys from '../icons/keys.json';
+import { learn } from '../known-texts';
 import { formatNumber, joinText, toEntry, type Item, type List } from '../list-model';
 import ItemIcon from '../icons/ItemIcon.vue';
 import BottomSheet from './BottomSheet.vue';
@@ -59,7 +60,10 @@ async function changeFood(patch: { labelId?: string | null; icon?: string | null
     const extras = { ...(props.item.extras ?? {}) } as Record<string, unknown>;
     if (patch.icon !== undefined) { if (patch.icon) extras.duook_icon = patch.icon; else delete extras.duook_icon; }
     const label = patch.labelId !== undefined ? labels.data.value?.find(l => l.id === patch.labelId) ?? null : undefined;
-    return writes.change(props.item, { extras, ...(label !== undefined ? { labelId: label?.id ?? null, label: label as Item['label'] } : {}) });
+    const change = { extras, ...(label !== undefined ? { labelId: label?.id ?? null, label: label as Item['label'] } : {}) };
+    // remembered for the next entry of this name; taking both away makes the device forget it
+    learn([{ ...props.item, ...change, updatedAt: new Date().toISOString() } as Item], true);
+    return writes.change(props.item, change);
   }
   const saved = await updateFood(food, patch).catch(() => null);
   if (!saved) return;

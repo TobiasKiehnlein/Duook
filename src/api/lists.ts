@@ -2,6 +2,7 @@ import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query';
 import { api } from './client';
 import type { components } from './schema';
+import { forgetTexts, learn } from '../known-texts';
 import { joinText, type Item, type List } from '../list-model';
 import type { ParsedEntry } from '../parse-entry';
 import { enqueue, Offline, overlay, play, type Op, type Remote } from '../queue';
@@ -30,6 +31,7 @@ export function useList(id: MaybeRefOrGetter<string>) {
     queryFn: async () => {
       const { data } = await api.GET('/api/households/shopping/lists/{item_id}', { params: { path: { item_id: toValue(id) } } });
       if (!data) throw new Error('unreachable');
+      learn(data.listItems); // category and icon of text entries, to have them again once the entry is gone
       return data;
     },
     staleTime: Infinity, // refreshed by useSync when Mealie reports a change
@@ -96,6 +98,7 @@ export function forgetLocalData(client: QueryClient) {
   queue.value = [];
   client.clear();
   localStorage.removeItem('duook.cache');
+  forgetTexts();
 }
 
 /** A list as the user should see it: Mealie's state with the queued changes on top. */
@@ -182,13 +185,16 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
     /** Check an entry off, or put it back on the list exactly as it was. */
     setChecked: (item: Item, checked: boolean) => change(item, { checked }),
     change,
-    /** Add an entry: a food from the catalog, or free text when `food` is missing. Both take a quantity, a unit and a note. Returns the new entry's id. */
-    add(entry: ParsedEntry, food: Food | undefined, unit: Unit | undefined) {
+    /**
+     * Add an entry: a food from the catalog, or free text when `food` is missing. Both take a quantity, a unit and a note.
+     * Free text may start with the category and icon remembered for its name (`known`). Returns the new entry's id.
+     */
+    add(entry: ParsedEntry, food: Food | undefined, unit: Unit | undefined, known?: { label?: Item['label']; icon?: string }) {
       const item = {
         id: crypto.randomUUID(), shoppingListId: toValue(listId), checked: false, position: 0,
         quantity: entry.quantity, unitId: unit?.id ?? null, unit: unit ?? null,
-        foodId: food?.id ?? null, food: food ?? null, labelId: null, label: food?.label ?? null,
-        note: food ? entry.note : joinText(entry.name, entry.note), display: '', extras: {},
+        foodId: food?.id ?? null, food: food ?? null, labelId: known?.label?.id ?? null, label: food?.label ?? known?.label ?? null,
+        note: food ? entry.note : joinText(entry.name, entry.note), display: '', extras: known?.icon ? { duook_icon: known.icon } : {},
         recipeReferences: [], createdAt: now(), updatedAt: now(),
       } as unknown as Item;
       push({ kind: 'add', listId: item.shoppingListId, itemId: item.id, item });
