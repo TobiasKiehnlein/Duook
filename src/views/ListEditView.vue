@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { iconOf } from '../list-icons';
 import { inOrder, mainFirst } from '../list-model';
 import { goUp } from '../router';
-import { settings } from '../settings';
+import { settings, toggleHidden } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
 import BottomSheet from '../components/BottomSheet.vue';
 import ListIcon from '../components/ListIcon.vue';
@@ -98,9 +98,13 @@ async function removeList() {
     </div>
     <p v-if="nameFailed" class="note bad" role="alert">{{ t('nameNotSaved') }}</p>
 
-    <template v-if="place >= 0">
-      <h2 class="cat">{{ t('onThisDevice') }}</h2>
-      <div class="card">
+    <h2 class="cat">{{ t('onThisDevice') }}</h2>
+    <div class="card">
+      <label class="line">
+        <span>{{ t('showOnOverview') }}</span>
+        <input type="checkbox" class="tgl" role="switch" :checked="!settings.hiddenLists.includes(id)" @change="toggleHidden(id)" />
+      </label>
+      <template v-if="place >= 0">
         <label class="line">
           <span>{{ t('mainList') }}<small>{{ t('mainListLeads') }}</small></span>
           <input v-model="main" type="checkbox" class="tgl" role="switch" />
@@ -113,8 +117,8 @@ async function removeList() {
             <button data-press :disabled="main || place === shown.length - 1" :aria-label="t('moveDown')" @click="move(1)"><UiIcon name="down" /></button>
           </div>
         </div>
-      </div>
-    </template>
+      </template>
+    </div>
 
     <h2 class="cat">{{ t('orderCategories') }}</h2>
     <p class="hint">{{ t(categories.length || !list ? 'orderCategoriesHelp' : 'noCategories') }}</p>

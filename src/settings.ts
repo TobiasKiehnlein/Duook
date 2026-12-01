@@ -51,5 +51,12 @@ export const settings = reactive<typeof defaults>({ ...defaults, ...stored });
 
 watch(settings, value => localStorage.setItem(KEY, JSON.stringify(value)), { deep: true });
 
+/** Leaves a list out of this device's overview, or brings it back. A hidden list cannot be the main list. */
+export function toggleHidden(id: string) {
+  const hidden = settings.hiddenLists;
+  settings.hiddenLists = hidden.includes(id) ? hidden.filter(h => h !== id) : [...hidden, id];
+  if (settings.primaryList === id) settings.primaryList = '';
+}
+
 /** The list this device treats as its main one: the chosen one, otherwise the one used last. */
 export const mainList = () => [settings.primaryList, settings.lastList].find(id => id && !settings.hiddenLists.includes(id)) ?? '';

@@ -10,7 +10,7 @@ import { t } from '../i18n';
 import { install } from '../install';
 import { demo } from '../native';
 import { inOrder } from '../list-model';
-import { settings } from '../settings';
+import { settings, toggleHidden } from '../settings';
 import { install as installUpdate, latestRelease, newer, updatable } from '../update';
 import AppHeader from '../components/AppHeader.vue';
 import ListOrder from '../components/ListOrder.vue';
@@ -23,12 +23,6 @@ const ordered = computed(() => inOrder(lists.data.value ?? [], settings.listOrde
 watchEffect(() => { if (lists.data.value && settings.primaryList && !lists.data.value.some(l => l.id === settings.primaryList)) settings.primaryList = ''; });
 const client = useQueryClient();
 
-/** Leaves a list out of this device's overview, or brings it back. A hidden list cannot be the main list. */
-function hide(id: string) {
-  const hidden = settings.hiddenLists;
-  settings.hiddenLists = hidden.includes(id) ? hidden.filter(h => h !== id) : [...hidden, id];
-  if (settings.primaryList === id) settings.primaryList = '';
-}
 
 // The Android app updates itself from the releases on GitHub: one tap looks, a second one installs what was found.
 const update = reactive({ status: '' as '' | 'checking' | 'upToDate' | 'updateFailed', found: null as { version: string; url: string } | null, percent: -1, busy: false });
@@ -143,7 +137,7 @@ async function signOut() {
       </label>
       <template v-if="ordered.length > 1">
         <p class="swl ruled">{{ t('listOrder') }}</p>
-        <ListOrder :lists="ordered" :hidden="settings.hiddenLists" @order="settings.listOrder = $event" @hide="hide" />
+        <ListOrder :lists="ordered" :hidden="settings.hiddenLists" @order="settings.listOrder = $event" @hide="toggleHidden" />
       </template>
       <label class="line">
         <span>{{ t('language') }}</span>
