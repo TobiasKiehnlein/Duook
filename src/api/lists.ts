@@ -2,7 +2,8 @@ import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query';
 import { api } from './client';
 import type { components } from './schema';
-import { scoped } from '../accounts';
+import { current, scoped } from '../accounts';
+import { happens, logged, type Did } from '../history';
 import { forgetTexts, learn } from '../known-texts';
 import { joinText, splitText, type Item, type List } from '../list-model';
 import type { ParsedEntry } from '../parse-entry';
@@ -213,13 +214,15 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
     queue.value = enqueue(queue.value, op);
     flush(client);
   };
-  const change = (item: Item, patch: Partial<Item>) =>
-    push({ kind: 'patch', listId: item.shoppingListId, itemId: item.id, patch: { ...patch, updatedAt: now() } });
+  // who did it, for the entry's history (src/history.ts): the first name is enough within a household
+  const did = (what: Did) => [happens(what, (current.name ?? '').trim().split(/\s+/)[0] ?? '')];
+  const change = (item: Item, patch: Partial<Item>, log?: ReturnType<typeof did>) =>
+    push({ kind: 'patch', listId: item.shoppingListId, itemId: item.id, patch: { ...patch, updatedAt: now() }, log });
 
   return {
     /** Check an entry off, or put it back on the list exactly as it was. */
-    setChecked: (item: Item, checked: boolean) => change(item, { checked }),
-    change,
+    setChecked: (item: Item, checked: boolean) => change(item, { checked }, did(checked ? 'check' : 'back')),
+    change: (item: Item, patch: Partial<Item>) => change(item, patch),
     /**
      * Add an entry: a food from the catalog, or free text when `food` is missing. Both take a quantity, a unit and a note.
      * Free text may start with the category and icon remembered for its name (`known`). Returns the new entry's id.
@@ -229,7 +232,7 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
         id: crypto.randomUUID(), shoppingListId: toValue(listId), checked: false, position: 0,
         quantity: entry.quantity, unitId: unit?.id ?? null, unit: unit ?? null,
         foodId: food?.id ?? null, food: food ?? null, labelId: known?.label?.id ?? null, label: food?.label ?? known?.label ?? null,
-        note: food ? entry.note : joinText(entry.name, entry.note), display: '', extras: known?.icon ? { duook_icon: known.icon } : {},
+        note: food ? entry.note : joinText(entry.name, entry.note), display: '', extras: logged(known?.icon ? { duook_icon: known.icon } : {}, did('add')),
         recipeReferences: [], createdAt: now(), updatedAt: now(),
       } as unknown as Item;
       settle();
@@ -248,12 +251,12 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
     },
     /**
      * Moves an entry to another list. Mealie has no such step, so the entry is added there as it is and removed here;
-     * its link to a recipe stays behind.
+     * its link to a recipe stays behind, its history goes along.
      */
     move(item: Item, to: string) {
       settle();
       const id = crypto.randomUUID();
-      push({ kind: 'add', listId: to, itemId: id, item: { ...item, id, shoppingListId: to, recipeReferences: [], createdAt: now(), updatedAt: now() } as Item });
+      push({ kind: 'add', listId: to, itemId: id, item: { ...item, id, shoppingListId: to, extras: logged(item.extras, did('add')), recipeReferences: [], createdAt: now(), updatedAt: now() } as Item });
       push({ kind: 'remove', listId: item.shoppingListId, itemId: item.id });
     },
   };

@@ -12,6 +12,7 @@ import AppHeader from '../components/AppHeader.vue';
 import InstallCard from '../components/InstallCard.vue';
 import ItemRow from '../components/ItemRow.vue';
 import DuookMark from '../components/DuookMark.vue';
+import HistorySheet from '../components/HistorySheet.vue';
 import ItemSheet from '../components/ItemSheet.vue';
 import PullRefresh from '../components/PullRefresh.vue';
 import ItemTile from '../components/ItemTile.vue';
@@ -105,7 +106,7 @@ async function tap(event: MouseEvent) {
 }
 
 // The menu behind the three dots: what concerns only this list.
-const menu = ref(false);
+const menu = ref(false), history = ref(false);
 function clearDone() {
   remove(list.value?.listItems.filter(i => i.checked) ?? []);
   menu.value = false;
@@ -142,9 +143,11 @@ async function toggleView() {
   <Transition name="pop">
     <div v-if="menu" class="pop" role="menu">
       <button class="line" role="menuitem" data-press :disabled="!done.length" @click="clearDone"><span>{{ t('clearDone') }}</span></button>
+      <button class="line" role="menuitem" data-press @click="menu = false; history = true"><span>{{ t('history') }}</span></button>
       <RouterLink class="line" role="menuitem" data-press :to="{ name: 'listEdit', params: { id } }"><span>{{ t('editList') }}</span></RouterLink>
     </div>
   </Transition>
+  <HistorySheet v-if="history && list" :list="list" :format="format" @close="history = false" />
 
   <PullRefresh />
   <main v-if="list" ref="box" class="page docked" @click="tap" v-on="press.on">
@@ -225,6 +228,7 @@ async function toggleView() {
 /* its lines follow one after the other */
 .pop-enter-active .line { animation: line .3s cubic-bezier(.2, .9, .25, 1) both; }
 .pop-enter-active .line:nth-child(2) { animation-delay: .06s; }
+.pop-enter-active .line:nth-child(3) { animation-delay: .12s; }
 @keyframes line { from { opacity: 0; transform: translateY(-8px); } }
 /* the dots lie down while the menu is open */
 .dots :deep(svg) { transition: transform .36s cubic-bezier(.3, 1.4, .5, 1); }

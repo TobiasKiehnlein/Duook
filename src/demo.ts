@@ -52,7 +52,12 @@ function invent(german: boolean) {
   const entry = (listId: string, [what, quantity = 0, unit = null, note = '', checked = false]: any[], index: number): Row => ({
     id: `${listId}-${index}`, shoppingListId: listId, checked, position: index, quantity, unitId: unit,
     foodId: typeof what === 'string' ? `food-${what}` : null, labelId: typeof what === 'string' ? null : what.label ?? null,
-    note: say(typeof what === 'string' ? note : what.text), display: '', extras: {}, recipeReferences: [],
+    note: say(typeof what === 'string' ? note : what.text), display: '', recipeReferences: [],
+    // the two of the household took turns over the last days (the format is that of src/history.ts)
+    extras: { duook_log: JSON.stringify([
+      [Math.floor(Date.now() / 1000) - (index * 5 + 3) * 3600, index % 3 ? 'Alex' : 'Sam', 'add'],
+      ...(checked ? [[Math.floor(Date.now() / 1000) - (index + 1) * 1800, index % 2 ? 'Alex' : 'Sam', 'check']] : []),
+    ]) },
     createdAt: STAMP, updatedAt: new Date(Date.parse(STAMP) - index * 60000).toISOString(),
   });
   const list = (id: string, name: string, entries: any[][]): Row => ({

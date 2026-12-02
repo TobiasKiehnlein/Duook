@@ -25,6 +25,8 @@ The pictures show an invented household, not anybody's real shopping.
 
 **Change details in place.** A long press (or a right click) opens a sheet for quantity, unit, note, category and icon, and for moving the entry to another list. Drag it down to close it. Deleting an entry, or emptying “Recently used”, offers “Undo” for a few seconds; Mealie only hears of the deletion after that.
 
+**See who did what.** The menu of a list has a history of the last seven days: who put something on the list, who checked it off or put it back, and when. Duook keeps it with the entry itself in Mealie, so everyone in the household sees the same. It only knows what was done in Duook, and an entry that is deleted takes its history along.
+
 **Lists to your liking.** A long press on a list, or “Edit list” in its menu, opens a page for its name, its icon and colour, whether it is the main list, its place on the overview and the order of its categories, so a list can follow the way through its shop. Name, icon, colour and category order are kept in Mealie and apply to everyone. “New list” on the overview makes a list in Mealie, and the page of a list ends with deleting it, which asks first: the list goes with everything on it, for everyone.
 
 **Works without a connection.** The lists are kept on the device. Changes made offline wait in a queue and are sent when Mealie is reachable again, each applied on top of what Mealie has by then.
