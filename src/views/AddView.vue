@@ -11,7 +11,7 @@ import { decimal, language, t } from '../i18n';
 import { lookup, normalize } from '../icons/names';
 import { recall, suggest } from '../known-texts';
 import { badge, catalog, foodFace, namesOf, searchFoods, splitText, type Face, type Item } from '../list-model';
-import { parseEntry } from '../parse-entry';
+import { parseEntry, type ParsedEntry } from '../parse-entry';
 import AppHeader from '../components/AppHeader.vue';
 import ItemSheet from '../components/ItemSheet.vue';
 import ItemTile from '../components/ItemTile.vue';
@@ -24,13 +24,17 @@ const foods = useFoods(), units = useUnits(), labels = useLabels();
 
 const text = ref('');
 const input = ref<HTMLInputElement>();
-const parsed = computed(() => parseEntry(text.value, units.data.value ?? []));
+// what was typed, in every way it can be read (mostly one, see src/parse-entry.ts); the name is the same in all
+const readings = computed(() => parseEntry(text.value, units.data.value ?? []));
+const parsed = computed(() => readings.value[0]!);
 
 const openItems = computed(() => list.value?.listItems.filter(i => !i.checked) ?? []);
-const openOf = (face: Tile) =>
+const openOf = (face: Pick<Tile, 'food' | 'name'>) =>
   face.food ? openItems.value.find(i => i.foodId === face.food!.id) : openItems.value.find(i => !i.foodId && normalize(splitText(i.note ?? '').name) === normalize(face.name));
 
-interface Tile extends Face { food?: Food; fresh?: boolean }
+interface Tile extends Face { food?: Food; fresh?: boolean; reading?: ParsedEntry }
+/** a suggestion before it is told what a tap on it adds */
+type Bare = Omit<Tile, 'qty' | 'note'>;
 
 /** What this device remembers for a text entry of this name: the category, if Mealie still has it, and the icon. */
 function remembered(name: string) {
@@ -48,24 +52,27 @@ const results = computed<Tile[]>(() => {
   const matches = searchFoods(foods.data.value ?? [], name);
   const exact = matches.find(f => namesOf(f).some(n => normalize(n) === normalize(name)));
   const guess = lookup(name), known = exact ? undefined : remembered(name);
-  // every tile previews what a tap on it adds: the typed quantity and note go with whichever one is picked
-  const unit = units.data.value?.find(u => u.id === parsed.value.unitId) ?? null;
-  const qty = badge({ quantity: parsed.value.quantity, unit } as unknown as Item, decimal.value);
-  const note = parsed.value.note;
-  const typed: Tile = exact ? { ...foodFace(exact), qty, note } : {
+  const typed: Bare = exact ? foodFace(exact) : {
     id: 'new', name, icon: [known?.icon ?? guess?.icon].find(icon => icon !== 'letter'), letter: name.charAt(0).toUpperCase(),
     hue: known?.label ? hueOfLabel(known.label) : guess ? CATEGORIES[guess.category].hue : null,
-    qty, note, fresh: true,
+    fresh: true,
   };
   // things that are not foods but were on a list before, with the category and icon they had
-  const texts = suggest(name).filter(s => !matches.some(f => namesOf(f).some(n => normalize(n) === normalize(s.name)))).map<Tile>(s => {
+  const texts = suggest(name).filter(s => !matches.some(f => namesOf(f).some(n => normalize(n) === normalize(s.name)))).map<Bare>(s => {
     const was = remembered(s.name), guessed = lookup(s.name);
     return {
       id: `text:${s.name}`, name: s.name, icon: [was?.icon ?? guessed?.icon].find(icon => icon !== 'letter'), letter: s.name.charAt(0).toUpperCase(),
-      hue: was?.label ? hueOfLabel(was.label) : guessed ? CATEGORIES[guessed.category].hue : null, qty, note,
+      hue: was?.label ? hueOfLabel(was.label) : guessed ? CATEGORIES[guessed.category].hue : null,
     };
   });
-  return [typed, ...texts, ...matches.filter(f => f !== exact).map(f => ({ ...foodFace(f), qty, note }))];
+  // Every tile previews what a tap on it adds: the typed quantity and note go with whichever one is picked. Where
+  // the text reads two ways, each suggestion is there once per reading, side by side; what is on the list already
+  // is there once.
+  return [typed, ...texts, ...matches.filter(f => f !== exact).map<Bare>(foodFace)].flatMap<Tile>(face =>
+    (openOf(face) ? readings.value.slice(0, 1) : readings.value).map((reading, i) => ({
+      ...face, id: i ? `${face.id}~${i}` : face.id, reading, note: reading.note,
+      qty: badge({ quantity: reading.quantity, unit: units.data.value?.find(u => u.id === reading.unitId) ?? null } as unknown as Item, decimal.value),
+    })));
 });
 
 const groups = computed(() => catalog(foods.data.value ?? [], language.value));
@@ -74,7 +81,7 @@ const tiles = computed<Tile[]>(() => (props.category ? group.value?.foods ?? [] 
 
 /** Puts a tile on the list with what was typed for it, and says which entry that became. */
 function add(face: Tile) {
-  const entry = props.category ? { name: face.name, quantity: 0, unitId: null, note: '' } : { ...parsed.value, name: face.fresh ? parsed.value.name : face.name };
+  const entry = props.category ? { name: face.name, quantity: 0, unitId: null, note: '' } : { ...(face.reading ?? parsed.value), name: face.fresh ? parsed.value.name : face.name };
   return writes.add(entry, face.food, units.data.value?.find(u => u.id === entry.unitId), face.food ? undefined : remembered(entry.name));
 }
 
