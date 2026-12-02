@@ -47,10 +47,28 @@ function load(): Account[] {
 
 /** All accounts of this device, the first one signed in first. There is always at least one, which may be signed out. */
 export const accounts = reactive<Account[]>(load());
+
+// The introduction (TourGuide.vue) needs lists with entries on them to show, which a new household does not have.
+// So it runs in an invented one (src/demo.ts), and like another account that comes into use by a reload: the page
+// is loaded once more as the tour's, with an account made up for it that is in no list, and loaded back when the
+// round is through. The mark for that lives as long as the tab; leaving the tour's page in any way takes it away.
+const TOUR = 'duook.tour', tab = typeof sessionStorage === 'undefined' ? null : sessionStorage;
+/** This page is the introduction's: an invented household is shown, nobody's own. */
+export const tour = tab?.getItem(TOUR) != null;
+/** Marks the next load of the page as the introduction's, or takes the mark away. Load a page afterwards. */
+export const setTour = (on: boolean) => (on ? tab?.setItem(TOUR, '1') : tab?.removeItem(TOUR));
+if (tour) {
+  addEventListener('pagehide', () => setTour(false));
+  // brought back by "forward" as it was left: there is no round to go on with
+  addEventListener('pageshow', event => { if (event.persisted) location.replace('/'); });
+}
+
 /** The account in use. */
-export const current: Account = accounts.find(a => a.id === (store.getItem(NOW) ?? '')) ?? accounts[0]!;
+export const current: Account = tour ? { id: 'tour', token: '', tokenId: 0, server: '' } : accounts.find(a => a.id === (store.getItem(NOW) ?? '')) ?? accounts[0]!;
 
 export const save = () => store.setItem(LIST, JSON.stringify(accounts));
+// what the last introduction kept of its household is of no use to anyone
+if (!tour) for (const key of PER_ACCOUNT) store.removeItem(`${key}.tour`);
 
 /** The name under which the account in use keeps `key`. */
 export const scoped = (key: string, id = current.id) => (id ? `${key}.${id}` : key);

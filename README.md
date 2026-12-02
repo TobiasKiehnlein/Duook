@@ -39,7 +39,7 @@ The pictures show an invented household, not anybody's real shopping.
 
 ### A minute to find your way
 
-Some of this does not show by itself: what a long press opens, what can be typed along with a name. So the first time it runs, Duook offers a short introduction. It walks through your own lists, dims the page except for the thing it is about and says a sentence or two next to it. Nothing can be touched meanwhile, so nothing on a list changes. It can be seen again from the settings at any time.
+Some of this does not show by itself: what a long press opens, what can be typed along with a name. So the first time it runs, Duook offers a short introduction. It walks through an invented household, so there are lists with entries to show even on a Mealie that has none yet; your own lists are not touched. Each stop dims the page except for the thing it is about and says a sentence or two next to it. At its end you are back where you were. It can be seen again from the settings at any time.
 
 ### Make it yours
 

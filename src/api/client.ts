@@ -1,6 +1,7 @@
 import createClient from 'openapi-fetch';
 import type { paths } from './schema';
-import { native } from '../native';
+import { tour } from '../accounts';
+import { demo, native } from '../native';
 import { session } from '../session';
 
 /**
@@ -16,20 +17,21 @@ const direct: typeof fetch = async (input, init) => {
   return new Response([204, 205, 304].includes(response.status) ? null : response.body, { status: response.status, statusText: response.statusText, headers });
 };
 
-/** The public demo has no Mealie at all: its requests are answered in the browser, from an invented household
- *  that is made up in the language the app speaks at that moment. */
+/** The public demo has no Mealie at all, and the introduction does not touch the one there is: their requests are
+ *  answered in the browser, from an invented household that is made up in the language the app speaks at that moment.
+ *  The demo keeps what a visitor changes; the introduction starts from the household as invented every time. */
 const invented: typeof fetch = async input => {
-  // loaded here, not at the top: the texts module reads the settings, which a test of this file has none of
-  const [{ answer }, { language }] = await Promise.all([import('../demo'), import('../i18n')]);
+  const { answer } = await import('../demo'); // loaded only where it is needed
   const request = input as Request;
-  const body = answer(new URL(request.url).pathname, request.method, request.method === 'GET' ? undefined : await request.json().catch(() => undefined), language.value === 'de');
+  // the page's language is the app's (src/i18n.ts keeps it there)
+  const body = answer(new URL(request.url).pathname, request.method, request.method === 'GET' ? undefined : await request.json().catch(() => undefined), document.documentElement.lang === 'de', !tour);
   return new Response(JSON.stringify(body ?? { detail: 'Not found' }), { status: body ? 200 : 404, headers: { 'Content-Type': 'application/json' } });
 };
 
 function connect() {
   // In the browser, same origin: the container (or the dev server) forwards /api to Mealie.
   // The app has no such server and talks to the Mealie entered at setup.
-  const client = createClient<paths>({ baseUrl: native ? session.server : '/', fetch: import.meta.env.MODE === 'demo' ? invented : native ? direct : undefined });
+  const client = createClient<paths>({ baseUrl: native && !demo ? session.server : '/', fetch: demo ? invented : native ? direct : undefined });
   client.use({
   onRequest({ request }) {
     if (session.token && !request.headers.has('Authorization')) request.headers.set('Authorization', `Bearer ${session.token}`);

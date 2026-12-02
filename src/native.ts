@@ -1,11 +1,15 @@
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import { tour } from './accounts';
 
 /** Running as the Android app (Capacitor) rather than in a browser. */
 export const native = Capacitor.isNativePlatform();
 
-/** Built as the public demo (`--mode demo`): nobody signs in, and an invented household stands in for Mealie (src/demo.ts). */
-export const demo = import.meta.env.MODE === 'demo';
+/**
+ * Nobody is signed in, and an invented household stands in for Mealie (src/demo.ts): in the public demo (built with
+ * `--mode demo`), and everywhere while the introduction runs (see `tour` in src/accounts.ts).
+ */
+export const demo = import.meta.env.MODE === 'demo' || tour;
 
 /** Where the identity provider sends the app back to; registered for the app in AndroidManifest.xml. */
 export const APP_LOGIN = 'duook://login';

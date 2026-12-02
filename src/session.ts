@@ -12,7 +12,7 @@ const devToken = import.meta.env.DEV && !current.id ? (import.meta.env.VITE_DEV_
  */
 export const session = reactive({
   /** Ready to show lists: a token, and in the app also the Mealie to use it with. */
-  get ready(): boolean { return !!this.token && (!native || !!this.server); },
+  get ready(): boolean { return !!this.token && (demo || !native || !!this.server); },
   token: demo ? 'demo' : current.token || devToken,
   /** Mealie's id of that token, where Duook had it made at sign-in (src/auth.ts). A pasted token has none: it is not Duook's to delete. */
   tokenId: current.tokenId,

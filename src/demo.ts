@@ -80,10 +80,10 @@ function invent(german: boolean) {
 const KEPT = 'duook.demo', store = typeof localStorage === 'undefined' ? null : localStorage;
 let home: ReturnType<typeof invent> | undefined;
 /** The household: the one kept on this device in the language it was made in, otherwise a new one in the app's language. */
-function household(german: boolean) {
+function household(german: boolean, keep: boolean) {
   if (home) return home;
   let kept: { german: boolean; lists: Row[]; foods: Record<string, Row> } | null = null;
-  try { kept = JSON.parse(store?.getItem(KEPT) ?? 'null'); } catch { /* start over */ }
+  try { kept = JSON.parse((keep && store?.getItem(KEPT)) || 'null'); } catch { /* start over */ }
   home = invent(kept?.german ?? german);
   if (kept?.lists && kept.foods) Object.assign(home, { lists: kept.lists, foods: kept.foods });
   return home;
@@ -95,9 +95,10 @@ const page = (items: Row[]) => ({ page: 1, per_page: -1, total: items.length, to
  * What Mealie would answer on this path: the body of a 200, or nothing for a 404. A write changes the household.
  * `german` decides the language of a household made by this call; one that exists keeps its own.
  * Unlike Mealie it never merges a new entry into an existing one.
+ * Without `keep` the household is neither read from the device nor kept on it: it is the invented one, and gone with the page.
  */
-export function answer(path: string, method = 'GET', body?: Row, german = false): unknown {
-  const { labels, units, foods, lists, self } = household(german), all = home!;
+export function answer(path: string, method = 'GET', body?: Row, german = false, keep = true): unknown {
+  const { labels, units, foods, lists, self } = household(german, keep), all = home!;
   // entries and foods are kept with the ids of what they refer to; Mealie answers with the things themselves
   const food = (f?: Row | null) => f && { ...f, label: labels[f.labelId] ?? null };
   const item = (i: Row) => ({ ...i, food: food(foods[i.foodId]) ?? null, unit: units[i.unitId] ?? null, label: labels[i.labelId] ?? null });
@@ -130,7 +131,7 @@ export function answer(path: string, method = 'GET', body?: Row, german = false)
       result = whole(made);
     } else if (kind === 'lists' && list && method === 'DELETE') { lists.splice(lists.indexOf(list), 1); result = whole(list); }
     else if (kind === 'lists' && list) { list.name = body?.name ?? list.name; list.extras = body?.extras ?? {}; list.updatedAt = now; result = whole(list); }
-    if (result) store?.setItem(KEPT, JSON.stringify({ german: all.german, lists, foods }));
+    if (result && keep) store?.setItem(KEPT, JSON.stringify({ german: all.german, lists, foods }));
     return result;
   }
   if (kind === 'lists') return id ? list && whole(list) : page(lists.map(({ listItems: _, ...summary }) => summary));

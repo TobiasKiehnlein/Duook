@@ -5,7 +5,7 @@ import TourGuide from './components/TourGuide.vue';
 import UndoToast from './components/UndoToast.vue';
 import UpdatePrompt from './components/UpdatePrompt.vue';
 import { watchEffect } from 'vue';
-import { accounts, current, save } from './accounts';
+import { accounts, current, save, tour } from './accounts';
 import { useLists, useSelf, useSync } from './api/lists';
 import { colorOf } from './list-icons';
 import { pageAccent } from './theme';
@@ -22,7 +22,7 @@ if (session.token) {
   const self = useSelf();
   watchEffect(() => {
     const me = self.data.value, name = me?.fullName || me?.username;
-    if (!name || (current.name === name && current.household === me?.household)) return;
+    if (!name || tour || (current.name === name && current.household === me?.household)) return;
     Object.assign(accounts.find(a => a.id === current.id)!, { name, household: me?.household || undefined });
     save();
   });
@@ -35,5 +35,5 @@ if (session.token) {
   <RouterView />
   <UndoToast />
   <TourGuide v-if="session.token" />
-  <UpdatePrompt v-if="updatable" />
+  <UpdatePrompt v-if="updatable && !tour" />
 </template>

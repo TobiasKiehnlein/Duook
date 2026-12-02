@@ -1,24 +1,28 @@
 <script lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { setTour, tour } from '../accounts';
 
-/** The introduction is running. Setting it starts the round (the settings do); the guide in App.vue does the rest. */
-export const touring = ref(false);
+/** Starts the introduction: the page is loaded once more, as the tour's, and the round begins there. */
+export function startTour() {
+  setTour(true);
+  location.assign('/');
+}
 </script>
 
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router';
-import { useLists } from '../api/lists';
 import { t } from '../i18n';
-import { inOrder } from '../list-model';
-import { mainList, settings } from '../settings';
+import { settings } from '../settings';
 import BottomSheet from './BottomSheet.vue';
 import DuookMark from './DuookMark.vue';
 
-// The introduction: a round through the app's own pages, with the household's own lists, that points at what does
-// not show by itself (what a long press opens, what can be typed along with a name). Each stop dims the page except
-// for the thing it is about and says a sentence or two next to it. Nothing on the page can be touched meanwhile, so
-// nothing on a list changes. The device is asked once, a moment after its first start, whether it wants the round;
-// later it is to be had from the settings.
+// The introduction: a round through the app's own pages that points at what does not show by itself (what a long
+// press opens, what can be typed along with a name). Each stop dims the page except for the thing it is about and
+// says a sentence or two next to it. Nothing on the page can be touched meanwhile.
+// It needs lists with entries on them, so it runs in an invented household, not the device's own: the page is
+// loaded once more as the tour's (`tour` in src/accounts.ts) and the round starts by itself; at its end the browser
+// goes back to the page it was called from. The device is asked once, a moment after its first start, whether it
+// wants the round; later it is to be had from the settings.
 interface Stop {
   key: 'Lists' | 'Settings' | 'Check' | 'Details' | 'View' | 'Pull' | 'Type' | 'Browse' | 'End';
   /** the page it is on; the round goes there by itself */
@@ -42,24 +46,19 @@ const STOPS: Stop[] = [
 ];
 
 const route = useRoute(), router = useRouter();
-const lists = useLists();
-/** the list the round walks through: the main one, otherwise the first on the overview */
-const listId = computed(() => {
-  const shown = inOrder(lists.data.value ?? [], settings.listOrder).filter(l => !settings.hiddenLists.includes(l.id));
-  return (shown.find(l => l.id === mainList()) ?? shown[0])?.id ?? '';
-});
+/** the list the round walks through: the invented household's weekly shop (src/demo.ts) */
+const LIST = 'weekly';
 const coarse = matchMedia('(pointer: coarse)').matches;
-// a household without a list sees the overview only
-const stops = computed(() => STOPS.filter(s => (!s.on || s.on === 'lists' || listId.value) && (!s.touch || coarse)));
+const stops = STOPS.filter(s => !s.touch || coarse);
 
-const at = ref(0);
-const stop = computed(() => stops.value[at.value] ?? stops.value[0]!);
-const last = computed(() => at.value === stops.value.length - 1);
+const touring = ref(false), at = ref(0);
+const stop = computed(() => stops[at.value] ?? stops[0]!);
+const last = computed(() => at.value === stops.length - 1);
 
 // --- where the light falls and where the words stand
 const PAD = 6, GAP = 14, EDGE = 18;
 const hole = ref<{ x: number; y: number; w: number; h: number; r: number } | null>(null);
-const card = ref<HTMLElement>(), go = ref<HTMLElement>(), place = ref({ x: 0, y: 0 });
+const card = ref<HTMLElement>(), place = ref({ x: 0, y: 0 });
 let moving = false;
 function measure() {
   if (!touring.value || moving) return;
@@ -85,30 +84,30 @@ function measure() {
 }
 
 // --- the round
-let pushed = 0, timer = 0;
+let timer = 0, began = 0;
 async function show(i: number) {
-  const next = stops.value[i];
+  const next = stops[i];
   if (!next) return end();
   if (next.on && route.name !== next.on) {
     moving = true;
-    try {
-      if (next.on !== 'lists') { await router.push({ name: next.on, params: { id: listId.value } }); pushed++; }
-      // the round begins on the overview: one step back if that is where it lies, as the back arrow would
-      else if (history.state?.back === '/') { router.back(); await new Promise<void>(done => { const off = router.afterEach(() => { off(); done(); }); }); }
-      else await router.replace({ name: 'lists' });
-    } finally { moving = false; }
+    try { await (next.on === 'lists' ? router.replace({ name: 'lists' }) : router.push({ name: next.on, params: { id: LIST } })); } finally { moving = false; }
   }
   at.value = i;
   await nextTick();
   measure();
-  go.value?.focus({ preventScroll: true });
+  card.value?.focus({ preventScroll: true });
 }
-/** Ends the round where it stands. */
-const end = () => { touring.value = false; };
-/** The round is through: back to the overview it began on. */
-function finish() {
-  end();
-  if (pushed) router.go(-pushed);
+/**
+ * Ends the round, at its last stop or before: out of the invented household, back to the page the round was called
+ * from. That is the entry of the history before the tour's own pages, so everything is as it was left.
+ */
+let leaving = false;
+function end() {
+  if (leaving) return;
+  leaving = true; // the round stays on screen until the page goes: nothing of the invented household is to be touched meanwhile
+  setTour(false);
+  history.go(began - 1 - (history.state?.position ?? began));
+  setTimeout(() => location.replace('/'), 1500); // should the browser not have gone anywhere
 }
 
 // Leaving the page some other way (the system's back) ends the round; so do Escape and Android's back button.
@@ -122,20 +121,27 @@ watch(touring, on => {
   for (const [name, fn] of [['resize', measure], ['scroll', measure], ['duook:back', onBack]] as const) (on ? addEventListener : removeEventListener)(name, fn);
   (on ? addEventListener : removeEventListener)('keydown', onKey, true);
   if (!on) return;
-  pushed = 0; at.value = 0; hole.value = null;
   // what the light is on may still move: a page sliding in, a list that has just been fetched
   timer = window.setInterval(measure, 250);
   show(0);
 }, { flush: 'sync' }); // at once, so the page is given back even when the guide itself is being taken away
-onBeforeUnmount(() => { left(); end(); });
+onBeforeUnmount(() => { left(); touring.value = false; });
 
 // --- the question, once per device, a moment after the app has shown itself
 const settled = ref(false), sheet = ref<{ close(): Promise<void> }>();
-onMounted(() => setTimeout(() => { settled.value = true; }, 900));
-const asking = computed(() => settled.value && !settings.tourOffered && !touring.value && !!route.name && route.name !== 'login');
+onMounted(async () => {
+  setTimeout(() => { settled.value = true; }, 900);
+  if (!tour) return;
+  // the page was loaded for the round: it begins as soon as the first page is there
+  await router.isReady();
+  began = history.state?.position ?? 0;
+  touring.value = true;
+});
+const asking = computed(() => settled.value && !tour && !settings.tourOffered && !!route.name && route.name !== 'login');
 async function accept() {
   await sheet.value?.close();
-  touring.value = true;
+  await nextTick(); // the answer is kept before the page goes
+  startTour();
 }
 </script>
 
@@ -155,7 +161,7 @@ async function accept() {
       <div class="hole" :style="hole ? { transform: `translate(${hole.x}px, ${hole.y}px)`, width: `${hole.w}px`, height: `${hole.h}px`, borderRadius: `${hole.r}px` } : undefined">
         <i v-if="hole" :key="at" />
       </div>
-      <section ref="card" class="words" role="dialog" aria-modal="true" aria-labelledby="tour-title" :style="{ transform: `translate(${place.x}px, ${place.y}px)` }">
+      <section ref="card" class="words" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tour-title" :style="{ transform: `translate(${place.x}px, ${place.y}px)` }">
         <!-- the round is through: the app's mark draws itself and gets its tick, as when a list is finished -->
         <DuookMark v-if="last" class="cheer" intro done burst />
         <h2 id="tour-title">{{ t(`tour${stop.key}`) }}</h2>
@@ -164,7 +170,7 @@ async function accept() {
           <DuookMark v-if="!last" />
           <span>{{ last ? '' : `${at + 1} / ${stops.length}` }}</span>
           <button v-if="!last" class="skip" data-press @click="end">{{ t('tourSkip') }}</button>
-          <button ref="go" class="go" data-press @click="last ? finish() : show(at + 1)">{{ t(last ? 'done' : 'next') }}</button>
+          <button class="go" data-press @click="last ? end() : show(at + 1)">{{ t(last ? 'done' : 'next') }}</button>
         </div>
       </section>
     </div>
@@ -196,6 +202,7 @@ async function accept() {
   -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
   transition: transform .45s cubic-bezier(.2, .9, .25, 1);
 }
+.words:focus { outline: none; }
 .words h2 { font-size: 1.125rem; font-weight: 600; }
 .cheer { --mark: 34px; display: block; margin: 10px 0 16px; }
 .words p { font-size: .9375rem; color: var(--ink2); margin-top: 4px; text-wrap: pretty; }

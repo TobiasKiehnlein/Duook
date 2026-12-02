@@ -7,6 +7,7 @@ import { colorOf, iconOf } from '../list-icons';
 import { inOrder, mainFirst } from '../list-model';
 import { useLongPress } from '../long-press';
 import { mainList, settings } from '../settings';
+import { tour } from '../accounts';
 import { demo } from '../native';
 import { t } from '../i18n';
 import AppHeader from '../components/AppHeader.vue';
@@ -93,7 +94,7 @@ function startOver() {
     <button v-else-if="lists.isSuccess.value" class="ghost add" data-press @click="startNaming"><UiIcon name="plus" />{{ t('newList') }}</button>
     <p v-if="failed" class="note bad" role="alert">{{ t('listNotCreated') }}</p>
 
-    <section v-if="demo" class="card about">
+    <section v-if="demo && !tour" class="card about">
       <strong>{{ t('demoTitle') }}</strong>
       <p>{{ t('demoText') }}</p>
       <div>

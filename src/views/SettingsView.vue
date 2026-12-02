@@ -18,7 +18,7 @@ import AppHeader from '../components/AppHeader.vue';
 import BottomSheet from '../components/BottomSheet.vue';
 import ChoiceList, { type Choice } from '../components/ChoiceList.vue';
 import ColorSheet from '../components/ColorSheet.vue';
-import { touring } from '../components/TourGuide.vue';
+import { startTour } from '../components/TourGuide.vue';
 import DuookMark from '../components/DuookMark.vue';
 import ListOrder from '../components/ListOrder.vue';
 import UiIcon from '../components/UiIcon.vue';
@@ -31,14 +31,18 @@ watchEffect(() => { if (lists.data.value && settings.primaryList && !lists.data.
 const client = useQueryClient();
 
 // --- the settings with one of several to choose: a line says which it is, a tap opens the choice on a sheet
-const TITLES = { appearance: 'appearance', listColors: 'listColors', bigCards: 'bigCards', primaryList: 'mainList', language: 'language' } as const;
+// A setting is either on or off (a switch) or one of several (a line that says which, and this sheet): no third kind.
+const TITLES = { appearance: 'appearance', tiles: 'tilesStandOut', view: 'entriesAs', listColors: 'listColors', bigCards: 'bigCards', primaryList: 'mainList', language: 'language', decimal: 'decimalSign' } as const;
 type Chosen = keyof typeof TITLES;
 const choices = computed<Record<Chosen, Choice[]>>(() => ({
   appearance: [{ value: 'system', label: t('likeDevice') }, { value: 'light', label: t('light') }, { value: 'dark', label: t('dark') }],
+  tiles: [{ value: 'glass', label: t('subtle') }, { value: 'raised', label: t('medium') }, { value: 'solid', label: t('strong') }],
+  view: [{ value: 'grid', label: t('tiles') }, { value: 'rows', label: t('rows') }],
   listColors: [{ value: 'icon', label: t('colorsIcon') }, { value: 'card', label: t('colorsCard') }, { value: 'page', label: t('colorsPage') }],
   bigCards: [{ value: 'all', label: t('bigAll') }, { value: 'main', label: t('bigMain') }, { value: 'none', label: t('bigNone') }],
   primaryList: [{ value: '', label: t('lastUsed') }, ...ordered.value.filter(l => !settings.hiddenLists.includes(l.id)).map(l => ({ value: l.id, label: l.name ?? '', icon: iconOf(l), color: colorOf(l) }))],
   language: [{ value: 'system', label: t('likeDevice') }, { value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }],
+  decimal: [{ value: 'auto', label: t('likeLanguage') }, { value: ',', label: '1,5' }, { value: '.', label: '1.5' }],
 }));
 const said = (key: Chosen) => choices.value[key].find(o => o.value === settings[key])?.label;
 const choosing = ref<Chosen | null>(null), sheet = ref<{ close(): Promise<void> }>();
@@ -110,7 +114,7 @@ async function signOut() {
       <button v-if="!demo" class="line danger" data-press @click="signOut"><span>{{ t('signOut') }}</span></button>
     </div>
 
-    <!-- how things look -->
+    <!-- colours and surfaces -->
     <h2 class="cat">{{ t('sectionLook') }}</h2>
     <div class="card">
       <p class="swl">{{ t('accent') }}</p>
@@ -118,19 +122,17 @@ async function signOut() {
         <button v-for="[name, color] in PRESETS" :key="color" class="sw" data-press :style="{ background: color }" :aria-label="name" :aria-pressed="settings.accent.toLowerCase() === color.toLowerCase()" @click="settings.accent = color" />
         <button class="sw own" data-press :aria-label="t('ownColor')" :aria-pressed="ownAccent" :style="{ '--own': settings.accent }" @click="mixing = true"><UiIcon name="plus" /></button>
       </div>
-      <button class="line" data-press @click="choosing = 'appearance'"><span>{{ t('appearance') }}</span><em class="val">{{ said('appearance') }}</em><UiIcon name="chevron" /></button>
-      <div class="line stack">
-        <span>{{ t('tilesStandOut') }}</span>
-        <div class="seg words" role="group">
-          <button v-for="[value, label] in [['glass', t('subtle')], ['raised', t('medium')], ['solid', t('strong')]] as const" :key="value" data-press :class="{ is: settings.tiles === value }" :aria-pressed="settings.tiles === value" @click="settings.tiles = value">{{ label }}</button>
-        </div>
-      </div>
-      <div class="line">
-        <span>{{ t('entriesAs') }}</span>
-        <div class="seg words" role="group">
-          <button v-for="[value, label] in [['grid', t('tiles')], ['rows', t('rows')]] as const" :key="value" data-press :class="{ is: settings.view === value }" :aria-pressed="settings.view === value" @click="settings.view = value">{{ label }}</button>
-        </div>
-      </div>
+      <button v-for="key in (['appearance', 'tiles'] as const)" :key="key" class="line" data-press @click="choosing = key"><span>{{ t(TITLES[key]) }}</span><em class="val">{{ said(key) }}</em><UiIcon name="chevron" /></button>
+      <label class="line">
+        <span>{{ t('backgroundShapes') }}</span>
+        <input v-model="settings.backgroundShapes" type="checkbox" class="tgl" role="switch" />
+      </label>
+    </div>
+
+    <!-- what is on a list -->
+    <h2 class="cat">{{ t('sectionEntries') }}</h2>
+    <div class="card">
+      <button class="line" data-press @click="choosing = 'view'"><span>{{ t('entriesAs') }}</span><em class="val">{{ said('view') }}</em><UiIcon name="chevron" /></button>
       <label class="line">
         <span>{{ t('categoryHeadings') }}</span>
         <input v-model="settings.categoryHeadings" type="checkbox" class="tgl" role="switch" />
@@ -139,18 +141,21 @@ async function signOut() {
         <span>{{ t('iconFields') }}</span>
         <input v-model="settings.iconFields" type="checkbox" class="tgl" role="switch" />
       </label>
-      <label class="line">
-        <span>{{ t('backgroundShapes') }}</span>
-        <input v-model="settings.backgroundShapes" type="checkbox" class="tgl" role="switch" />
-      </label>
-      <button class="line" data-press @click="choosing = 'listColors'"><span>{{ t('listColors') }}</span><em class="val">{{ said('listColors') }}</em><UiIcon name="chevron" /></button>
-      <button class="line" data-press @click="choosing = 'bigCards'"><span>{{ t('bigCards') }}</span><em class="val">{{ said('bigCards') }}</em><UiIcon name="chevron" /></button>
+    </div>
+
+    <!-- the lists and their overview -->
+    <h2 class="cat">{{ t('lists') }}</h2>
+    <div class="card">
+      <button v-for="key in (['primaryList', 'bigCards', 'listColors'] as const)" :key="key" class="line" data-press @click="choosing = key"><span>{{ t(TITLES[key]) }}</span><em class="val">{{ said(key) }}</em><UiIcon name="chevron" /></button>
+      <template v-if="ordered.length > 1">
+        <p class="swl ruled">{{ t('listOrder') }}</p>
+        <ListOrder :lists="ordered" :hidden="settings.hiddenLists" @order="settings.listOrder = $event" @hide="toggleHidden" />
+      </template>
     </div>
 
     <!-- how the app behaves -->
     <h2 class="cat">{{ t('sectionBehaviour') }}</h2>
     <div class="card">
-      <button class="line" data-press @click="choosing = 'primaryList'"><span>{{ t('mainList') }}</span><em class="val">{{ said('primaryList') }}</em><UiIcon name="chevron" /></button>
       <label class="line">
         <span>{{ t('openLast') }}</span>
         <input v-model="settings.openLastList" type="checkbox" class="tgl" role="switch" />
@@ -163,18 +168,17 @@ async function signOut() {
         <span>{{ t('keepAwake') }}</span>
         <input v-model="settings.keepAwake" type="checkbox" class="tgl" role="switch" />
       </label>
-      <template v-if="ordered.length > 1">
-        <p class="swl ruled">{{ t('listOrder') }}</p>
-        <ListOrder :lists="ordered" :hidden="settings.hiddenLists" @order="settings.listOrder = $event" @hide="toggleHidden" />
-      </template>
-      <button class="line" data-press @click="choosing = 'language'"><span>{{ t('language') }}</span><em class="val">{{ said('language') }}</em><UiIcon name="chevron" /></button>
-      <div class="line">
-        <span>{{ t('decimalSign') }}</span>
-        <div class="seg" role="group">
-          <button v-for="[value, label] in [['auto', t('auto')], [',', '1,5'], ['.', '1.5']] as const" :key="value" data-press :class="{ is: settings.decimal === value }" :aria-pressed="settings.decimal === value" @click="settings.decimal = value">{{ label }}</button>
-        </div>
-      </div>
-      <button class="line" data-press @click="touring = true"><span>{{ t('tourAgain') }}</span><UiIcon name="chevron" /></button>
+    </div>
+
+    <h2 class="cat">{{ t('sectionLanguage') }}</h2>
+    <div class="card">
+      <button v-for="key in (['language', 'decimal'] as const)" :key="key" class="line" data-press @click="choosing = key"><span>{{ t(TITLES[key]) }}</span><em class="val">{{ said(key) }}</em><UiIcon name="chevron" /></button>
+    </div>
+
+    <!-- the app itself -->
+    <h2 class="cat">{{ t('sectionApp') }}</h2>
+    <div class="card">
+      <button class="line" data-press @click="startTour"><span>{{ t('tourAgain') }}</span><UiIcon name="chevron" /></button>
       <button v-if="install.ready" class="line" data-press @click="install.prompt()"><span>{{ t('installApp') }}</span><UiIcon name="chevron" /></button>
       <template v-if="updatable">
         <label class="line">
@@ -224,14 +228,6 @@ const version = __APP_VERSION__;
 .swl.ruled { border-top: 1px solid var(--hair); }
 .cat { margin-top: 26px; }
 .cat:first-child { margin-top: 10px; }
-.seg.words { font-family: var(--font); font-weight: 500; }
-.seg.words button { min-width: 0; padding: 0 12px; }
 .line > span { min-width: 0; }
-/* a setting with three worded choices: the label on its own line, the choices across the full width */
-.line.stack { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 0; }
-.line.stack .seg button { flex: 1; }
-.seg { display: flex; padding: 4px; border-radius: var(--r-c); background: var(--field); font-family: var(--num); font-size: .9375rem; font-weight: 600; }
-.seg button { min-width: 52px; min-height: 36px; padding: 0 10px; border-radius: 12px; color: var(--ink2); }
-.seg button.is { background: var(--solid); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 14, 50, .18); }
 .foot { text-align: center; font-size: .8125rem; color: var(--ink2); padding-top: 8px; }
 </style>
