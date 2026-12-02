@@ -17,7 +17,7 @@
     "test": "vitest run",
     "gen:api": "openapi-typescript ${MEALIE_URL:-http://localhost:9000}/openapi.json -o src/api/schema.d.ts",
     "icons": "node scripts/build-icons.mjs",
-    "screenshots": "node scripts/screenshots.mjs",
+    "screenshots": "node scripts/build-icons.mjs && node scripts/screenshots.mjs",
     "app-icons": "node scripts/build-app-icons.mjs",
     "predev": "node scripts/build-icons.mjs",
     "prebuild": "node scripts/build-icons.mjs",
