@@ -1,5 +1,6 @@
-# When a version tag is pushed: builds the container image and publishes it to the GitHub Container Registry,
-# builds the signed Android app and attaches it to a GitHub release of that tag, and publishes the demo and the website.
+# When a version tag is pushed: takes the app's pictures anew, builds the container image and publishes it to the
+# GitHub Container Registry, builds the signed Android app and attaches it to a GitHub release of that tag, and
+# publishes the demo and the website.
 name: release
 on:
   push:
@@ -8,10 +9,49 @@ permissions:
   contents: read
   packages: write
 jobs:
+  # The pictures of the app in public/screenshots (README, website, Chrome's install dialog) are taken from this
+  # very version, so they cannot fall behind it. Everything published below uses them. The script leaves a picture
+  # that shows the same as before untouched; only if one really changed are they committed to main, which is what
+  # the README shows. If this job fails, the rest goes on with the pictures in the repository.
+  screenshots:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: pnpm screenshots
+        env:
+          CHROME: google-chrome
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: public/screenshots
+      - name: Commit the pictures that changed
+        run: |
+          git add public/screenshots
+          git diff --cached --quiet && exit 0
+          # onto main as it is now; the tag itself stays where it was put
+          git fetch --depth=1 origin main
+          git checkout --detach FETCH_HEAD
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Screenshots as of $GITHUB_REF_NAME"
+          git push origin HEAD:main
+
   image:
+    needs: screenshots
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: screenshots
+          path: public/screenshots
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -73,6 +113,8 @@ jobs:
   # The public demo (static files on Cloudflare Workers; name and address are in wrangler.toml). Needs two repository
   # secrets: CLOUDFLARE_API_TOKEN (a token that may edit Workers) and CLOUDFLARE_ACCOUNT_ID.
   demo:
+    needs: screenshots
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -86,12 +128,19 @@ jobs:
         with:
           node-version: 24
       - run: corepack enable && pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: screenshots
+          path: public/screenshots
       - run: pnpm build:demo
       - run: pnpm dlx wrangler@4 deploy
 
   # The website at duook.org (static files on Cloudflare Workers, see site/wrangler.toml), with the same two secrets
   # as the demo. The token has to cover the zone of that address as well.
   site:
+    needs: screenshots
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -105,5 +154,10 @@ jobs:
         with:
           node-version: 24
       - run: corepack enable && pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: screenshots
+          path: public/screenshots
       - run: pnpm build:site
       - run: pnpm dlx wrangler@4 deploy -c site/wrangler.toml

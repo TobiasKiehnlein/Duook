@@ -19,7 +19,7 @@ The pictures show an invented household, not anybody's real shopping.
 
 **Check off with one tap.** Open entries are grouped by Mealie's categories, in the order you set for the list in Mealie, and coloured by them. A tap checks an entry off; it moves to "Recently used", where another tap puts it back with its quantity and note. That section folds away when you only want to see what is left to buy.
 
-**Add without leaving the keyboard.** Type a name and pick from the matches, or press Enter to take what you typed. A comma adds the details: `Milk, 2 l` or `Tomatoes, 500 g ripe`. Quantities may be written as `1.5`, `1,5`, `1/2` or `1 1/2`, and units are recognised by name, plural, abbreviation or alias as Mealie knows them. A long press on a match adds it and opens its details in one go. Without typing, the add page is a catalogue of Mealie's foods by category.
+**Add without leaving the keyboard.** Type a name and pick from the matches, or press Enter to take what you typed. A comma adds the details: `Milk, 2 l` or `Tomatoes, 500 g ripe`. Where a number is followed by something that is no unit of your Mealie, as in `Tomato paste, 3x concentrated`, the matches show both readings, with the number as the quantity and as part of the note, and you pick. Quantities may be written as `1.5`, `1,5`, `1/2` or `1 1/2`, and units are recognised by name, plural, abbreviation or alias as Mealie knows them. A long press on a match adds it and opens its details in one go. Without typing, the add page is a catalogue of Mealie's foods by category.
 
 **Foods and free text side by side.** A name Mealie knows as a food is added as that food, with its category and icon. Anything else, such as a ready meal or wrapping paper, is added as plain text and still takes a quantity, a unit and a note. Duook never adds to Mealie's list of foods. The category and icon you give such a text entry are remembered by its name on the device, so the next entry of that name has them again, also after the first one was deleted, and the name is offered while you type it; each device picks this up from the entries it sees, whoever set them.
 
@@ -158,7 +158,7 @@ Other scripts:
 
 - `pnpm gen:api` regenerates the API types from a Mealie's OpenAPI description.
 - `pnpm icons` builds the icon sprite; it also runs before `dev`, `build` and `test`. Your own icons go into `src/icons/custom/`.
-- `pnpm screenshots` retakes the pictures above from the running dev server. It answers the app's requests from `src/demo.ts`, so it needs no Mealie.
+- `pnpm screenshots` retakes the pictures above. It serves the app itself and answers its requests from `src/demo.ts`, so it needs no Mealie; a picture that shows the same as before is left untouched. There is rarely a reason to run it by hand: every version tag takes the pictures anew for the image, the demo and the website, and commits to `main` those that changed.
 - `pnpm app-icons` redraws the app icon in all its sizes.
 
 To work on the Android app with the dev server's live reload, forward the port to the phone and sync with its address: `adb reverse tcp:5173 tcp:5173`, then `CAP_DEV_SERVER=http://localhost:5173 pnpm exec cap sync android` and build as above. Sync again without the variable before building an app that stands on its own.
