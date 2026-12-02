@@ -5,9 +5,13 @@ import { updateFood, useLabels, useLists, useListWrites, useSelf, useUnits, type
 import { decimal, language, t } from '../i18n';
 import keys from '../icons/keys.json';
 import { learn } from '../known-texts';
-import { formatNumber, joinText, toEntry, type Item, type List } from '../list-model';
+import { hueOfLabel } from '../categories';
+import { iconOf, colorOf } from '../list-icons';
+import { formatNumber, inOrder, joinText, toEntry, type Item, type List } from '../list-model';
+import { settings } from '../settings';
 import ItemIcon from '../icons/ItemIcon.vue';
 import BottomSheet from './BottomSheet.vue';
+import ChoiceList, { type Choice } from './ChoiceList.vue';
 import UiIcon from './UiIcon.vue';
 
 // The sheet behind a long press: quantity, unit, note, category, icon, delete. Every change applies at once.
@@ -32,8 +36,8 @@ function typed(event: Event) {
   const value = Number((event.target as HTMLInputElement).value.trim().replace(',', '.'));
   if (Number.isFinite(value)) setQuantity(value);
 }
-function setUnit(event: Event) {
-  const unit = units.data.value?.find(u => u.id === (event.target as HTMLSelectElement).value) ?? null;
+function setUnit(id: string) {
+  const unit = units.data.value?.find(u => u.id === id) ?? null;
   writes.change(props.item, { unitId: unit?.id ?? null, unit });
 }
 
@@ -73,8 +77,11 @@ async function changeFood(patch: { labelId?: string | null; icon?: string | null
 const editable = computed(() => !props.item.food || canOrganize.value);
 const labelId = computed(() => props.item.label?.id ?? props.item.food?.label?.id ?? '');
 
-// --- icon picker
-const picking = ref(false);
+// --- what is being chosen in place of the sheet's own content: the icon, or one of the unit, the category and the list
+const picking = ref<'' | 'icon' | 'unit' | 'category' | 'list'>('');
+// the sheet keeps its height while something is chosen, so a short choice does not make it jump down and up again
+const own = ref<HTMLElement>(), held = ref(0);
+function pick(what: typeof picking.value) { held.value = own.value?.offsetHeight ?? 0; picking.value = what; }
 const search = ref('');
 const shownIcons = computed(() => {
   const q = search.value.trim().toLowerCase().replace(/\s+/g, '-');
@@ -82,7 +89,7 @@ const shownIcons = computed(() => {
 });
 function pickIcon(icon: string | null) {
   changeFood({ icon });
-  picking.value = false;
+  picking.value = '';
 }
 
 const recipe = computed(() => {
@@ -102,17 +109,28 @@ async function remove() {
 
 // --- the list the entry is on: choosing another one moves it there
 const lists = useLists();
-async function move(event: Event) {
-  const item = props.item, to = (event.target as HTMLSelectElement).value;
-  if (to === props.list.id) return;
+async function move(to: string) {
+  const item = props.item;
+  if (to === props.list.id) { picking.value = ''; return; }
   await close();
   writes.move(item, to);
+}
+
+const choices = computed<Record<'unit' | 'category' | 'list', { title: string; value: string; options: Choice[] }>>(() => ({
+  unit: { title: t('unit'), value: props.item.unitId ?? '', options: [{ value: '', label: t('noUnit') }, ...(units.data.value ?? []).map(u => ({ value: u.id, label: u.name }))] },
+  category: { title: t('category'), value: labelId.value, options: [{ value: '', label: t('noCategory') }, ...(labels.data.value ?? []).map(l => ({ value: l.id, label: l.name, hue: hueOfLabel(l) }))] },
+  list: { title: t('moveToList'), value: props.list.id, options: inOrder(lists.data.value ?? [], settings.listOrder).map(l => ({ value: l.id, label: l.name ?? '', icon: iconOf(l), color: colorOf(l) })) },
+}));
+function choose(value: string) {
+  if (picking.value === 'list') return move(value);
+  if (picking.value === 'unit') setUnit(value); else changeFood({ labelId: value || null });
+  picking.value = '';
 }
 </script>
 
 <template>
   <BottomSheet ref="sheet" :label="entry.name" :style="{ '--h': entry.hue ?? 0 }" :class="{ plain: entry.hue === null }" @close="emit('close')">
-    <template v-if="!picking">
+    <div v-if="!picking" ref="own">
       <div class="who" data-grab>
         <div class="ico"><ItemIcon :icon="entry.icon" :letter="entry.letter" /></div>
         <strong v-if="item.food">{{ entry.name }}</strong>
@@ -127,43 +145,39 @@ async function move(event: Event) {
           <input :value="quantity ? formatNumber(quantity, decimal) : ''" inputmode="decimal" placeholder="–" :aria-label="t('quantity')" @change="typed" />
           <button data-press :aria-label="t('more')" @click="setQuantity(quantity + step)"><UiIcon name="plus" :weight="2.4" /></button>
         </div>
-        <label class="fld select">
-          <select :value="item.unitId ?? ''" @change="setUnit">
-            <option value="">{{ t('noUnit') }}</option>
-            <option v-for="u in units.data.value" :key="u.id" :value="u.id">{{ u.name }}</option>
-          </select>
+        <button class="fld select" data-press :aria-label="t('unit')" @click="pick('unit')">
+          <span>{{ item.unit?.name ?? t('noUnit') }}</span>
           <UiIcon name="down" />
-        </label>
+        </button>
       </div>
 
       <p class="lab">{{ t('note') }}</p>
       <input class="fld text" :value="noteOf()" :aria-label="t('note')" enterkeyhint="done" @change="setNote" />
 
-      <label v-if="editable" class="line">
-        <span>{{ t('category') }}</span>
-        <select :value="labelId" @change="changeFood({ labelId: ($event.target as HTMLSelectElement).value || null })">
-          <option value="">{{ t('noCategory') }}</option>
-          <option v-for="l in labels.data.value" :key="l.id" :value="l.id">{{ l.name }}</option>
-        </select>
-        <UiIcon name="chevron" />
-      </label>
-      <button v-if="editable" class="line" data-press @click="picking = true"><span>{{ t('icon') }}</span><UiIcon name="chevron" /></button>
-      <label v-if="(lists.data.value?.length ?? 0) > 1" class="line">
-        <span>{{ t('moveToList') }}</span>
-        <select :value="list.id" @change="move">
-          <option v-for="l in lists.data.value" :key="l.id" :value="l.id">{{ l.name }}</option>
-        </select>
-        <UiIcon name="chevron" />
-      </label>
+      <button v-if="editable" class="line" data-press @click="pick('category')">
+        <span>{{ t('category') }}</span><em class="val">{{ item.label?.name ?? item.food?.label?.name ?? t('noCategory') }}</em><UiIcon name="chevron" />
+      </button>
+      <button v-if="editable" class="line" data-press @click="pick('icon')"><span>{{ t('icon') }}</span><UiIcon name="chevron" /></button>
+      <button v-if="(lists.data.value?.length ?? 0) > 1" class="line" data-press @click="pick('list')">
+        <span>{{ t('moveToList') }}</span><em class="val">{{ list.name }}</em><UiIcon name="chevron" />
+      </button>
       <button class="line danger" data-press @click="remove"><span>{{ t('removeFromList') }}</span></button>
       <!-- what kind of entry this is: it decides whose category and icon the lines above change -->
       <p class="from">{{ t(item.food ? 'kindFood' : 'kindText') }}</p>
       <p v-if="recipe" class="from also">{{ t('fromRecipe', recipe.name) }}<template v-if="recipe.scale !== 1">, {{ t('times', formatNumber(recipe.scale, decimal)) }}</template></p>
-    </template>
+    </div>
 
-    <template v-else>
+    <div v-else-if="picking !== 'icon'" :style="{ minHeight: `${held}px` }">
       <div class="who" data-grab>
-        <button class="ib" data-press :aria-label="t('back')" @click="picking = false"><UiIcon name="back" /></button>
+        <button class="ib" data-press :aria-label="t('back')" @click="picking = ''"><UiIcon name="back" /></button>
+        <strong>{{ choices[picking].title }}</strong>
+      </div>
+      <ChoiceList :options="choices[picking].options" :value="choices[picking].value" :chips="picking === 'unit'" @pick="choose" />
+    </div>
+
+    <div v-else :style="{ minHeight: `${held}px` }">
+      <div class="who" data-grab>
+        <button class="ib" data-press :aria-label="t('back')" @click="picking = ''"><UiIcon name="back" /></button>
         <strong>{{ t('iconFor', entry.name) }}</strong>
       </div>
       <input v-model="search" class="fld text" :placeholder="t('searchIcon')" :aria-label="t('searchIcon')" autocapitalize="off" />
@@ -176,7 +190,7 @@ async function move(event: Event) {
           <svg aria-hidden="true"><use :href="`/icons.svg#${k}`" /></svg>
         </button>
       </div>
-    </template>
+    </div>
   </BottomSheet>
 </template>
 
@@ -200,12 +214,11 @@ async function move(event: Event) {
 .stepper button { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-c); }
 .stepper svg { width: 20px; height: 20px; }
 .stepper input { width: 4.2em; text-align: center; border: 0; border-bottom: 2px solid var(--ink3); border-radius: 0; background: none; outline: none; font-family: var(--num); font-size: 1.25rem; font-weight: 600; padding: 6px 0; }
-.select { position: relative; padding: 0 14px 0 18px; gap: 8px; font-family: var(--num); }
-.select select, .line select { appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none; font: inherit; color: inherit; max-width: 9.5em; text-overflow: ellipsis; }
-.select svg { width: 16px; height: 16px; color: var(--ink3); pointer-events: none; }
+.select { padding: 0 14px 0 18px; gap: 8px; font-family: var(--num); }
+.select span { max-width: 9.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.select svg { flex: none; width: 16px; height: 16px; color: var(--ink3); }
 .text { width: 100%; padding: 0 18px; margin-bottom: 6px; outline: none; }
 .line { width: 100%; text-align: left; font: inherit; color: inherit; }
-.line select { text-align: right; color: var(--ink2); font-size: .9375rem; direction: rtl; }
 .danger { color: var(--danger); font-weight: 500; }
 .from { font-size: .8125rem; color: var(--ink2); padding: 12px 2px 4px; }
 .from.also { padding-top: 0; }

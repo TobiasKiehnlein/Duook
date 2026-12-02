@@ -12,6 +12,7 @@ import { goUp } from '../router';
 import { settings, toggleHidden } from '../settings';
 import AppHeader from '../components/AppHeader.vue';
 import BottomSheet from '../components/BottomSheet.vue';
+import ColorSheet from '../components/ColorSheet.vue';
 import ListIcon from '../components/ListIcon.vue';
 import ListOrder from '../components/ListOrder.vue';
 import UiIcon from '../components/UiIcon.vue';
@@ -46,6 +47,15 @@ const colorFailed = ref(false);
 async function paint(to: string | null) {
   colorFailed.value = false;
   if ((to ?? undefined)?.toLowerCase() !== color.value?.toLowerCase()) await changeList(client, props.id, { color: to }).catch(() => { colorFailed.value = true; });
+}
+// A colour of its own is mixed on a sheet. The icon above shows it meanwhile; Mealie gets it once, when the sheet is
+// put away, and only if it was touched.
+const mixing = ref(false), mixed = ref('');
+const own = computed(() => !!color.value && !PRESETS.some(([, preset]) => preset.toLowerCase() === color.value!.toLowerCase()));
+function mix() { mixed.value = color.value ?? settings.accent; mixing.value = true; }
+function mixDone() {
+  mixing.value = false;
+  if (mixed.value.toLowerCase() !== (color.value ?? settings.accent).toLowerCase()) paint(mixed.value);
 }
 
 // --- main list and place on the overview, both kept on this device. A list chosen as the main one leads and cannot
@@ -102,7 +112,7 @@ async function removeList() {
     <div class="card top">
      <div class="who">
       <RouterLink class="choose" data-press :to="{ name: 'listIcon', params: { id } }" :aria-label="t('iconFor', name)">
-        <ListIcon v-if="icon" :icon="icon" :color="color" />
+        <ListIcon v-if="icon" :icon="icon" :color="mixing ? mixed : color" />
         <i v-else class="none"><UiIcon name="plus" /></i>
       </RouterLink>
       <input class="name" :value="name" :aria-label="t('name')" enterkeyhint="done" autocapitalize="sentences" @change="rename" @keydown.enter="($event.target as HTMLInputElement).blur()" />
@@ -111,10 +121,7 @@ async function removeList() {
       <div class="sws">
         <button class="sw unset" data-press :aria-label="t('noListColor')" :aria-pressed="!color" @click="paint(null)" />
         <button v-for="[label, preset] in PRESETS" :key="preset" class="sw" data-press :style="{ background: preset }" :aria-label="label" :aria-pressed="color?.toLowerCase() === preset.toLowerCase()" @click="paint(preset)" />
-        <label class="sw own" data-press :aria-label="t('ownColor')" :style="color && !PRESETS.some(([, preset]) => preset.toLowerCase() === color!.toLowerCase()) ? { background: color, color: '#fff', outline: '2.5px solid var(--ink)', outlineOffset: '3px' } : undefined">
-          <UiIcon name="plus" />
-          <input type="color" :value="color ?? settings.accent" @change="paint(($event.target as HTMLInputElement).value)" />
-        </label>
+        <button class="sw own" data-press :aria-label="t('ownColor')" :aria-pressed="own" :style="{ '--own': color }" @click="mix"><UiIcon name="plus" /></button>
       </div>
     </div>
     <p v-if="nameFailed" class="note bad" role="alert">{{ t('nameNotSaved') }}</p>
@@ -150,6 +157,7 @@ async function removeList() {
     <button class="ghost delete" data-press @click="asking = true; deleteFailed = false">{{ t('deleteList') }}</button>
   </main>
 
+  <ColorSheet v-if="mixing" v-model="mixed" :title="t('ownColor')" @close="mixDone" />
   <BottomSheet v-if="asking" ref="sheet" :label="t('deleteList')" @close="asking = false">
     <h2 class="ask">{{ t('deleteListAsk', name) }}</h2>
     <p class="what">{{ t('deleteListText') }}</p>

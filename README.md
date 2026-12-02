@@ -37,11 +37,15 @@ The pictures show an invented household, not anybody's real shopping.
   <img src="public/screenshots/look.jpg" width="24%" alt="The settings for accent colour and appearance">
 </p>
 
+### A minute to find your way
+
+Some of this does not show by itself: what a long press opens, what can be typed along with a name. So the first time it runs, Duook offers a short introduction. It walks through your own lists, dims the page except for the thing it is about and says a sentence or two next to it. Nothing can be touched meanwhile, so nothing on a list changes. It can be seen again from the settings at any time.
+
 ### Make it yours
 
 Everything here is a setting on the device, not in Mealie, so two people sharing a list can each have it their way.
 
-- **Accent colour, light or dark.** Six accents or any colour of your own. Backgrounds, surfaces and text all take their hue from the accent.
+- **Accent colour, light or dark.** Six accents or any colour of your own, mixed on three tracks for hue, strength and lightness. Backgrounds, surfaces and text all take their hue from the accent.
 - **Tiles or rows,** switched from the header of a list or in the settings.
 - **How much tiles stand out:** the translucent glass of the original design, denser, or fully opaque.
 - **With or without the shapes in the background,** the ring and the disc, for those they distract.

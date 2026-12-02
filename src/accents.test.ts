@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { BASE, baseColor, manifestFor } from './accents';
+import { BASE, baseColor, fromOklch, manifestFor, maxChroma, toOklch } from './accents';
 import css from './styles/tokens.css?raw';
 
 test('base colour matches what the browser computes from tokens.css', () => {
@@ -20,4 +20,12 @@ test('the manifest follows the chosen appearance', () => {
   expect(manifestFor('system', '#2F6FE4')).toBe('/manifest.webmanifest');
   expect(manifestFor('dark', '#2F6FE4')).toBe('/manifest-dark-2f6fe4.webmanifest');
   expect(manifestFor('light', '#123456')).toBe('/manifest-light.webmanifest'); // an own colour has no file of its own
+});
+
+test('a colour survives the way to OKLCH and back, and one too strong for the screen is toned down', () => {
+  for (const hex of ['#e58325', '#6a4cf0', '#0a7c7e', '#46506a', '#ffffff', '#000000']) expect(fromOklch(...toOklch(hex))).toBe(hex);
+  const [light, , hue] = toOklch('#2f6fe4');
+  expect(maxChroma(light, hue)).toBeGreaterThan(toOklch('#2f6fe4')[1] - .002);
+  expect(toOklch(fromOklch(light, .4, hue))[1]).toBeLessThan(.3); // no screen shows a chroma of .4 here
+  expect(Math.abs(toOklch(fromOklch(light, .4, hue))[2] - hue)).toBeLessThan(2); // and the hue stays
 });

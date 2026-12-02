@@ -12,6 +12,7 @@ import { recall, suggest } from '../known-texts';
 import { badge, catalog, foodFace, namesOf, searchFoods, splitText, type Face, type Item } from '../list-model';
 import { parseEntry } from '../parse-entry';
 import AppHeader from '../components/AppHeader.vue';
+import { touring } from '../components/TourGuide.vue';
 import ItemSheet from '../components/ItemSheet.vue';
 import ItemTile from '../components/ItemTile.vue';
 import UiIcon from '../components/UiIcon.vue';
@@ -122,7 +123,7 @@ const lift = () => document.documentElement.style.setProperty('--kb', `${Math.ma
 // The arrow in the header, and Escape on a keyboard: one step up. An open sheet takes Escape for itself.
 const up = () => goUp({ name: props.category ? 'add' : 'list', params: { id: props.id } });
 const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !detail.value) up(); };
-onMounted(() => { viewport?.addEventListener('resize', lift); viewport?.addEventListener('scroll', lift); addEventListener('keydown', onKey); if (!props.category) input.value?.focus(); });
+onMounted(() => { viewport?.addEventListener('resize', lift); viewport?.addEventListener('scroll', lift); addEventListener('keydown', onKey); if (!props.category && !touring.value) input.value?.focus(); }); // the introduction passes through without calling the keyboard
 onBeforeUnmount(() => { viewport?.removeEventListener('resize', lift); viewport?.removeEventListener('scroll', lift); removeEventListener('keydown', onKey); document.documentElement.style.removeProperty('--kb'); });
 </script>
 

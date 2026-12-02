@@ -64,7 +64,11 @@ onBeforeUnmount(() => { removeEventListener('keydown', onKey); removeEventListen
 // root's overflow, touch-action on the veil) left Chrome unable to scroll the page once the sheet was gone. The
 // gestures that would move the page are just not let through: all of them on the veil, and on the sheet those it
 // cannot use itself. A sheet long enough to scroll keeps them and ends its scrolling at its own edge (CSS).
-const still = (event: Event) => { if (event.cancelable && sheet.value && sheet.value.scrollHeight <= sheet.value.clientHeight) event.preventDefault(); };
+// A slider inside keeps its gesture as well: stopped here, it would not follow the finger.
+const still = (event: Event) => {
+  if ((event.target as Element).closest?.('input[type="range"]')) return;
+  if (event.cancelable && sheet.value && sheet.value.scrollHeight <= sheet.value.clientHeight) event.preventDefault();
+};
 
 /** Closes the sheet with its animation; resolves when it is gone. */
 defineExpose({ close });

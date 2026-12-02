@@ -4,16 +4,21 @@ import { useQueryClient } from '@tanstack/vue-query';
 import { PRESETS } from '../accents';
 import { accounts, addAccount, current, removeAccount, use } from '../accounts';
 import { canStayAwake } from '../awake';
-import { computed, reactive, watchEffect } from 'vue';
+import { computed, reactive, ref, watchEffect } from 'vue';
 import { forgetLocalData, useLists, useSelf } from '../api/lists';
 import { signOut as leave } from '../auth';
 import { t } from '../i18n';
 import { install } from '../install';
 import { demo, native } from '../native';
+import { colorOf, iconOf } from '../list-icons';
 import { inOrder } from '../list-model';
 import { settings, toggleHidden } from '../settings';
 import { install as installUpdate, latestRelease, newer, updatable } from '../update';
 import AppHeader from '../components/AppHeader.vue';
+import BottomSheet from '../components/BottomSheet.vue';
+import ChoiceList, { type Choice } from '../components/ChoiceList.vue';
+import ColorSheet from '../components/ColorSheet.vue';
+import { touring } from '../components/TourGuide.vue';
 import DuookMark from '../components/DuookMark.vue';
 import ListOrder from '../components/ListOrder.vue';
 import UiIcon from '../components/UiIcon.vue';
@@ -24,6 +29,25 @@ const ordered = computed(() => inOrder(lists.data.value ?? [], settings.listOrde
 // a main list that no longer exists in Mealie is forgotten
 watchEffect(() => { if (lists.data.value && settings.primaryList && !lists.data.value.some(l => l.id === settings.primaryList)) settings.primaryList = ''; });
 const client = useQueryClient();
+
+// --- the settings with one of several to choose: a line says which it is, a tap opens the choice on a sheet
+const TITLES = { appearance: 'appearance', listColors: 'listColors', bigCards: 'bigCards', primaryList: 'mainList', language: 'language' } as const;
+type Chosen = keyof typeof TITLES;
+const choices = computed<Record<Chosen, Choice[]>>(() => ({
+  appearance: [{ value: 'system', label: t('likeDevice') }, { value: 'light', label: t('light') }, { value: 'dark', label: t('dark') }],
+  listColors: [{ value: 'icon', label: t('colorsIcon') }, { value: 'card', label: t('colorsCard') }, { value: 'page', label: t('colorsPage') }],
+  bigCards: [{ value: 'all', label: t('bigAll') }, { value: 'main', label: t('bigMain') }, { value: 'none', label: t('bigNone') }],
+  primaryList: [{ value: '', label: t('lastUsed') }, ...ordered.value.filter(l => !settings.hiddenLists.includes(l.id)).map(l => ({ value: l.id, label: l.name ?? '', icon: iconOf(l), color: colorOf(l) }))],
+  language: [{ value: 'system', label: t('likeDevice') }, { value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }],
+}));
+const said = (key: Chosen) => choices.value[key].find(o => o.value === settings[key])?.label;
+const choosing = ref<Chosen | null>(null), sheet = ref<{ close(): Promise<void> }>();
+function choose(value: string) {
+  Object.assign(settings, { [choosing.value!]: value });
+  sheet.value?.close();
+}
+const ownAccent = computed(() => !PRESETS.some(([, color]) => color.toLowerCase() === settings.accent.toLowerCase()));
+const mixing = ref(false);
 
 
 // The Android app updates itself from the releases on GitHub: one tap looks, a second one installs what was found.
@@ -92,20 +116,9 @@ async function signOut() {
       <p class="swl">{{ t('accent') }}</p>
       <div class="sws">
         <button v-for="[name, color] in PRESETS" :key="color" class="sw" data-press :style="{ background: color }" :aria-label="name" :aria-pressed="settings.accent.toLowerCase() === color.toLowerCase()" @click="settings.accent = color" />
-        <label class="sw own" data-press :aria-label="t('ownColor')">
-          <UiIcon name="plus" />
-          <input type="color" :value="settings.accent" @input="settings.accent = ($event.target as HTMLInputElement).value" />
-        </label>
+        <button class="sw own" data-press :aria-label="t('ownColor')" :aria-pressed="ownAccent" :style="{ '--own': settings.accent }" @click="mixing = true"><UiIcon name="plus" /></button>
       </div>
-      <label class="line">
-        <span>{{ t('appearance') }}</span>
-        <select v-model="settings.appearance">
-          <option value="system">{{ t('likeDevice') }}</option>
-          <option value="light">{{ t('light') }}</option>
-          <option value="dark">{{ t('dark') }}</option>
-        </select>
-        <UiIcon name="chevron" />
-      </label>
+      <button class="line" data-press @click="choosing = 'appearance'"><span>{{ t('appearance') }}</span><em class="val">{{ said('appearance') }}</em><UiIcon name="chevron" /></button>
       <div class="line stack">
         <span>{{ t('tilesStandOut') }}</span>
         <div class="seg words" role="group">
@@ -130,37 +143,14 @@ async function signOut() {
         <span>{{ t('backgroundShapes') }}</span>
         <input v-model="settings.backgroundShapes" type="checkbox" class="tgl" role="switch" />
       </label>
-      <label class="line">
-        <span>{{ t('listColors') }}</span>
-        <select v-model="settings.listColors">
-          <option value="icon">{{ t('colorsIcon') }}</option>
-          <option value="card">{{ t('colorsCard') }}</option>
-          <option value="page">{{ t('colorsPage') }}</option>
-        </select>
-        <UiIcon name="chevron" />
-      </label>
-      <label class="line">
-        <span>{{ t('bigCards') }}</span>
-        <select v-model="settings.bigCards">
-          <option value="all">{{ t('bigAll') }}</option>
-          <option value="main">{{ t('bigMain') }}</option>
-          <option value="none">{{ t('bigNone') }}</option>
-        </select>
-        <UiIcon name="chevron" />
-      </label>
+      <button class="line" data-press @click="choosing = 'listColors'"><span>{{ t('listColors') }}</span><em class="val">{{ said('listColors') }}</em><UiIcon name="chevron" /></button>
+      <button class="line" data-press @click="choosing = 'bigCards'"><span>{{ t('bigCards') }}</span><em class="val">{{ said('bigCards') }}</em><UiIcon name="chevron" /></button>
     </div>
 
     <!-- how the app behaves -->
     <h2 class="cat">{{ t('sectionBehaviour') }}</h2>
     <div class="card">
-      <label class="line">
-        <span>{{ t('mainList') }}</span>
-        <select v-model="settings.primaryList">
-          <option value="">{{ t('lastUsed') }}</option>
-          <option v-for="l in ordered.filter(l => !settings.hiddenLists.includes(l.id))" :key="l.id" :value="l.id">{{ l.name }}</option>
-        </select>
-        <UiIcon name="chevron" />
-      </label>
+      <button class="line" data-press @click="choosing = 'primaryList'"><span>{{ t('mainList') }}</span><em class="val">{{ said('primaryList') }}</em><UiIcon name="chevron" /></button>
       <label class="line">
         <span>{{ t('openLast') }}</span>
         <input v-model="settings.openLastList" type="checkbox" class="tgl" role="switch" />
@@ -177,21 +167,14 @@ async function signOut() {
         <p class="swl ruled">{{ t('listOrder') }}</p>
         <ListOrder :lists="ordered" :hidden="settings.hiddenLists" @order="settings.listOrder = $event" @hide="toggleHidden" />
       </template>
-      <label class="line">
-        <span>{{ t('language') }}</span>
-        <select v-model="settings.language">
-          <option value="system">{{ t('likeDevice') }}</option>
-          <option value="de">Deutsch</option>
-          <option value="en">English</option>
-        </select>
-        <UiIcon name="chevron" />
-      </label>
+      <button class="line" data-press @click="choosing = 'language'"><span>{{ t('language') }}</span><em class="val">{{ said('language') }}</em><UiIcon name="chevron" /></button>
       <div class="line">
         <span>{{ t('decimalSign') }}</span>
         <div class="seg" role="group">
           <button v-for="[value, label] in [['auto', t('auto')], [',', '1,5'], ['.', '1.5']] as const" :key="value" data-press :class="{ is: settings.decimal === value }" :aria-pressed="settings.decimal === value" @click="settings.decimal = value">{{ label }}</button>
         </div>
       </div>
+      <button class="line" data-press @click="touring = true"><span>{{ t('tourAgain') }}</span><UiIcon name="chevron" /></button>
       <button v-if="install.ready" class="line" data-press @click="install.prompt()"><span>{{ t('installApp') }}</span><UiIcon name="chevron" /></button>
       <template v-if="updatable">
         <label class="line">
@@ -205,6 +188,12 @@ async function signOut() {
     <p v-if="install.byHand" class="foot">{{ t('installApp') }}: {{ t('installIos') }}</p>
     <p class="foot">Duook {{ version }}</p>
   </main>
+
+  <BottomSheet v-if="choosing" ref="sheet" :label="t(TITLES[choosing])" @close="choosing = null">
+    <h2 class="ask" data-grab>{{ t(TITLES[choosing]) }}</h2>
+    <ChoiceList :options="choices[choosing]" :value="settings[choosing]" @pick="choose" />
+  </BottomSheet>
+  <ColorSheet v-if="mixing" v-model="settings.accent" :title="t('accent')" @close="mixing = false" />
 </template>
 
 <script lang="ts">
@@ -225,7 +214,7 @@ const version = __APP_VERSION__;
 .now path { fill: none; stroke: var(--on-accent); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .me span { font-size: .8125rem; color: var(--ink2); }
 .line { width: 100%; text-align: left; font: inherit; color: inherit; }
-.line select { appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none; font: inherit; font-size: .9375rem; color: var(--ink2); text-align: right; direction: rtl; }
+.ask { font-size: 1.25rem; font-weight: 600; padding: 4px 2px 10px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .danger { color: var(--danger); font-weight: 500; }
 .go { color: var(--accent-ink); font-weight: 500; }
 .dl { --mark: 16px; }

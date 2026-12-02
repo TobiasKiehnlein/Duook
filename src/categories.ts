@@ -1,3 +1,4 @@
+import { toOklch } from './accents';
 import type { Category } from './icons/names';
 
 /** The categories the app knows by itself: a hue, a name in both languages, and the Mealie label names they correspond to. */
@@ -26,17 +27,8 @@ for (const [key, c] of Object.entries(CATEGORIES)) for (const name of c.labels) 
 export function hueOfHex(hex: string): number | null {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex);
   if (!m) return null;
-  const [r, g, b] = [0, 2, 4].map(i => {
-    const v = parseInt(m[1]!.slice(i, i + 2), 16) / 255;
-    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b);
-  const mm = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b);
-  const s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
-  const a = 1.9779984951 * l - 2.428592205 * mm + .4505937099 * s;
-  const bb = .0259040371 * l + .7827717662 * mm - .808675766 * s;
-  if (Math.hypot(a, bb) < .03) return null;
-  return Math.round((Math.atan2(bb, a) * 180 / Math.PI + 360) % 360);
+  const [, chroma, hue] = toOklch(`#${m[1]}`);
+  return chroma < .03 ? null : Math.round(hue) % 360;
 }
 
 /**

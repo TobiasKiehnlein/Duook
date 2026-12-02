@@ -35,6 +35,8 @@ const defaults = {
   categoryHeadings: true,
   /** the invitation to install the app was put aside on this device */
   installDismissed: false,
+  /** the device was asked whether it wants the introduction (TourGuide.vue); it is not asked twice */
+  tourOffered: false,
   /** the Android app looks for a newer release each time it starts */
   checkUpdatesAtStart: true,
   /** the release this device does not want to be asked about at start; a newer one asks again */

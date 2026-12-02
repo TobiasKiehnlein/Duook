@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
 import AppBackground from './components/AppBackground.vue';
+import TourGuide from './components/TourGuide.vue';
 import UndoToast from './components/UndoToast.vue';
 import UpdatePrompt from './components/UpdatePrompt.vue';
 import { watchEffect } from 'vue';
@@ -33,5 +34,6 @@ if (session.token) {
   <AppBackground :variant="route.name === 'login' ? 'login' : 'default'" />
   <RouterView />
   <UndoToast />
+  <TourGuide v-if="session.token" />
   <UpdatePrompt v-if="updatable" />
 </template>
