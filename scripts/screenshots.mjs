@@ -28,17 +28,21 @@ const PORT = 9377;
 const profile = mkdtempSync(join(tmpdir(), 'duook-shots-'));
 const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   // GitHub's machines do not let Chrome build its sandbox; it only ever loads this project's own pages here
-  ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--hide-scrollbars', '--no-first-run', ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'], { stdio: 'ignore' });
+  ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--hide-scrollbars', '--no-first-run', ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+// what Chrome has to say, for the case that it does not come up
+let said = '';
+chrome.stderr.on('data', chunk => { said = (said + chunk).slice(-2000); });
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function connect() {
-  for (let i = 0; i < 50; i++) {
+  // a machine that has just been set up can take its time with Chrome's first start: up to a minute
+  for (let i = 0; i < 300 && chrome.exitCode === null; i++) {
     const pages = await fetch(`http://127.0.0.1:${PORT}/json/list`).then(r => r.json(), () => null);
     const page = pages?.find(p => p.type === 'page');
     if (page) return new WebSocket(page.webSocketDebuggerUrl);
     await sleep(200);
   }
-  throw new Error('Chrome did not start');
+  throw new Error(`Chrome did not start (${chrome.exitCode === null ? 'no answer within a minute' : `it ended with code ${chrome.exitCode}`}). It said:\n${said || '(nothing)'}`);
 }
 
 try {
