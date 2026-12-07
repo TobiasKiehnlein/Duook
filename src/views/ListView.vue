@@ -28,7 +28,7 @@ const done = computed(() => (list.value ? recent(list.value, format.value) : [])
 const open = computed(() => groups.value.reduce((n, g) => n + g.entries.length, 0));
 const showAll = ref(false);
 // The last open entry was just checked off, here and now: that moment gets its fireworks. Opening a list that is
-// already finished does not.
+// already finished does not, and says it plainly: at home, about to add something, nobody has just made it.
 const finished = ref(false);
 watch(open, (now, before) => {
   finished.value = before > 0 && now === 0 && done.value.length > 0;
@@ -166,8 +166,8 @@ async function toggleView() {
          A list that never had anything on it: the mark with its disc still open, in the middle of the empty page. -->
     <div v-if="!open" class="lead" data-glide="lead" :class="{ bare: !done.length }">
       <DuookMark class="cheer" intro :done="!!done.length" :open="!done.length" :burst="finished" />
-      <h2>{{ done.length ? t('allDone') : t('emptyList') }}</h2>
-      <p>{{ done.length ? t('allDoneHint') : t('emptyListHint') }}</p>
+      <h2>{{ !done.length ? t('emptyList') : finished ? t('allDone') : t('allChecked') }}</h2>
+      <p>{{ finished ? t('allDoneHint') : t('emptyListHint') }}</p>
     </div>
 
     <template v-if="done.length">
