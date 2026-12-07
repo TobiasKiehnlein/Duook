@@ -11,6 +11,7 @@ import { enqueue, held, Offline, overlay, play, type Op, type Remote } from '../
 
 export type Food = components['schemas']['IngredientFoodOut-Output'];
 export type Unit = components['schemas']['IngredientUnitOut-Output'];
+export type Label = components['schemas']['MultiPurposeLabelSummary-Output'];
 
 const listKey = (id: string) => ['list', id] as const;
 
@@ -302,6 +303,20 @@ export async function createList(client: QueryClient, name: string) {
   if (!data) throw new Error('refused');
   await client.invalidateQueries({ queryKey: ['lists'] });
   return data.id;
+}
+
+/**
+ * Makes a new category (a label in Mealie), for everyone. Mealie adds it to every list, at the end of the list's
+ * order. It gets no colour of its own: the app gives it the hue it has for a category it knows, otherwise one from
+ * the name (categories.ts). Needs a connection.
+ */
+export async function createLabel(client: QueryClient, name: string): Promise<Label> {
+  const { data } = await reach(api.POST('/api/groups/labels', { body: { name, color: '#959595' } }));
+  if (!data) throw new Error('refused');
+  client.setQueryData<Label[]>(['labels'], old => old && [...old, data]);
+  // the lists have the new category in their order now
+  await client.invalidateQueries({ queryKey: ['list'] });
+  return data;
 }
 
 /** Deletes a list in Mealie with everything on it, for everyone. Cannot be undone. Needs a connection. */

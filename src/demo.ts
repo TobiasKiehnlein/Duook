@@ -87,10 +87,10 @@ let home: ReturnType<typeof invent> | undefined;
 /** The household: the one kept on this device in the language it was made in, otherwise a new one in the app's language. */
 function household(german: boolean, keep: boolean) {
   if (home) return home;
-  let kept: { german: boolean; lists: Row[]; foods: Record<string, Row> } | null = null;
+  let kept: { german: boolean; lists: Row[]; foods: Record<string, Row>; labels?: Record<string, Row> } | null = null;
   try { kept = JSON.parse((keep && store?.getItem(KEPT)) || 'null'); } catch { /* start over */ }
   home = invent(kept?.german ?? german);
-  if (kept?.lists && kept.foods) Object.assign(home, { lists: kept.lists, foods: kept.foods });
+  if (kept?.lists && kept.foods) Object.assign(home, { lists: kept.lists, foods: kept.foods, labels: kept.labels ?? home.labels });
   return home;
 }
 
@@ -109,7 +109,8 @@ export function answer(path: string, method = 'GET', body?: Row, german = false,
   const item = (i: Row) => ({ ...i, food: food(foods[i.foodId]) ?? null, unit: units[i.unitId] ?? null, label: labels[i.labelId] ?? null });
   const whole = (l: Row) => ({ ...l, listItems: l.listItems.map(item) });
 
-  const [, kind, id] = /^\/api\/(?:households\/shopping\/)?(lists|items|foods|units|groups\/labels|users\/self|app\/about)(?:\/([^/?]+))?/.exec(path) ?? [];
+  // a food's id here can hold a space, which arrives encoded in the path
+  const [, kind, id] = /^\/api\/(?:households\/shopping\/)?(lists|items|foods|units|groups\/labels|users\/self|app\/about)(?:\/([^/?]+))?/.exec(decodeURIComponent(path)) ?? [];
   const list = lists.find(l => (kind === 'items' ? l.listItems.some((i: Row) => i.id === id) || l.id === body?.shoppingListId : l.id === id));
   if (method !== 'GET') {
     const now = new Date().toISOString();
@@ -129,6 +130,12 @@ export function answer(path: string, method = 'GET', body?: Row, german = false,
       const place = new Map((body as unknown as Row[]).map(s => [s.id, s.position]));
       list.labelSettings = list.labelSettings.map((s: Row) => ({ ...s, position: place.get(s.id) ?? s.position })).sort((x: Row, y: Row) => x.position - y.position);
       result = whole(list);
+    } else if (kind === 'groups/labels' && method === 'POST') {
+      // as Mealie does: the new label joins every list, at the end of its order
+      const made: Row = { id: crypto.randomUUID(), name: body?.name ?? '', color: body?.color ?? '#959595', groupId: 'home' };
+      labels[made.id] = made;
+      for (const l of lists) l.labelSettings.push({ id: `${l.id}-${made.id}`, shoppingListId: l.id, labelId: made.id, position: l.labelSettings.length, label: made });
+      result = made;
     } else if (kind === 'lists' && !id && method === 'POST') {
       const made: Row = { id: crypto.randomUUID(), name: body?.name ?? '', groupId: 'home', householdId: 'home', userId: 'alex', extras: {}, createdAt: now, updatedAt: now, recipeReferences: [], listItems: [] };
       made.labelSettings = Object.values(labels).map((label, position) => ({ id: `${made.id}-${label.id}`, shoppingListId: made.id, labelId: label.id, position, label }));
@@ -136,7 +143,7 @@ export function answer(path: string, method = 'GET', body?: Row, german = false,
       result = whole(made);
     } else if (kind === 'lists' && list && method === 'DELETE') { lists.splice(lists.indexOf(list), 1); result = whole(list); }
     else if (kind === 'lists' && list) { list.name = body?.name ?? list.name; list.extras = body?.extras ?? {}; list.updatedAt = now; result = whole(list); }
-    if (result && keep) store?.setItem(KEPT, JSON.stringify({ german: all.german, lists, foods }));
+    if (result && keep) store?.setItem(KEPT, JSON.stringify({ german: all.german, lists, foods, labels }));
     return result;
   }
   if (kind === 'lists') return id ? list && whole(list) : page(lists.map(({ listItems: _, ...summary }) => summary));

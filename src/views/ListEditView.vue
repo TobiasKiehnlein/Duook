@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { changeList, deleteList, orderLabels, useLists, useLiveList } from '../api/lists';
 import { hueOfLabel } from '../categories';
+import NewCategory from '../components/NewCategory.vue';
 import { t } from '../i18n';
 import { PRESETS } from '../accents';
 import { colorOf, iconOf } from '../list-icons';
@@ -153,6 +154,7 @@ async function removeList() {
     <p class="hint">{{ t(categories.length || !list ? 'orderCategoriesHelp' : 'noCategories') }}</p>
     <p v-if="orderFailed" class="note bad" role="alert">{{ t('orderNotSaved') }}</p>
     <ListOrder v-if="categories.length" plain :lists="categories" @order="arrange" />
+    <NewCategory v-if="list" />
 
     <button class="ghost delete" data-press @click="asking = true; deleteFailed = false">{{ t('deleteList') }}</button>
   </main>

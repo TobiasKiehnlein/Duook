@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
-import { updateFood, useLabels, useLists, useListWrites, useSelf, useUnits, type Food } from '../api/lists';
+import { updateFood, useLabels, useLists, useListWrites, useSelf, useUnits, type Food, type Label } from '../api/lists';
 import { decimal, language, t } from '../i18n';
 import keys from '../icons/keys.json';
 import { learn } from '../known-texts';
@@ -12,6 +12,7 @@ import { settings } from '../settings';
 import ItemIcon from '../icons/ItemIcon.vue';
 import BottomSheet from './BottomSheet.vue';
 import ChoiceList, { type Choice } from './ChoiceList.vue';
+import NewCategory from './NewCategory.vue';
 import UiIcon from './UiIcon.vue';
 
 // The sheet behind a long press: quantity, unit, note, category, icon, delete. Every change applies at once.
@@ -58,12 +59,12 @@ function setName(event: Event) {
 }
 
 // --- category and icon belong to the food (shared by everyone); for a text entry they belong to the entry
-async function changeFood(patch: { labelId?: string | null; icon?: string | null }) {
+async function changeFood(patch: { labelId?: string | null; icon?: string | null }, made?: Label) {
   const food = props.item.food as Food | null;
   if (!food) {
     const extras = { ...(props.item.extras ?? {}) } as Record<string, unknown>;
     if (patch.icon !== undefined) { if (patch.icon) extras.duook_icon = patch.icon; else delete extras.duook_icon; }
-    const label = patch.labelId !== undefined ? labels.data.value?.find(l => l.id === patch.labelId) ?? null : undefined;
+    const label = patch.labelId !== undefined ? made ?? labels.data.value?.find(l => l.id === patch.labelId) ?? null : undefined;
     const change = { extras, ...(label !== undefined ? { labelId: label?.id ?? null, label: label as Item['label'] } : {}) };
     // remembered for the next entry of this name; taking both away makes the device forget it
     learn([{ ...props.item, ...change, updatedAt: new Date().toISOString() } as Item], true);
@@ -173,6 +174,8 @@ function choose(value: string) {
         <strong>{{ choices[picking].title }}</strong>
       </div>
       <ChoiceList :options="choices[picking].options" :value="choices[picking].value" :chips="picking === 'unit'" @pick="choose" />
+      <!-- a category that is missing is made here, and is the entry's at once -->
+      <NewCategory v-if="picking === 'category'" @made="changeFood({ labelId: $event.id }, $event); picking = ''" />
     </div>
 
     <div v-else :style="{ minHeight: `${held}px` }">
