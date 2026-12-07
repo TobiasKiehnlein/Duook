@@ -322,9 +322,9 @@ export async function createLabel(client: QueryClient, name: string): Promise<La
   return data;
 }
 
-/** Gives a category another colour, for everyone. */
-export async function changeLabel(client: QueryClient, label: Label, color: string) {
-  const { data } = await reach(api.PUT('/api/groups/labels/{item_id}', { params: { path: { item_id: label.id } }, body: { id: label.id, groupId: label.groupId, name: label.name, color } }));
+/** Gives a category another name or colour, for everyone. Entries, foods and lists know it by its id and keep it. */
+export async function changeLabel(client: QueryClient, label: Label, patch: { name?: string; color?: string }) {
+  const { data } = await reach(api.PUT('/api/groups/labels/{item_id}', { params: { path: { item_id: label.id } }, body: { id: label.id, groupId: label.groupId, name: label.name, color: label.color, ...patch } }));
   if (!data) throw new Error('refused');
   await labelsChanged(client);
 }
