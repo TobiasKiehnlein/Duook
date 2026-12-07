@@ -128,6 +128,10 @@ async function signOut() {
         <span>{{ t('backgroundShapes') }}</span>
         <input v-model="settings.backgroundShapes" type="checkbox" class="tgl" role="switch" />
       </label>
+      <label v-if="settings.backgroundShapes" class="line">
+        <span>{{ t('seasonal') }}</span>
+        <input v-model="settings.seasonal" type="checkbox" class="tgl" role="switch" />
+      </label>
     </div>
 
     <!-- what is on a list -->
