@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 import { useQueryClient } from '@tanstack/vue-query';
 import { changeList, deleteList, orderLabels, useLists, useLiveList } from '../api/lists';
 import { hueOfLabel } from '../categories';
-import NewCategory from '../components/NewCategory.vue';
 import { t } from '../i18n';
 import { PRESETS } from '../accents';
 import { colorOf, iconOf } from '../list-icons';
@@ -154,7 +153,8 @@ async function removeList() {
     <p class="hint">{{ t(categories.length || !list ? 'orderCategoriesHelp' : 'noCategories') }}</p>
     <p v-if="orderFailed" class="note bad" role="alert">{{ t('orderNotSaved') }}</p>
     <ListOrder v-if="categories.length" plain :lists="categories" @order="arrange" />
-    <NewCategory v-if="list" />
+    <!-- new ones, their colours and deleting are everyone's and every list's: in the settings -->
+    <RouterLink class="ghost manage" data-press :to="{ name: 'settings', hash: '#categories' }">{{ t('manageCategories') }}</RouterLink>
 
     <button class="ghost delete" data-press @click="asking = true; deleteFailed = false">{{ t('deleteList') }}</button>
   </main>
@@ -192,6 +192,7 @@ async function removeList() {
 .step svg { width: 20px; height: 20px; }
 .step .up { transform: rotate(180deg); }
 .step em { min-width: 3.2em; text-align: center; }
+.manage { margin-top: 6px; text-decoration: none; }
 .delete { margin-top: 18px; color: var(--danger); }
 .ask { font-size: 1.375rem; font-weight: 600; padding: 0 2px; text-wrap: balance; }
 .what { color: var(--ink2); margin: 6px 2px 22px; }

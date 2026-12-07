@@ -136,6 +136,16 @@ export function answer(path: string, method = 'GET', body?: Row, german = false,
       labels[made.id] = made;
       for (const l of lists) l.labelSettings.push({ id: `${l.id}-${made.id}`, shoppingListId: l.id, labelId: made.id, position: l.labelSettings.length, label: made });
       result = made;
+    } else if (kind === 'groups/labels' && id && labels[id]) {
+      // lists carry their labels along; entries and foods name them by id and lose a deleted one
+      const made = method === 'DELETE' ? null : Object.assign(labels[id], { name: body?.name, color: body?.color });
+      if (!made) delete labels[id];
+      for (const l of lists) {
+        l.labelSettings = l.labelSettings.filter((s: Row) => made || s.labelId !== id).map((s: Row) => (s.labelId === id ? { ...s, label: made } : s));
+        if (!made) for (const i of l.listItems) if (i.labelId === id) i.labelId = null;
+      }
+      if (!made) for (const f of Object.values(foods)) if (f.labelId === id) f.labelId = null;
+      result = made ?? { message: 'deleted' };
     } else if (kind === 'lists' && !id && method === 'POST') {
       const made: Row = { id: crypto.randomUUID(), name: body?.name ?? '', groupId: 'home', householdId: 'home', userId: 'alex', extras: {}, createdAt: now, updatedAt: now, recipeReferences: [], listItems: [] };
       made.labelSettings = Object.values(labels).map((label, position) => ({ id: `${made.id}-${label.id}`, shoppingListId: made.id, labelId: label.id, position, label }));

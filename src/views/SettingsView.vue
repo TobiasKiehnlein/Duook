@@ -16,6 +16,7 @@ import { settings, toggleHidden } from '../settings';
 import { install as installUpdate, latestRelease, newer, updatable } from '../update';
 import AppHeader from '../components/AppHeader.vue';
 import BottomSheet from '../components/BottomSheet.vue';
+import CategorySettings from '../components/CategorySettings.vue';
 import ChoiceList, { type Choice } from '../components/ChoiceList.vue';
 import ColorSheet from '../components/ColorSheet.vue';
 import { startTour } from '../components/TourGuide.vue';
@@ -158,6 +159,8 @@ async function signOut() {
         <ListOrder :lists="ordered" :hidden="settings.hiddenLists" @order="settings.listOrder = $event" @hide="toggleHidden" />
       </template>
     </div>
+
+    <CategorySettings />
 
     <!-- how the app behaves -->
     <h2 class="cat">{{ t('sectionBehaviour') }}</h2>

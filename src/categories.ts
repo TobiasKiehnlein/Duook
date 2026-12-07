@@ -1,4 +1,4 @@
-import { toOklch } from './accents';
+import { fromOklch, maxChroma, toOklch } from './accents';
 import type { Category } from './icons/names';
 
 /** The categories the app knows by itself: a hue, a name in both languages, and the Mealie label names they correspond to. */
@@ -46,3 +46,6 @@ export function hueOfLabel(label: { name: string; color?: string | null }): numb
 }
 
 export const categoryOfLabelName = (name: string) => byLabelName.get(name.trim().toLowerCase());
+
+/** The colour a new category of this name gets in Mealie: the hue the app shows the name in, medium light and fairly strong. */
+export const colorForName = (name: string) => { const hue = hueOfLabel({ name }); return fromOklch(.7, .8 * maxChroma(.7, hue), hue); };

@@ -23,8 +23,8 @@ export const router = createRouter({
     { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.vue') },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
-  // going back returns to where the page was left
-  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+  // going back returns to where the page was left; a link to a part of a page (the categories in the settings) lands there
+  scrollBehavior: (to, _from, saved) => saved ?? (to.hash ? { el: to.hash, top: 84 } : { top: 0 }),
 });
 
 // Only a real start of the app jumps into the main list. Reloading the overview, or coming back to it,

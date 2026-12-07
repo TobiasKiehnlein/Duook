@@ -1,6 +1,7 @@
 import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/vue-query';
 import { api } from './client';
+import { colorForName } from '../categories';
 import type { components } from './schema';
 import { current, scoped } from '../accounts';
 import { happens, logged, type Did } from '../history';
@@ -305,18 +306,34 @@ export async function createList(client: QueryClient, name: string) {
   return data.id;
 }
 
+// --- categories are Mealie's labels: one set for everyone, on every list. All three need a connection.
+// Lists and foods carry their categories along, so they are fetched again after a change.
+const labelsChanged = (client: QueryClient) => Promise.all(['labels', 'foods', 'list'].map(key => client.invalidateQueries({ queryKey: [key] })));
+
 /**
- * Makes a new category (a label in Mealie), for everyone. Mealie adds it to every list, at the end of the list's
- * order. It gets no colour of its own: the app gives it the hue it has for a category it knows, otherwise one from
- * the name (categories.ts). Needs a connection.
+ * Makes a new category. Mealie adds it to every list, at the end of the list's order. It gets the colour the app
+ * would show it in anyway (categories.ts), so that Mealie and the app agree from the start.
  */
 export async function createLabel(client: QueryClient, name: string): Promise<Label> {
-  const { data } = await reach(api.POST('/api/groups/labels', { body: { name, color: '#959595' } }));
+  const { data } = await reach(api.POST('/api/groups/labels', { body: { name, color: colorForName(name) } }));
   if (!data) throw new Error('refused');
   client.setQueryData<Label[]>(['labels'], old => old && [...old, data]);
-  // the lists have the new category in their order now
-  await client.invalidateQueries({ queryKey: ['list'] });
+  await labelsChanged(client);
   return data;
+}
+
+/** Gives a category another colour, for everyone. */
+export async function changeLabel(client: QueryClient, label: Label, color: string) {
+  const { data } = await reach(api.PUT('/api/groups/labels/{item_id}', { params: { path: { item_id: label.id } }, body: { id: label.id, groupId: label.groupId, name: label.name, color } }));
+  if (!data) throw new Error('refused');
+  await labelsChanged(client);
+}
+
+/** Deletes a category, for everyone. Entries and foods that had it stay, without a category. Cannot be undone. */
+export async function deleteLabel(client: QueryClient, id: string) {
+  const { response } = await reach(api.DELETE('/api/groups/labels/{item_id}', { params: { path: { item_id: id } } }));
+  if (!response.ok) throw new Error('refused');
+  await labelsChanged(client);
 }
 
 /** Deletes a list in Mealie with everything on it, for everyone. Cannot be undone. Needs a connection. */
