@@ -14,8 +14,6 @@ import UiIcon from './UiIcon.vue';
 // category opens its sheet; a new one opens its sheet at once, for its colour.
 const client = useQueryClient(), labels = useLabels();
 const chosenId = ref(''), chosen = computed(() => labels.data.value?.find(l => l.id === chosenId.value));
-// by name, to be found: Mealie hands them out in no order one could count on
-const sorted = computed(() => [...labels.data.value ?? []].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })));
 const sheet = ref<{ close(): Promise<void> }>();
 /** what did not work just now, as the text that says so */
 const failed = ref<'' | 'listNotDeleted' | 'nameNotSaved' | 'categoryTaken'>('');
@@ -63,7 +61,7 @@ async function remove() {
   <h2 id="categories" class="cat">{{ t('categories') }}</h2>
   <p class="hint">{{ t(labels.data.value?.length === 0 ? 'noCategories' : 'categoriesHelp') }}</p>
   <div v-if="labels.data.value?.length" class="card">
-    <button v-for="l in sorted" :key="l.id" class="line" data-press @click="open(l.id)">
+    <button v-for="l in labels.data.value" :key="l.id" class="line" data-press @click="open(l.id)">
       <i class="dot" :style="{ '--h': hueOfLabel(l) }" /><span>{{ l.name }}</span><UiIcon name="chevron" />
     </button>
   </div>

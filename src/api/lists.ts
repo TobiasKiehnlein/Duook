@@ -82,6 +82,8 @@ export const useSelf = () => useQuery({
 export const useLabels = () => useQuery({
   queryKey: ['labels'],
   queryFn: async () => (await api.GET('/api/groups/labels', { params: { query: { perPage: -1 } } })).data?.items ?? [],
+  // by name, to be found wherever they are listed: Mealie hands them out in no order one could count on
+  select: labels => [...labels].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })),
   staleTime: 5 * 60_000,
 });
 
