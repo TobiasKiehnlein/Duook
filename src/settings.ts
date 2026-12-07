@@ -26,7 +26,9 @@ const defaults = {
   /** how strongly tiles and cards set themselves apart from the background: the prototype's glass, denser, or solid */
   tiles: 'glass' as 'glass' | 'raised' | 'solid',
   /** "recently used" below a list is unfolded; folded away it stays out of sight while shopping */
-  recentOpen: true,
+  recentOpen: false,
+  /** how "recently used" stands when the app starts: folded (out of sight while shopping), unfolded, or as it was left */
+  recentAtStart: 'shut' as 'shut' | 'open' | 'last',
   /** the ring and the disc in the page's background; without them the background is plain, for those they distract */
   backgroundShapes: true,
   /** icons stand on a field in their category's colour; without it they are drawn larger, filling the field's place */
@@ -68,6 +70,8 @@ delete stored.raisedTiles;
 // text sizes were a setting for a while
 for (const key of ['fontName', 'fontNote', 'fontBadge']) delete stored[key];
 export const settings = reactive<typeof defaults>({ ...defaults, ...stored });
+// at start, and when the choice is made: "recently used" stands as chosen, unless it is to stay as it was left
+watch(() => settings.recentAtStart, at => { if (at !== 'last') settings.recentOpen = at === 'open'; }, { immediate: true });
 
 watch(settings, value => {
   if (!OWN) return localStorage.setItem(KEY, JSON.stringify(value));

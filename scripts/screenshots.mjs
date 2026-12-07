@@ -84,7 +84,7 @@ try {
   /** Preferences of the app for the pages opened from now on. */
   async function prefer(settings) {
     if (preset) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: preset });
-    const value = JSON.stringify({ language: 'en', appearance: 'light', accent: '#E58325', openLastList: false, installDismissed: true, tourOffered: true, primaryList: '', listOrder: [], tiles: 'glass', view: 'grid', categoryHeadings: true, recentOpen: true, ...settings });
+    const value = JSON.stringify({ language: 'en', appearance: 'light', accent: '#E58325', openLastList: false, installDismissed: true, tourOffered: true, primaryList: '', listOrder: [], tiles: 'glass', view: 'grid', categoryHeadings: true, recentOpen: true, recentAtStart: 'last', ...settings });
     preset = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('duook.token', 'demo'); localStorage.setItem('duook.settings', ${JSON.stringify(value)})` })).identifier;
   }
   const size = (width, height, deviceScaleFactor, mobile) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile });

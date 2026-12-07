@@ -32,12 +32,13 @@ const client = useQueryClient();
 
 // --- the settings with one of several to choose: a line says which it is, a tap opens the choice on a sheet
 // A setting is either on or off (a switch) or one of several (a line that says which, and this sheet): no third kind.
-const TITLES = { appearance: 'appearance', tiles: 'tilesStandOut', view: 'entriesAs', listColors: 'listColors', bigCards: 'bigCards', primaryList: 'mainList', language: 'language', decimal: 'decimalSign' } as const;
+const TITLES = { appearance: 'appearance', tiles: 'tilesStandOut', view: 'entriesAs', recentAtStart: 'recentAtStart', listColors: 'listColors', bigCards: 'bigCards', primaryList: 'mainList', language: 'language', decimal: 'decimalSign' } as const;
 type Chosen = keyof typeof TITLES;
 const choices = computed<Record<Chosen, Choice[]>>(() => ({
   appearance: [{ value: 'system', label: t('likeDevice') }, { value: 'light', label: t('light') }, { value: 'dark', label: t('dark') }],
   tiles: [{ value: 'glass', label: t('subtle') }, { value: 'raised', label: t('medium') }, { value: 'solid', label: t('strong') }],
   view: [{ value: 'grid', label: t('tiles') }, { value: 'rows', label: t('rows') }],
+  recentAtStart: [{ value: 'shut', label: t('folded') }, { value: 'open', label: t('unfolded') }, { value: 'last', label: t('asLeft') }],
   listColors: [{ value: 'icon', label: t('colorsIcon') }, { value: 'card', label: t('colorsCard') }, { value: 'page', label: t('colorsPage') }],
   bigCards: [{ value: 'all', label: t('bigAll') }, { value: 'main', label: t('bigMain') }, { value: 'none', label: t('bigNone') }],
   primaryList: [{ value: '', label: t('lastUsed') }, ...ordered.value.filter(l => !settings.hiddenLists.includes(l.id)).map(l => ({ value: l.id, label: l.name ?? '', icon: iconOf(l), color: colorOf(l) }))],
@@ -141,6 +142,7 @@ async function signOut() {
         <span>{{ t('iconFields') }}</span>
         <input v-model="settings.iconFields" type="checkbox" class="tgl" role="switch" />
       </label>
+      <button class="line" data-press @click="choosing = 'recentAtStart'"><span>{{ t('recentAtStart') }}</span><em class="val">{{ said('recentAtStart') }}</em><UiIcon name="chevron" /></button>
     </div>
 
     <!-- the lists and their overview -->
