@@ -2,10 +2,13 @@
 // on this machine with FLUX.2 klein 4B (Apache 2.0) through mflux and lifted off their background with macOS's own
 // subject detection (scripts/cutout.swift). Run by hand; the results are committed. Needs a Mac with Apple Silicon,
 // mflux (uv tool install mflux), ImageMagick and cwebp.
-//   node scripts/build-icon-pack-photo.mjs [icon ...]     without names: every icon below that has no picture yet
+//   node scripts/build-icon-pack-photo.mjs [icon ...]     without names: every icon that has no picture yet
+// It can be stopped at any time and run again later: icons that have their picture are left alone. All of them take
+// some hours. Icons that are no thing to photograph (faces, people, symbols, flags, shop logos) keep the drawn icon.
 // One icon often stands for several things (a jar for jam and for yeast), so the subjects are kept general.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,6 +54,15 @@ const work = mkdtempSync(join(tmpdir(), 'duook-photo-'));
 mkdirSync(out, { recursive: true });
 execFileSync('swiftc', ['-O', join(here, 'cutout.swift'), '-o', join(work, 'cutout')]);
 
+// Beyond the hand-written subjects: every icon of the kinds that are things, described by its own name. The emoji set
+// says which kind an icon is; the icons it does not know are the vendored ones, all of them food.
+// ponytail: the name alone is a rough description, give an icon a line in SUBJECTS when its picture misses
+const groups = createRequire(import.meta.url)('@iconify-json/fluent-emoji-high-contrast/metadata.json').categories;
+const notThings = new Set(['Flags', 'People & Body', 'Smileys & Emotion', 'Symbols'].flatMap(g => groups[g]));
+const noPhoto = /^brand-|oclock$|-thirty$|moon|button/;
+for (const key of JSON.parse(readFileSync(join(here, '../src/icons/keys.json'), 'utf8')))
+  if (!SUBJECTS[key] && !notThings.has(key) && !noPhoto.test(key)) SUBJECTS[key] = `a single ${key.replaceAll('-', ' ')}`;
+
 const wanted = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SUBJECTS).filter(k => !existsSync(join(out, `${k}.webp`)));
 for (const key of wanted) {
   const raw = join(work, `${key}.png`), cut = join(work, `${key}-cut.png`), small = join(work, `${key}-128.png`);
@@ -62,7 +74,7 @@ for (const key of wanted) {
     execFileSync(join(work, 'cutout'), [raw, cut]);
     execFileSync('magick', [cut, '-background', 'none', '-gravity', 'center', '-resize', '120x120', '-extent', '128x128', small]);
     execFileSync('cwebp', ['-quiet', '-q', '82', small, '-o', join(out, `${key}.webp`)]);
-    console.log(key);
+    console.log(`${key} (${wanted.indexOf(key) + 1} of ${wanted.length})`);
   } catch (error) {
     console.warn(`failed: ${key}: ${String(error.message).split('\n')[0]}`);
   }
