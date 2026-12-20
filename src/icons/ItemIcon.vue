@@ -1,8 +1,13 @@
 <script setup lang="ts">
-defineProps<{ icon?: string; letter: string }>();
+import { computed } from 'vue';
+import { packImage } from './packs';
+
+const props = defineProps<{ icon?: string; letter?: string }>();
+const picture = computed(() => props.icon && packImage(props.icon));
 </script>
 
 <template>
-  <svg v-if="icon" aria-hidden="true"><use :href="`/icons.svg#${icon}`" /></svg>
+  <img v-if="picture" :src="picture" alt="" loading="lazy" decoding="async" />
+  <svg v-else-if="icon" aria-hidden="true"><use :href="`/icons.svg#${icon}`" /></svg>
   <template v-else>{{ letter }}</template>
 </template>

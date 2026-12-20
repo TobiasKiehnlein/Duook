@@ -32,7 +32,10 @@
   background: oklch(var(--chip-l) var(--chip-c) var(--h)); color: oklch(var(--ico-l) var(--ico-c) var(--h));
   font-size: 1.375rem; font-weight: 600; line-height: 1; transition: background-color .5s, color .5s;
 }
-.ico svg { width: 28px; height: 28px; fill: currentColor; }
+.ico :is(svg, img) { width: 28px; height: 28px; fill: currentColor; }
+/* a picture from an icon pack has colours of its own; checked off, it loses them like the drawn icons do */
+.ico img { width: 34px; height: 34px; transition: filter .5s, opacity .5s; }
+.quiet:not(.was-open) .ico img, .was-quiet .ico img { filter: grayscale(1); opacity: .55; }
 /* Name and note share three lines: a name on one line leaves two for the note, a name on two lines leaves one.
    The clamp sits on the box around both, so it counts their lines together and ends the last one with an ellipsis. */
 .txt { align-self: center; width: 100%; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
@@ -76,7 +79,7 @@
 .line:first-child { border-top: 0; }
 .row { position: relative; margin: 0 -10px; padding: 0 10px; border-radius: var(--r-c); }
 .ico.sm { flex: none; width: 38px; height: 38px; border-radius: 12px; font-size: 1.125rem; }
-.ico.sm svg { width: 24px; height: 24px; }
+.ico.sm :is(svg, img) { width: 24px; height: 24px; }
 .lt { flex: 1; min-width: 0; padding: 9px 0; }
 .lt b { display: block; font-weight: 500; overflow-wrap: anywhere; transition: color .5s; }
 .lt small { display: block; font-size: .8125rem; line-height: 22px; color: var(--ink2); }
@@ -167,6 +170,6 @@ a.line { color: inherit; text-decoration: none; }
 /* A setting takes the coloured field behind the icons away. The icon is then drawn larger, into the place the field
    had, so tiles and rows keep their measure; it keeps its category's colour. */
 :root[data-bare-icons] .ico { background: none !important; font-size: 1.75rem; }
-:root[data-bare-icons] .ico svg { width: 38px; height: 38px; }
+:root[data-bare-icons] .ico :is(svg, img) { width: 38px; height: 38px; }
 :root[data-bare-icons] .ico.sm { font-size: 1.375rem; }
-:root[data-bare-icons] .ico.sm svg { width: 32px; height: 32px; }
+:root[data-bare-icons] .ico.sm :is(svg, img) { width: 32px; height: 32px; }

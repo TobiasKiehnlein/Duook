@@ -12,6 +12,7 @@ import { install } from '../install';
 import { demo, native } from '../native';
 import { colorOf, iconOf } from '../list-icons';
 import { inOrder } from '../list-model';
+import { PACKS } from '../icons/packs';
 import { settings, toggleHidden } from '../settings';
 import { install as installUpdate, latestRelease, newer, updatable } from '../update';
 import AppHeader from '../components/AppHeader.vue';
@@ -33,11 +34,12 @@ const client = useQueryClient();
 
 // --- the settings with one of several to choose: a line says which it is, a tap opens the choice on a sheet
 // A setting is either on or off (a switch) or one of several (a line that says which, and this sheet): no third kind.
-const TITLES = { appearance: 'appearance', tiles: 'tilesStandOut', view: 'entriesAs', recentAtStart: 'recentAtStart', listColors: 'listColors', bigCards: 'bigCards', primaryList: 'mainList', language: 'language', decimal: 'decimalSign' } as const;
+const TITLES = { appearance: 'appearance', tiles: 'tilesStandOut', iconPack: 'iconPack', view: 'entriesAs', recentAtStart: 'recentAtStart', listColors: 'listColors', bigCards: 'bigCards', primaryList: 'mainList', language: 'language', decimal: 'decimalSign' } as const;
 type Chosen = keyof typeof TITLES;
 const choices = computed<Record<Chosen, Choice[]>>(() => ({
   appearance: [{ value: 'system', label: t('likeDevice') }, { value: 'light', label: t('light') }, { value: 'dark', label: t('dark') }],
   tiles: [{ value: 'glass', label: t('subtle') }, { value: 'raised', label: t('medium') }, { value: 'solid', label: t('strong') }],
+  iconPack: [{ value: 'abstract', label: t('packAbstract') }, ...PACKS.map(p => ({ value: p, label: t(p === '3d' ? 'pack3d' : 'packPhoto') }))],
   view: [{ value: 'grid', label: t('tiles') }, { value: 'rows', label: t('rows') }],
   recentAtStart: [{ value: 'shut', label: t('folded') }, { value: 'open', label: t('unfolded') }, { value: 'last', label: t('asLeft') }],
   listColors: [{ value: 'icon', label: t('colorsIcon') }, { value: 'card', label: t('colorsCard') }, { value: 'page', label: t('colorsPage') }],
@@ -143,6 +145,7 @@ async function signOut() {
         <span>{{ t('categoryHeadings') }}</span>
         <input v-model="settings.categoryHeadings" type="checkbox" class="tgl" role="switch" />
       </label>
+      <button class="line" data-press @click="choosing = 'iconPack'"><span>{{ t('iconPack') }}</span><em class="val">{{ said('iconPack') }}</em><UiIcon name="chevron" /></button>
       <label class="line">
         <span>{{ t('iconFields') }}</span>
         <input v-model="settings.iconFields" type="checkbox" class="tgl" role="switch" />

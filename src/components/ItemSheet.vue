@@ -190,7 +190,7 @@ function choose(value: string) {
       </div>
       <div class="pick">
         <button v-for="k in shownIcons" :key="k" data-press :class="{ is: k === entry.icon }" :aria-label="k" @click="pickIcon(k)">
-          <svg aria-hidden="true"><use :href="`/icons.svg#${k}`" /></svg>
+          <ItemIcon :icon="k" />
         </button>
       </div>
     </div>
@@ -202,8 +202,8 @@ function choose(value: string) {
 .who { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .who { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; min-height: 52px; }
 .who .ico { flex: none; width: 52px; height: 52px; border-radius: 18px; }
-.who .ico :deep(svg) { width: 32px; height: 32px; }
-:root[data-bare-icons] .who .ico :deep(svg) { width: 46px; height: 46px; }
+.who .ico :deep(:is(svg, img)) { width: 32px; height: 32px; }
+:root[data-bare-icons] .who .ico :deep(:is(svg, img)) { width: 46px; height: 46px; }
 .who .name { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-c); background: var(--field); outline: none; font-size: 1.25rem; font-weight: 600; cursor: text; user-select: text; -webkit-user-select: text; touch-action: auto; }
 .who .name:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .who strong { flex: 1; min-width: 0; font-size: 1.25rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -230,6 +230,6 @@ function choose(value: string) {
 .pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
 .pick button { aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r-c); background: var(--field); color: oklch(var(--ico-l) var(--ico-c) var(--h)); }
 .plain .pick button { color: var(--ink2); }
-.pick svg { width: 32px; height: 32px; fill: currentColor; }
+.pick :deep(:is(svg, img)) { width: 32px; height: 32px; fill: currentColor; }
 .pick .is { outline: 2px solid var(--ink); outline-offset: -2px; }
 </style>

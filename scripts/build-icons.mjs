@@ -2,7 +2,7 @@
 // list of shop logos (src/icons/brands.json).
 // Sources, later ones win on the same name: Iconito mono (vendored, fills gaps), Fluent Emoji High Contrast (npm,
 // the look of the prototype), then your own SVGs in src/icons/custom.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const root = new URL('..', import.meta.url);
@@ -52,4 +52,8 @@ const sprite = `<svg xmlns="http://www.w3.org/2000/svg">${all.map(k => `<symbol 
 writeFileSync(new URL('public/icons.svg', root), sprite);
 writeFileSync(new URL('src/icons/keys.json', root), JSON.stringify(keys));
 writeFileSync(new URL('src/icons/brands.json', root), JSON.stringify(brands));
+// Icon packs: pictures that stand in for the drawn icons, one folder per pack, one <icon name>.webp per icon it has.
+const packs = Object.fromEntries(['3d', 'photo'].filter(p => existsSync(new URL(`public/packs/${p}/`, root)))
+  .map(p => [p, readdirSync(new URL(`public/packs/${p}/`, root)).filter(f => f.endsWith('.webp')).map(f => f.slice(0, -5)).sort()]));
+writeFileSync(new URL('src/icons/packs.json', root), JSON.stringify(packs));
 console.log(`icons: ${keys.length} and ${brands.length} shop logos in the sprite, ${(sprite.length / 1024 / 1024).toFixed(2)} MB`);

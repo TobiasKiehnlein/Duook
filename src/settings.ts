@@ -35,6 +35,8 @@ const defaults = {
   seasonal: true,
   /** icons stand on a field in their category's colour; without it they are drawn larger, filling the field's place */
   iconFields: true,
+  /** how icons are drawn: in one colour, or as pictures from a pack in public/packs, which stand in wherever the pack has one */
+  iconPack: 'abstract' as 'abstract' | '3d' | 'photo',
   /** a list shows its categories as headings; without them it is one run of entries in the same order and colours */
   categoryHeadings: true,
   /** the invitation to install the app was put aside on this device */

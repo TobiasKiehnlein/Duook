@@ -7,5 +7,6 @@ dev-dist
 public/icons.svg
 src/icons/keys.json
 src/icons/brands.json
+src/icons/packs.json
 .wrangler
 dist-site

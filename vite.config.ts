@@ -75,7 +75,9 @@ export default defineConfig(({ mode }) => {
           ],
         },
         // screenshots are only for the install dialog and stay out of the offline cache
-        workbox: { navigateFallbackDenylist: [/^\/api\//], globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], globIgnores: ['screenshots/**'], maximumFileSizeToCacheInBytes: 5 * 1024 * 1024 },
+        workbox: { navigateFallbackDenylist: [/^\/api\//], globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], globIgnores: ['screenshots/**'], maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          // the pictures of the icon packs are too many to fetch up front; each is kept once it has been shown
+          runtimeCaching: [{ urlPattern: /\/packs\//, handler: 'CacheFirst', options: { cacheName: 'icon-packs' } }] },
       }), manifestVariants()]),
     ],
     test: { css: true }, // a test reads tokens.css to keep src/accents.ts in step with it
