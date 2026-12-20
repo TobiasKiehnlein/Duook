@@ -1,3 +1,7 @@
 The pictures of the "3D" icon pack (public/packs/3d) are Microsoft's Fluent Emoji in their 3D style, MIT licensed.
 Source: https://github.com/microsoft/fluentui-emoji (assets/*/3D) at commit 1ffb34c752ecf5d402f04cfb4b392c77f57c54bc
 To update: see scripts/build-icon-pack-3d.mjs and note the commit here.
+
+Fourteen icons the emoji set lacks were generated in the same style (Gemini image generation, with Fluent emoji as style
+reference) and cut out: cream, flour, ham, mayonnaise, olive-oil, salmon, sausage, sugar, tofu, tuna, vinegar, water,
+yogurt, zucchini. They are not Microsoft's work.
