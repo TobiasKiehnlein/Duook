@@ -60,8 +60,22 @@ execFileSync('swiftc', ['-O', join(here, 'cutout.swift'), '-o', join(work, 'cuto
 const groups = createRequire(import.meta.url)('@iconify-json/fluent-emoji-high-contrast/metadata.json').categories;
 const notThings = new Set(['Flags', 'People & Body', 'Smileys & Emotion', 'Symbols'].flatMap(g => groups[g]));
 const noPhoto = /^brand-|oclock$|-thirty$|moon|button/;
+// looked at and thrown away: the name alone gave no usable picture (a symbol, a scene, a word with two meanings).
+// They keep the drawn icon; to try one again, give it a line in SUBJECTS.
+const rejected = new Set(`admission-tickets bank artist-palette basil bookmark-tabs bookmark books boomerang bridge-at-night bullseye
+  black-nib card-file-box card-index-dividers card-index carp-streamer chart-decreasing chart-increasing
+  chart-increasing-with-yen cityscape-at-dusk cityscape clamp clapper-board club-suit comet construction
+  control-knobs cricket-game cyclone dango curling-stone desert-island desert diamond-suit dna droplet enchilada
+  dvd file-folder film-frames fireworks fishing-pole fog foggy fuel-pump hair-pick hamsa high-voltage hot-springs
+  identification-card label ledger joker level-slider lasagna locked-with-pen locked long-drum love-hotel
+  low-battery magic-wand magnet mate memo microbe milky-way mint mirror-ball money-with-wings motorway mount-fuji
+  mouse-trap muted-speaker national-park night-with-stars nazar-amulet oden open-file-folder package
+  page-facing-up page-with-curl pager party-popper performing-arts phoenix-bird piata pick ping-pong placard
+  plunger postal-horn pouring-liquid ribbon ring-buoy rosette satellite-antenna satellite shooting-star shower
+  sled spade-suit sparkles station sun-behind-small-cloud sunrise-over-mountains sunrise sunset tea trackball
+  unlocked video-game water-wave wing worm x-ray yo-yo`.split(/\s+/));
 for (const key of JSON.parse(readFileSync(join(here, '../src/icons/keys.json'), 'utf8')))
-  if (!SUBJECTS[key] && !notThings.has(key) && !noPhoto.test(key)) SUBJECTS[key] = `a single ${key.replaceAll('-', ' ')}`;
+  if (!SUBJECTS[key] && !notThings.has(key) && !noPhoto.test(key) && !rejected.has(key)) SUBJECTS[key] = `a single ${key.replaceAll('-', ' ')}`;
 
 const wanted = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SUBJECTS).filter(k => !existsSync(join(out, `${k}.webp`)));
 for (const key of wanted) {
