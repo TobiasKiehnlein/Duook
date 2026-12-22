@@ -55,8 +55,8 @@ const results = computed<Tile[]>(() => {
   const exact = matches.find(f => namesOf(f).some(n => normalize(n) === normalize(name)));
   const guess = lookup(name), known = exact ? undefined : remembered(name);
   // A food Mealie knows in two forms is offered in both, the typed one first: only who adds it knows whether it is
-  // "Fisch" or "Fische". The choice is kept on the entry.
-  const forms: Bare[] = exact?.pluralName && exact.pluralName !== exact.name
+  // "Fisch" or "Fische". The choice is kept on the entry. With a quantity typed there is nothing to ask.
+  const forms: Bare[] = exact?.pluralName && exact.pluralName !== exact.name && readings.value.every(r => !r.quantity)
     ? [{ ...foodFace(exact), id: `${exact.id}:one`, name: exact.name, singular: true }, { ...foodFace(exact), singular: false }] : [];
   if (normalize(name) === normalize(exact?.pluralName ?? '')) forms.reverse();
   const typed: Bare = exact ? foodFace(exact) : {
