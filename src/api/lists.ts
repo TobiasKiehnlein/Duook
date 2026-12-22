@@ -231,12 +231,12 @@ export function useListWrites(listId: MaybeRefOrGetter<string>) {
      * Add an entry: a food from the catalog, or free text when `food` is missing. Both take a quantity, a unit and a note.
      * Free text may start with the category and icon remembered for its name (`known`). Returns the new entry's id.
      */
-    add(entry: ParsedEntry, food: Food | undefined, unit: Unit | undefined, known?: { label?: Item['label']; icon?: string }) {
+    add(entry: ParsedEntry, food: Food | undefined, unit: Unit | undefined, known?: { label?: Item['label']; icon?: string }, singular = false) {
       const item = {
         id: crypto.randomUUID(), shoppingListId: toValue(listId), checked: false, position: 0,
         quantity: entry.quantity, unitId: unit?.id ?? null, unit: unit ?? null,
         foodId: food?.id ?? null, food: food ?? null, labelId: known?.label?.id ?? null, label: food?.label ?? known?.label ?? null,
-        note: food ? entry.note : joinText(entry.name, entry.note), display: '', extras: logged(known?.icon ? { duook_icon: known.icon } : {}, did('add')),
+        note: food ? entry.note : joinText(entry.name, entry.note), display: '', extras: logged({ ...(known?.icon && { duook_icon: known.icon }), ...(singular && { duook_singular: '1' }) }, did('add')),
         recipeReferences: [], createdAt: now(), updatedAt: now(),
       } as unknown as Item;
       settle();

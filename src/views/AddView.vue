@@ -29,10 +29,12 @@ const readings = computed(() => parseEntry(text.value, units.data.value ?? []));
 const parsed = computed(() => readings.value[0]!);
 
 const openItems = computed(() => list.value?.listItems.filter(i => !i.checked) ?? []);
-const openOf = (face: Pick<Tile, 'food' | 'name'>) =>
-  face.food ? openItems.value.find(i => i.foodId === face.food!.id) : openItems.value.find(i => !i.foodId && normalize(splitText(i.note ?? '').name) === normalize(face.name));
+// a food offered in both forms is on the list in the form it was added in; offered once, in either
+const singularOn = (item: Item) => !!(item.extras as Record<string, string> | null | undefined)?.duook_singular;
+const openOf = (face: Pick<Tile, 'food' | 'name' | 'singular'>) =>
+  face.food ? openItems.value.find(i => i.foodId === face.food!.id && (face.singular === undefined || singularOn(i) === face.singular)) : openItems.value.find(i => !i.foodId && normalize(splitText(i.note ?? '').name) === normalize(face.name));
 
-interface Tile extends Face { food?: Food; fresh?: boolean; reading?: ParsedEntry }
+interface Tile extends Face { food?: Food; fresh?: boolean; reading?: ParsedEntry; singular?: boolean }
 /** a suggestion before it is told what a tap on it adds */
 type Bare = Omit<Tile, 'qty' | 'note'>;
 
@@ -52,6 +54,11 @@ const results = computed<Tile[]>(() => {
   const matches = searchFoods(foods.data.value ?? [], name);
   const exact = matches.find(f => namesOf(f).some(n => normalize(n) === normalize(name)));
   const guess = lookup(name), known = exact ? undefined : remembered(name);
+  // A food Mealie knows in two forms is offered in both, the typed one first: only who adds it knows whether it is
+  // "Fisch" or "Fische". The choice is kept on the entry.
+  const forms: Bare[] = exact?.pluralName && exact.pluralName !== exact.name
+    ? [{ ...foodFace(exact), id: `${exact.id}:one`, name: exact.name, singular: true }, { ...foodFace(exact), singular: false }] : [];
+  if (normalize(name) === normalize(exact?.pluralName ?? '')) forms.reverse();
   const typed: Bare = exact ? foodFace(exact) : {
     id: 'new', name, icon: [known?.icon ?? guess?.icon].find(icon => icon !== 'letter'), letter: name.charAt(0).toUpperCase(),
     hue: known?.label ? hueOfLabel(known.label) : guess ? CATEGORIES[guess.category].hue : null,
@@ -68,7 +75,7 @@ const results = computed<Tile[]>(() => {
   // Every tile previews what a tap on it adds: the typed quantity and note go with whichever one is picked. Where
   // the text reads two ways, each suggestion is there once per reading, side by side; what is on the list already
   // is there once.
-  return [typed, ...texts, ...matches.filter(f => f !== exact).map<Bare>(foodFace)].flatMap<Tile>(face =>
+  return [...(forms.length ? forms : [typed]), ...texts, ...matches.filter(f => f !== exact).map<Bare>(foodFace)].flatMap<Tile>(face =>
     (openOf(face) ? readings.value.slice(0, 1) : readings.value).map((reading, i) => ({
       ...face, id: i ? `${face.id}~${i}` : face.id, reading, note: reading.note,
       qty: badge({ quantity: reading.quantity, unit: units.data.value?.find(u => u.id === reading.unitId) ?? null } as unknown as Item, decimal.value),
@@ -82,7 +89,7 @@ const tiles = computed<Tile[]>(() => (props.category ? group.value?.foods ?? [] 
 /** Puts a tile on the list with what was typed for it, and says which entry that became. */
 function add(face: Tile) {
   const entry = props.category ? { name: face.name, quantity: 0, unitId: null, note: '' } : { ...(face.reading ?? parsed.value), name: face.fresh ? parsed.value.name : face.name };
-  return writes.add(entry, face.food, units.data.value?.find(u => u.id === entry.unitId), face.food ? undefined : remembered(entry.name));
+  return writes.add(entry, face.food, units.data.value?.find(u => u.id === entry.unitId), face.food ? undefined : remembered(entry.name), face.singular);
 }
 
 async function pick(face: Tile, el?: Element | null) {

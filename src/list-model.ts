@@ -50,8 +50,10 @@ export const joinText = (name: string, note: string) => (note.trim() ? `${name.t
 export function toEntry(item: Item, f: Format): Entry {
   const food = item.food;
   const text = splitText((item.note ?? '').trim() || item.display || '');
-  // like Mealie: the plural unless it is exactly one
-  const name = food ? ((item.quantity ?? 0) !== 1 && food.pluralName) || food.name : text.name;
+  // like Mealie: the plural unless it is exactly one. Mealie cannot tell "Fisch" from "Karotten", so an entry added
+  // in the singular says so in its extras and keeps it at any quantity ("500 g Fisch").
+  const one = (item.quantity ?? 0) === 1 || !!(item.extras as Record<string, string> | null | undefined)?.duook_singular;
+  const name = food ? (!one && food.pluralName) || food.name : text.name;
   const known = lookup(food?.name ?? name);
   // an icon chosen by hand wins: on the food for everyone, on a text entry for that entry
   const icon = ((food ?? item).extras as Record<string, string> | null | undefined)?.duook_icon || known?.icon;

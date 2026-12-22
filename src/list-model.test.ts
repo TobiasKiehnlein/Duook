@@ -111,6 +111,14 @@ test('the main list leads the overview; the others keep their order', () => {
   expect(mainFirst([], 'a')).toEqual([]);
 });
 
+test('a food is named in the plural unless it is exactly one or was added in the singular', () => {
+  const food = { id: 'f', name: 'Fisch', pluralName: 'Fische' };
+  const name = (over: object) => toEntry({ id: 'i', note: '', quantity: 0, food, extras: {}, ...over } as unknown as Item, { decimal: ',' } as never).name;
+  expect(name({})).toBe('Fische');
+  expect(name({ quantity: 1 })).toBe('Fisch');
+  expect(name({ quantity: 3, extras: { duook_singular: '1' } })).toBe('Fisch');
+});
+
 test('the colour of a list is read from its extras, and only a full hex colour counts', async () => {
   const { colorOf } = await import('./list-icons');
   expect(colorOf({ extras: { duook_color: '#6A4CF0', duook_icon: 'hammer' } })).toBe('#6A4CF0');
